@@ -333,14 +333,6 @@ export default function App() {
           Vidyatej is your all-in-one platform for landing your dream job in tech.
         </p>
         
-        <div className="fade-in" style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <a href="#" className="btn btn-primary">
-            Start Your Journey <ArrowRight size={20} style={{ marginLeft: '8px' }} />
-          </a>
-          <a href="#" className="btn btn-secondary">
-            View Demo
-          </a>
-        </div>
       </section>
 
       {/* Features Section */}
