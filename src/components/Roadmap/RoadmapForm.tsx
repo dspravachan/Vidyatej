@@ -16,8 +16,8 @@ import {
   salaryRanges,
   Stream,
 } from "@/lib/form-data";
-import { generateSkillGapAnalysisAction } from "@/lib/actions";
-import type { SkillGapAnalysisOutput } from "@/lib/types";
+import { analyzeSkillGapsAction } from "@/lib/actions";
+import type { AnalyzeSkillGapsOutput } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRoadmap } from "@/contexts/RoadmapContext";
 
@@ -96,7 +96,11 @@ export default function RoadmapForm() {
 
   const handleSkillSelect = (level: "Beginner" | "Intermediate" | "Advanced") => {
     const currentSkill = applicableSkills[currentSkillIndex];
-    handleUpdate({ [currentSkill.id]: level });
+    const skillLevels = {
+        ...localFormData.skillLevels,
+        [currentSkill.label]: level
+    }
+    handleUpdate({ [currentSkill.id]: level, skillLevels });
 
     if (currentSkillIndex < applicableSkills.length - 1) {
       setCurrentSkillIndex(currentSkillIndex + 1);
@@ -111,12 +115,9 @@ export default function RoadmapForm() {
     setFormData(localFormData);
 
     try {
-      const userSkills = applicableSkills.map(skill => `${skill.label} - ${localFormData[skill.id]}`).join(', ');
-        
-      const { data: analysisResult, error } = await generateSkillGapAnalysisAction({
-        careerGoals: localFormData.careerGoal!,
-        userSkills: userSkills,
-        industryBenchmarks: `Industry standards for a ${localFormData.careerGoal}`,
+      const { data: analysisResult, error } = await analyzeSkillGapsAction({
+        careerGoal: localFormData.careerGoal!,
+        skillLevels: localFormData.skillLevels!,
       });
 
       if (error || !analysisResult) {
@@ -310,5 +311,3 @@ export default function RoadmapForm() {
     </div>
   );
 }
-
-    

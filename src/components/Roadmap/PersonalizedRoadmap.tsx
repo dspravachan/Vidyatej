@@ -376,7 +376,7 @@ export default function PersonalizedRoadmap() {
                         <CardTitle className="flex items-center text-xl font-headline">
                             <CheckCircle className="mr-3 h-6 w-6 text-primary" />
                             Skill Verification
-                        </CardTitle>
+                        </Title>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-3">

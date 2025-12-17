@@ -25,8 +25,21 @@ import {
   type AIJobMatchingInput,
 } from '@/ai/flows/generate-ai-job-matching';
 import type { ServerActionResponse } from './types';
+import { generateSkillGapAnalysis } from '@/ai/flows/generate-skill-gap-analysis';
+
 
 export async function generateSkillGapAnalysisAction(
+  input: Parameters<typeof generateSkillGapAnalysis>[0]
+): Promise<ServerActionResponse<Awaited<ReturnType<typeof generateSkillGapAnalysis>>>> {
+  try {
+    const data = await generateSkillGapAnalysis(input);
+    return { data };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
+  }
+}
+
+export async function analyzeSkillGapsAction(
   input: AnalyzeSkillGapsInput
 ): Promise<ServerActionResponse<Awaited<ReturnType<typeof analyzeSkillGaps>>>> {
   try {
