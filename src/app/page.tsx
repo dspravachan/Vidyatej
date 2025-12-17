@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   FileText,
   FlaskConical,
@@ -190,7 +191,7 @@ const Navigation = () => {
   const navLinks = [
     { name: 'Features', href: '#features' },
     { name: 'How It Helps', href: '#how-it-helps' },
-    { name: 'Roadmap', href: '#roadmap' },
+    { name: 'Roadmap', href: '/roadmap' },
   ];
 
   return (
@@ -208,9 +209,9 @@ const Navigation = () => {
             </li>
           ))}
           <li>
-            <a href="#started" className="btn btn-primary" style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }}>
+            <Link href="/roadmap" className="btn btn-primary" style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }}>
               Get Started
-            </a>
+            </Link>
           </li>
         </ul>
 
@@ -238,9 +239,9 @@ const Navigation = () => {
                 {link.name}
               </a>
             ))}
-            <button className="w-full mt-4 btn btn-primary">
+            <Link href="/roadmap" className="w-full mt-4 btn btn-primary">
               Get Started
-            </button>
+            </Link>
           </div>
         </div>
       )}
@@ -263,9 +264,9 @@ const AppFooter = () => (
       </div>
       <div className="footer-section">
         <h4>Resources</h4>
-        <a href="#roadmap">Roadmap Generator</a>
-        <a href="#skill-test">SkillFit Test</a>
-        <a href="#resume-analyzer">Resume Analyzer</a>
+        <Link href="/roadmap">Roadmap Generator</Link>
+        <Link href="/roadmap">SkillFit Test</Link>
+        <Link href="/roadmap">Resume Analyzer</Link>
       </div>
       <div className="footer-section">
         <h4>Connect</h4>
@@ -434,9 +435,9 @@ const FeatureCard = ({ icon, title, description }: any) => (
     </div>
     <h3>{title}</h3>
     <p>{description}</p>
-    <a href="#" style={{ color: 'var(--primary-light)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: 'auto' }}>
+    <Link href="/roadmap" style={{ color: 'var(--primary-light)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: 'auto' }}>
       Get Started <ChevronRight size={16} />
-    </a>
+    </Link>
   </div>
 );
 
