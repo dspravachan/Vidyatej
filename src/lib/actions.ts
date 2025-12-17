@@ -1,31 +1,26 @@
+
 'use server';
 
-import {
-  analyzeResumeAndSuggestImprovements,
-  type AnalyzeResumeAndSuggestImprovementsInput,
-} from '@/ai/flows/analyze-resume-and-suggest-improvements';
-import {
-  generateSkillTestAndProvideAnalysis,
-  type SkillTestInput,
-} from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
-import {
-  analyzeSkillGaps,
-  type AnalyzeSkillGapsInput,
-} from '@/ai/flows/skill-gap-analysis';
-import {
-  generatePersonalizedCareerRoadmap,
-  type GeneratePersonalizedCareerRoadmapInput,
-} from '@/ai/flows/generate-personalized-career-roadmap';
-import {
-  generateCareerRoadmap,
-  type GenerateCareerRoadmapInput,
-} from '@/ai/flows/generate-career-roadmap';
-import {
-  generateAIJobMatching,
-  type AIJobMatchingInput,
-} from '@/ai/flows/generate-ai-job-matching';
-import type { ServerActionResponse, AnalyzeSkillGapsOutput } from './types';
-
+import { analyzeResumeAndSuggestImprovements } from '@/ai/flows/analyze-resume-and-suggest-improvements';
+import { generateSkillTestAndProvideAnalysis } from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
+import { analyzeSkillGaps } from '@/ai/flows/skill-gap-analysis';
+import { generatePersonalizedCareerRoadmap } from '@/ai/flows/generate-personalized-career-roadmap';
+import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
+import { generateAIJobMatching } from '@/ai/flows/generate-ai-job-matching';
+import type {
+  ServerActionResponse,
+  AnalyzeSkillGapsInput,
+  AnalyzeSkillGapsOutput,
+  GeneratePersonalizedCareerRoadmapInput,
+  GenerateCareerRoadmapInput,
+  GenerateCareerRoadmapOutput,
+  SkillTestInput,
+  SkillTestOutput,
+  AnalyzeResumeAndSuggestImprovementsInput,
+  AnalyzeResumeAndSuggestImprovementsOutput,
+  AIJobMatchingInput,
+  AIJobMatchingOutput,
+} from './types';
 
 export async function analyzeSkillGapsAction(
   input: AnalyzeSkillGapsInput
@@ -51,7 +46,7 @@ export async function generateRoadmapAction(
 
 export async function generateCareerRoadmapAction(
   input: GenerateCareerRoadmapInput
-): Promise<ServerActionResponse<Awaited<ReturnType<typeof generateCareerRoadmap>>>> {
+): Promise<ServerActionResponse<GenerateCareerRoadmapOutput>> {
     try {
         const data = await generateCareerRoadmap(input);
         return { data };
@@ -62,7 +57,7 @@ export async function generateCareerRoadmapAction(
 
 export async function generateSkillTestAction(
   input: SkillTestInput
-): Promise<ServerActionResponse<Awaited<ReturnType<typeof generateSkillTestAndProvideAnalysis>>>> {
+): Promise<ServerActionResponse<SkillTestOutput>> {
   try {
     const data = await generateSkillTestAndProvideAnalysis(input);
     return { data };
@@ -73,7 +68,7 @@ export async function generateSkillTestAction(
 
 export async function analyzeResumeAction(
   input: AnalyzeResumeAndSuggestImprovementsInput
-): Promise<ServerActionResponse<Awaited<ReturnType<typeof analyzeResumeAndSuggestImprovements>>>> {
+): Promise<ServerActionResponse<AnalyzeResumeAndSuggestImprovementsOutput>> {
   try {
     const data = await analyzeResumeAndSuggestImprovements(input);
     return { data };
@@ -84,7 +79,7 @@ export async function analyzeResumeAction(
 
 export async function generateJobMatchesAction(
   input: AIJobMatchingInput
-): Promise<ServerActionResponse<Awaited<ReturnType<typeof generateAIJobMatching>>>> {
+): Promise<ServerActionResponse<AIJobMatchingOutput>> {
   try {
     const data = await generateAIJobMatching(input);
     return { data };

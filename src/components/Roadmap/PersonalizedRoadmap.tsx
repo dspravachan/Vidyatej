@@ -24,7 +24,6 @@ import {
   Download,
   CheckCircle,
 } from "lucide-react";
-import type { RoadmapFormData } from "@/contexts/RoadmapContext";
 import type { GenerateCareerRoadmapOutput } from "@/lib/types";
 import {
   generateCareerRoadmapAction,
