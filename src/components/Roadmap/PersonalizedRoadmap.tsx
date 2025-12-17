@@ -115,19 +115,29 @@ export default function PersonalizedRoadmap() {
           careerGoal: formData.careerGoal!,
           expectedSalaryRange: formData.expectedSalaryRange!,
           skillLevels: formData.skillLevels!,
-          skillGapAnalysis: skillGapAnalysis, // Use the new array structure directly
+          skillGapAnalysis: skillGapAnalysis,
         };
         const {data: result, error} = await generateCareerRoadmapAction(input);
+
         if (error || !result) {
+            // Throw the error to be caught by the catch block
             throw new Error(error || 'Roadmap generation failed');
         }
+
         setPersonalizedRoadmap(result);
-      } catch (error) {
+      } catch (error: any) {
         console.error("Error generating roadmap:", error);
+        
+        let description = "An error occurred while generating your personalized roadmap. Please try again.";
+        if (error.message && error.message.includes("503")) {
+            description = "The AI model is currently overloaded. Please wait a moment and try again.";
+        } else if (error.message) {
+            description = error.message;
+        }
+
         toast({
           title: "Failed to Generate Roadmap",
-          description:
-            "An error occurred while generating your personalized roadmap. This could be due to a server timeout. Please try again.",
+          description: description,
           variant: "destructive",
         });
       } finally {
