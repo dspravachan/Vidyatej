@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -64,7 +64,7 @@ const SelectionCard = ({ label, isSelected, onClick, className, icon }: Selectio
 
 
 export default function RoadmapForm() {
-  const { setFormData, setSkillGapAnalysis, setCurrentStep, setIsLoading, setError } = useRoadmap();
+  const { setFormData, setSkillGapAnalysis, setCurrentStep, isLoading, setIsLoading, setError } = useRoadmap();
   const [step, setStep] = useState<Step>("stream");
   const [localFormData, setLocalFormData] = useState<FormData>(initialFormData);
   const [currentSkillIndex, setCurrentSkillIndex] = useState(0);
@@ -140,7 +140,6 @@ export default function RoadmapForm() {
       setCurrentStep(1);
 
     } catch (e: any) {
-        console.error("Caught exception during skill fit analysis:", e);
         toast({
             title: "An Unexpected Error Occurred",
             description: "Something went wrong. Please check the console for details and try again.",
@@ -214,8 +213,17 @@ export default function RoadmapForm() {
                     ))}
                 </ul>
                 <div className="flex justify-center mt-6">
-                    <Button size="lg" onClick={handleSubmit} className="rounded-2xl shadow-lg">
-                        Continue to Skill Gap Analysis <ArrowRight className="ml-2 h-5 w-5" />
+                    <Button size="lg" onClick={handleSubmit} disabled={isLoading} className="rounded-2xl shadow-lg">
+                        {isLoading ? (
+                            <>
+                                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                Analyzing...
+                            </>
+                        ) : (
+                            <>
+                                Continue to Skill Gap Analysis <ArrowRight className="ml-2 h-5 w-5" />
+                            </>
+                        )}
                     </Button>
                 </div>
             </CardContent>
