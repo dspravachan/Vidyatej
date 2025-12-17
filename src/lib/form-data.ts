@@ -1,23 +1,17 @@
-export const streams = ["Engineering", "BCA", "MCA", "Commerce", "Arts", "Science", "Diploma"] as const;
+export const streams = ["Engineering", "MCA", "MBA", "Diploma"] as const;
 export type Stream = typeof streams[number];
 
 export const branches = {
     Engineering: ["Computer Science", "Information Science", "Electronics & Communication", "Mechanical", "Civil", "Electrical"],
-    BCA: ["General"],
     MCA: ["General"],
-    Commerce: ["B.Com", "BBA"],
-    Arts: ["BA"],
-    Science: ["B.Sc"],
+    MBA: ["Finance", "Marketing", "Human Resources", "Operations"],
     Diploma: ["Computer Science", "Mechanical", "Civil", "Electrical"],
 };
 
 export const yearsOfStudy = {
     Engineering: ["1st Year", "2nd Year", "3rd Year", "4th Year"],
-    BCA: ["1st Year", "2nd Year", "3rd Year"],
     MCA: ["1st Year", "2nd Year"],
-    Commerce: ["1st Year", "2nd Year", "3rd Year"],
-    Arts: ["1st Year", "2nd Year", "3rd Year"],
-    Science: ["1st Year", "2nd Year", "3rd Year"],
+    MBA: ["1st Year", "2nd Year"],
     Diploma: ["1st Year", "2nd Year", "3rd Year"],
 };
 
@@ -30,21 +24,14 @@ export const careerGoals = {
         "Civil": ["Structural Engineer", "Construction Manager", "Geotechnical Engineer", "Transportation Engineer"],
         "Electrical": ["Power Systems Engineer", "Control Systems Engineer", "Electrical Design Engineer"]
     },
-    BCA: {
-        "General": ["Web Developer", "Software Tester", "System Administrator", "Technical Support Engineer"]
-    },
     MCA: {
         "General": ["Software Developer", "Full Stack Developer", "Cloud Architect", "Data Scientist"]
     },
-    Commerce: {
-        "B.Com": ["Chartered Accountant (CA)", "Financial Analyst", "Tax Consultant", "Investment Banker"],
-        "BBA": ["Marketing Manager", "HR Manager", "Operations Manager", "Business Analyst"]
-    },
-    Arts: {
-        "BA": ["Journalist", "Content Writer", "UX/UI Designer", "Digital Marketer"]
-    },
-    Science: {
-        "B.Sc": ["Research Scientist", "Lab Technician", "Data Analyst (with stats specialization)"]
+    MBA: {
+        "Finance": ["Financial Analyst", "Investment Banker", "Portfolio Manager", "Corporate Finance Manager"],
+        "Marketing": ["Marketing Manager", "Brand Manager", "Digital Marketing Head", "Market Research Analyst"],
+        "Human Resources": ["HR Manager", "Talent Acquisition Lead", "HR Business Partner", "Compensation and Benefits Manager"],
+        "Operations": ["Operations Manager", "Supply Chain Manager", "Logistics Manager", "Project Manager"]
     },
     Diploma: {
         "Computer Science": ["Junior Software Developer", "Web Developer", "Network Administrator"],
