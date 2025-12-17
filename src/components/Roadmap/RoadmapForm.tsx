@@ -104,7 +104,7 @@ export default function RoadmapForm() {
     if (currentSkillIndex < applicableSkills.length - 1) {
       setCurrentSkillIndex(currentSkillIndex + 1);
     } else {
-      setShowSummary(true);
+      setStep("summary");
     }
   };
 
@@ -145,7 +145,8 @@ export default function RoadmapForm() {
                          step === 'year' ? 2 :
                          step === 'goal' ? 3 :
                          step === 'salary' ? 4 :
-                         step === 'skills' ? 5 + currentSkillIndex : totalSteps;
+                         step === 'skills' ? 5 + currentSkillIndex : 
+                         step === 'summary' ? totalSteps : 0;
 
   const renderContent = () => {
     switch (step) {
@@ -162,6 +163,8 @@ export default function RoadmapForm() {
         return <StepSelection title="What is your expected salary range?" options={salaryRanges} onSelect={(val) => { handleUpdate({ expectedSalaryRange: val as typeof salaryRanges[number] }); setStep("skills"); }} />;
       case "skills":
         return <SkillRatingStep />;
+      case "summary":
+        return <SummaryStep />;
       default: return null;
     }
   };
@@ -181,11 +184,33 @@ export default function RoadmapForm() {
       </div>
     </motion.div>
   );
+  
+  const SummaryStep = () => (
+    <motion.div key="summary" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: "easeOut" }}>
+        <Card className="rounded-2xl shadow-lg">
+            <CardContent className="p-6">
+                <h2 className="font-headline text-2xl mb-4 text-center">Awesome! Here’s what I’ve learned about your skill profile so far 👇</h2>
+                <ul className="space-y-2 text-lg">
+                    {applicableSkills.map(skill => (
+                        <li key={skill.id} className="flex justify-between items-center bg-muted/50 p-3 rounded-lg">
+                            <span>{skill.icon} {skill.label}</span>
+                            <span className="font-semibold">{localFormData[skill.id as keyof FormData]}</span>
+                        </li>
+                    ))}
+                </ul>
+                <div className="flex justify-center mt-6">
+                    <Button size="lg" onClick={handleSubmit} className="rounded-2xl shadow-lg">
+                        Continue to Skill Gap Analysis <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    </motion.div>
+  );
 
   const SkillRatingStep = () => (
     <div className="max-w-2xl mx-auto">
       <AnimatePresence mode="wait">
-        {!showSummary ? (
             <motion.div key={currentSkillIndex} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.4, ease: "easeInOut" }}>
               <ChatMessage role="assistant">
                 <p className="text-2xl font-semibold">{applicableSkills[currentSkillIndex].icon} {applicableSkills[currentSkillIndex].label}</p>
@@ -206,28 +231,6 @@ export default function RoadmapForm() {
                 ))}
               </div>
             </motion.div>
-        ) : (
-          <motion.div key="summary" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: "easeOut" }}>
-            <Card className="rounded-2xl shadow-lg">
-                <CardContent className="p-6">
-                    <h2 className="font-headline text-2xl mb-4 text-center">Awesome! Here’s what I’ve learned about your skill profile so far 👇</h2>
-                    <ul className="space-y-2 text-lg">
-                        {applicableSkills.map(skill => (
-                            <li key={skill.id} className="flex justify-between items-center bg-muted/50 p-3 rounded-lg">
-                                <span>{skill.icon} {skill.label}</span>
-                                <span className="font-semibold">{localFormData[skill.id as keyof FormData]}</span>
-                            </li>
-                        ))}
-                    </ul>
-                    <div className="flex justify-center mt-6">
-                        <Button size="lg" onClick={handleSubmit} className="rounded-2xl shadow-lg">
-                            Continue to Skill Gap Analysis <ArrowRight className="ml-2 h-5 w-5" />
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-          </motion.div>
-        )}
       </AnimatePresence>
     </div>
   );
@@ -253,17 +256,31 @@ export default function RoadmapForm() {
             <p className="text-muted-foreground mt-2">Please answer a few short questions to help us understand your goals.</p>
         </div>
        )}
-      {step !== 'skills' ? (
+      
         <>
             <div className="flex items-center gap-4">
                 {step !== 'stream' && (
-                    <Button variant="ghost" size="icon" onClick={() => setStep(prevStepTransition())}>
+                    <Button variant="ghost" size="icon" onClick={() => {
+                        if (step === 'summary') {
+                            setStep('skills');
+                        } else if (step === 'skills' && currentSkillIndex > 0) {
+                            setCurrentSkillIndex(i => i-1);
+                        } else {
+                            setStep(prevStepTransition());
+                        }
+                    }}>
                         <ArrowLeft />
                     </Button>
                 )}
-                <h1 className="text-xl font-semibold text-muted-foreground">Building your profile...</h1>
+                <Progress value={(completedSteps / totalSteps) * 100} className="w-full h-2" />
             </div>
-            <Progress value={(completedSteps / (totalSteps-applicableSkills.length)) * 100} className="w-full h-2" />
+            {step === 'skills' && !showSummary && (
+                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
+                    <p className="text-center text-xl text-muted-foreground">
+                        Let’s evaluate your current skill levels — this helps me understand your strengths and learning path better!
+                    </p>
+                </motion.div>
+            )}
             <div className="p-6 bg-transparent rounded-lg min-h-[400px] flex items-center justify-center">
                 <AnimatePresence mode="wait">
                     <motion.div
@@ -279,34 +296,8 @@ export default function RoadmapForm() {
                 </AnimatePresence>
             </div>
         </>
-      ) : (
-        <div className="space-y-6">
-             <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" onClick={() => {
-                    if (currentSkillIndex === 0 && !showSummary) {
-                        setStep('salary');
-                    } else if (showSummary) {
-                        setShowSummary(false);
-                    } else {
-                        setCurrentSkillIndex(i => i-1);
-                    }
-                }}>
-                    <ArrowLeft />
-                </Button>
-                <Progress value={(completedSteps / totalSteps) * 100} className="w-full h-2" />
-            </div>
-            {!showSummary && (
-                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
-                    <p className="text-center text-xl text-muted-foreground">
-                        Let’s evaluate your current skill levels — this helps me understand your strengths and learning path better!
-                    </p>
-                </motion.div>
-            )}
-            <div className="min-h-[350px] flex flex-col justify-center">
-                {renderContent()}
-            </div>
-        </div>
-      )}
     </div>
   );
 }
+
+    
