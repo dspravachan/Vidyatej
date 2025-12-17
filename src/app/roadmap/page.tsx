@@ -31,134 +31,87 @@ import {
 } from '@/components/ui/accordion';
 import type { Roadmap } from '@/lib/types';
 import Link from 'next/link';
+import RoadmapForm from '@/components/RoadmapForm';
+import { RoadmapProvider, useRoadmap } from '@/contexts/RoadmapContext';
 
-const formSchema = z.object({
-  branch: z.string().min(1, 'Branch is required.'),
-  careerGoal: z.string().min(1, 'Career goal is required.'),
-  skillLevel: z.enum(['Beginner', 'Intermediate', 'Advanced']),
-});
-
-type RoadmapFormValues = z.infer<typeof formSchema>;
-
-export default function RoadmapGenerator() {
+function RoadmapGeneratorPage() {
+  const {
+    currentStep,
+    formData,
+    skillGapAnalysis,
+    isLoading,
+    error,
+    setCurrentStep,
+  } = useRoadmap();
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<RoadmapFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      branch: '',
-      careerGoal: '',
-      skillLevel: 'Beginner',
-    },
-  });
+  const handleGenerateRoadmap = async () => {
+    if (!formData) return;
+    const {data, error} = await generateRoadmapAction({
+      branch: formData.branch || '',
+      careerGoal: formData.careerGoal || '',
+      skillLevel: 'Beginner', // This could be dynamic based on form data
+    });
 
-  const onSubmit = async (values: RoadmapFormValues) => {
-    setIsLoading(true);
-    setRoadmap(null);
-    const { data, error } = await generateRoadmapAction(values);
-    setIsLoading(false);
     if (error) {
-      toast({
+       toast({
         variant: 'destructive',
         title: 'Error generating roadmap',
         description: error,
       });
     } else {
       setRoadmap(data || null);
+      setCurrentStep(2);
     }
   };
 
+
   return (
     <>
-    <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-opacity-50 bg-bg-dark/80 backdrop-blur-sm">
+      <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-opacity-50 bg-bg-dark/80 backdrop-blur-sm">
         <Link href="/" className="logo flex items-center gap-2">
-            <Sparkles className="w-8 h-8 text-indigo-500" />
-            VidyaTej
+          <Sparkles className="w-8 h-8 text-indigo-500" />
+          VidyaTej
         </Link>
         <nav>
-            <Link href="/#features" className="text-sm font-medium text-text-secondary hover:text-text-primary">
-                Features
-            </Link>
+          <Link
+            href="/#features"
+            className="text-sm font-medium text-text-secondary hover:text-text-primary"
+          >
+            Features
+          </Link>
         </nav>
-    </header>
-    <main className="container mx-auto px-4 py-24 max-w-4xl">
-      <div className="text-center mb-12">
-        <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl bg-gradient-to-r from-primary to-accent text-transparent bg-clip-text">
-          Personalized Career Roadmap Generator
-        </h1>
-        <p className="mt-4 text-lg text-text-secondary">
-          Enter your details below, and our AI will create a step-by-step guide
-          to help you achieve your career aspirations.
-        </p>
-      </div>
-
-      <div className="card p-8">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <FormField
-                control={form.control}
-                name="branch"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Your Branch/Stream</FormLabel>
-                    <Input placeholder="e.g., Computer Science, MBA" {...field} />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="careerGoal"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Your Career Goal</FormLabel>
-                    <Input placeholder="e.g., Full Stack Developer, Data Analyst" {...field} />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      </header>
+      <main className="container mx-auto px-4 py-24 max-w-4xl">
+        {currentStep === 0 && <RoadmapForm />}
+        {isLoading && <LoadingPencil />}
+        {error && <p className="text-destructive text-center">{error}</p>}
+        
+        {currentStep === 1 && skillGapAnalysis && (
+            <div className="text-center">
+                <h2 className="text-2xl font-bold">Skill Gap Analysis</h2>
+                <p>Strengths: {skillGapAnalysis.strengths}</p>
+                <p>Weaknesses: {skillGapAnalysis.weaknesses}</p>
+                <p>Recommendations: {skillGapAnalysis.recommendations}</p>
+                <Button onClick={handleGenerateRoadmap}>Generate My Roadmap</Button>
             </div>
-            <FormField
-              control={form.control}
-              name="skillLevel"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Current Skill Level</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select your skill level" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="Beginner">Beginner</SelectItem>
-                      <SelectItem value="Intermediate">Intermediate</SelectItem>
-                      <SelectItem value="Advanced">Advanced</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <Button type="submit" disabled={isLoading} className="w-full btn-primary !mt-10">
-              {isLoading ? 'Generating Your Roadmap...' : 'Generate Roadmap'}
-            </Button>
-          </form>
-        </Form>
-      </div>
+        )}
 
-      {isLoading && <LoadingPencil />}
+        {currentStep === 2 && roadmap && <RoadmapDisplay roadmap={roadmap} />}
 
-      {roadmap && <RoadmapDisplay roadmap={roadmap} />}
-    </main>
+      </main>
     </>
   );
+}
+
+
+export default function RoadmapPage() {
+    return (
+        <RoadmapProvider>
+            <RoadmapGeneratorPage />
+        </RoadmapProvider>
+    )
 }
 
 const LoadingPencil = () => (
