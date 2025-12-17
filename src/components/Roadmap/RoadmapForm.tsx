@@ -16,7 +16,7 @@ import {
   salaryRanges,
   Stream,
 } from "@/lib/form-data";
-import { generateSkillGapAnalysis } from "@/ai/flows/generate-skill-gap-analysis";
+import { generateSkillGapAnalysisAction } from "@/lib/actions";
 import type { SkillGapAnalysisOutput } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRoadmap } from "@/contexts/RoadmapContext";
@@ -113,13 +113,15 @@ export default function RoadmapForm() {
     try {
       const userSkills = applicableSkills.map(skill => `${skill.label} - ${localFormData[skill.id]}`).join(', ');
         
-      const analysisResult: SkillGapAnalysisOutput = await generateSkillGapAnalysis({
+      const { data: analysisResult, error } = await generateSkillGapAnalysisAction({
         careerGoals: localFormData.careerGoal!,
         userSkills: userSkills,
         industryBenchmarks: `Industry standards for a ${localFormData.careerGoal}`,
       });
 
-      if (!analysisResult) throw new Error("AI analysis returned no result.");
+      if (error || !analysisResult) {
+        throw new Error(error || "AI analysis returned no result.");
+      }
       
       setSkillGapAnalysis(analysisResult);
       setCurrentStep(1);
@@ -195,7 +197,7 @@ export default function RoadmapForm() {
                     <Button
                          size="lg"
                          variant="outline"
-                        className="w-full text-lg bg-white rounded-2xl h-16 shadow-md border-2 border-transparent hover:border-primary hover:bg-primary/10 transition-all duration-300"
+                        className="w-full text-lg bg-card text-card-foreground rounded-2xl h-16 shadow-md border-2 border-transparent hover:border-primary hover:bg-primary/10 transition-all duration-300"
                         onClick={() => handleSkillSelect(opt.label as "Beginner" | "Intermediate" | "Advanced")}
                     >
                         {opt.stars} {opt.label}
@@ -308,3 +310,5 @@ export default function RoadmapForm() {
     </div>
   );
 }
+
+    

@@ -1,25 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 import { generateRoadmapAction } from '@/lib/actions';
 import { Sparkles, Bot, User, Clipboard, Check } from 'lucide-react';
@@ -30,9 +11,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import type { Roadmap } from '@/lib/types';
-import Link from 'next/link';
-import RoadmapForm from '@/components/RoadmapForm';
 import { RoadmapProvider, useRoadmap } from '@/contexts/RoadmapContext';
+import RoadmapForm from '@/components/Roadmap/RoadmapForm';
 
 function RoadmapGeneratorPage() {
   const {
@@ -236,3 +216,5 @@ const RoadmapSection = ({ title, items, onCopy }: { title: string; items: string
     </div>
   );
 };
+
+    
