@@ -36,6 +36,7 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -273,7 +274,9 @@ export default function PersonalizedRoadmap() {
     return (
       <div className="flex flex-col items-center justify-center text-center p-8 h-96">
         <Card className="p-8">
-          <CardTitle>Oops! Something went wrong.</CardTitle>
+          <CardHeader>
+            <CardTitle>Oops! Something went wrong.</CardTitle>
+          </CardHeader>
           <CardContent>
             <p>We couldn't generate your roadmap. Please try again.</p>
             <Button onClick={reset} className="mt-4">
@@ -376,7 +379,7 @@ export default function PersonalizedRoadmap() {
                         <CardTitle className="flex items-center text-xl font-headline">
                             <CheckCircle className="mr-3 h-6 w-6 text-primary" />
                             Skill Verification
-                        </Title>
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-3">
