@@ -1,37 +1,52 @@
 'use server';
 
 /**
- * @fileOverview Analyzes user's self-assessed skills against industry benchmarks to identify gaps.
+ * @fileOverview This file defines the skill gap analysis flow.
  *
- * - analyzeSkillGaps - A function that handles the skill gap analysis process.
+ * - analyzeSkillGaps - A function that handles the skill gap analysis.
  */
 
-import {ai} from '@/ai/genkit';
+import { ai } from '@/ai/genkit';
 import { AnalyzeSkillGapsInputSchema, AnalyzeSkillGapsOutputSchema, type AnalyzeSkillGapsInput, type AnalyzeSkillGapsOutput } from '@/lib/types';
 
 
-export async function analyzeSkillGaps(input: AnalyzeSkillGapsInput): Promise<AnalyzeSkillGapsOutput> {
+export async function analyzeSkillGaps(
+  input: AnalyzeSkillGapsInput
+): Promise<AnalyzeSkillGapsOutput> {
   return analyzeSkillGapsFlow(input);
 }
 
 const analyzeSkillGapsPrompt = ai.definePrompt({
-  name: 'analyzeSkillGapsPrompt',
-  input: {schema: AnalyzeSkillGapsInputSchema},
-  output: {schema: AnalyzeSkillGapsOutputSchema},
-  prompt: `You are an expert career analyst. For a student aiming to become a '{{{careerGoal}}}', evaluate their self-assessed skills against industry benchmarks.
+  name: 'skillGapAnalysisPrompt',
+  input: { schema: AnalyzeSkillGapsInputSchema },
+  output: { schema: AnalyzeSkillGapsOutputSchema },
+  prompt: `You are an expert career coach AI. Your task is to perform a detailed skill gap analysis for a user based on their career goal and self-assessed skill levels.
 
-User's Skills:
+Analyze each skill provided by the user against the requirements for their stated career goal. For each skill, determine the target proficiency level required for an entry-to-intermediate level position.
+
+For each skill, you must provide:
+1.  **skill**: The name of the skill.
+2.  **currentLevel**: The user's provided level ('Beginner', 'Intermediate', 'Advanced').
+3.  **targetLevel**: The proficiency level industry expects for the user's career goal.
+4.  **gapDescription**: A concise, one-sentence explanation of the skill's importance for the role and whether the user is on track, needs improvement, or has a significant gap.
+5.  **recommendedActions**: Provide 2-3 specific, actionable recommendations for how to bridge the gap (or advance further if already proficient). Format this as a markdown bulleted list.
+
+Example for a 'Beginner' in Python aiming to be a 'Data Scientist':
+- **gapDescription**: "Foundational Python skills are crucial for data manipulation; you have a significant gap to close to be job-ready."
+- **recommendedActions**: 
+  - Complete a foundational Python course on platforms like Coursera or freeCodeCamp.
+  - Practice daily coding challenges on sites like HackerRank or LeetCode, focusing on data structures.
+  - Build a small project, like a web scraper or a simple data analysis script, to apply your learning.
+
+**User Profile:**
+- **Career Goal:** {{{careerGoal}}}
+- **User Skills:**
 {{#each skillLevels}}
-- {{@key}}: {{this}}
+- **{{@key}}**: {{this}}
 {{/each}}
 
-For each skill, you must:
-1.  Identify the user's 'currentLevel'.
-2.  Determine the industry-standard 'targetLevel' (Beginner, Intermediate, or Advanced) for the career goal.
-3.  Write a brief, one-sentence 'gapDescription' that summarizes the difference between the current and target levels.
-4.  Provide a 'recommendedActions' list of 2-3 concise, actionable suggestions to help them bridge that specific skill gap. Format this as a simple bulleted list using hyphens (e.g., "- Action 1\n- Action 2").
-
-Return a JSON array where each object represents a skill and contains 'skill', 'currentLevel', 'targetLevel', 'gapDescription', and 'recommendedActions'.`,
+Return the full analysis as an array of objects.
+`,
 });
 
 const analyzeSkillGapsFlow = ai.defineFlow(
@@ -40,8 +55,8 @@ const analyzeSkillGapsFlow = ai.defineFlow(
     inputSchema: AnalyzeSkillGapsInputSchema,
     outputSchema: AnalyzeSkillGapsOutputSchema,
   },
-  async input => {
-    const {output} = await analyzeSkillGapsPrompt(input);
+  async (input) => {
+    const { output } = await analyzeSkillGapsPrompt(input);
     return output!;
   }
 );
