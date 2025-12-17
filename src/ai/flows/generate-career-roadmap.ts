@@ -26,8 +26,8 @@ const prompt = ai.definePrompt({
   Year of Study: {{{yearOfStudy}}}
   Career Goal: {{{careerGoal}}}
   Expected Salary Range: {{{expectedSalaryRange}}}
-  Skill Levels: {{{skillLevels}}}
-  Skill Gap Analysis: {{#if skillGapAnalysis}} {{{skillGapAnalysis}}} {{else}} No skill gap analysis provided. {{/if}}
+  Skill Levels: {{{JSON.stringify skillLevels}}}
+  Skill Gap Analysis: {{#if skillGapAnalysis}} {{{JSON.stringify skillGapAnalysis}}} {{else}} No skill gap analysis provided. {{/if}}
 
   The roadmap should include the following sections:
 

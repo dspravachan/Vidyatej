@@ -97,7 +97,7 @@ export default function SkillGapAnalysis() {
                                           
                     <div className="bg-primary/5 border border-primary/10 p-4 rounded-lg">
                       <h4 className="font-semibold mb-2 text-primary">Recommended Actions</h4>
-                      <ul className="text-sm prose prose-sm max-w-none text-muted-foreground list-disc pl-5" dangerouslySetInnerHTML={{ __html: skill.recommendedActions.replace(/- /g, '<li>').replace(/\n/g, '</li>')}} />
+                      <div className="text-sm prose prose-sm max-w-none text-muted-foreground" dangerouslySetInnerHTML={{ __html: skill.recommendedActions.replace(/^- /gm, '<li>').replace(/\n/g, '</li>')}} />
                     </div>
                   </div>
                 </CardContent>

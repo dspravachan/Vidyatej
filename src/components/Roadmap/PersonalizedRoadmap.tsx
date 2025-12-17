@@ -28,7 +28,7 @@ import type { GenerateCareerRoadmapOutput } from "@/lib/types";
 import {
   generateCareerRoadmapAction,
 } from "@/lib/actions";
-import { GenerateCareerRoadmapInput } from "@/ai/flows/generate-career-roadmap";
+import { GenerateCareerRoadmapInput } from "@/lib/types";
 import { useRouter } from "next/navigation";
 import { useRoadmap } from "@/contexts/RoadmapContext";
 import { Button } from "@/components/ui/button";
