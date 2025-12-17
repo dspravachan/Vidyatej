@@ -121,26 +121,29 @@ export default function PersonalizedRoadmap() {
         const {data: result, error} = await generateCareerRoadmapAction(input);
 
         if (error || !result) {
-            // Throw the error to be caught by the catch block
-            throw new Error(error || 'Roadmap generation failed');
+            let description = "An error occurred while generating your personalized roadmap. Please try again.";
+            if (error.includes("503")) {
+                description = "The AI model is currently overloaded. Please wait a moment and try again.";
+            } else if (error.includes("429")) {
+                description = "You've made too many requests. Please wait a minute before trying again.";
+            }
+
+            toast({
+              title: "Failed to Generate Roadmap",
+              description: description,
+              variant: "destructive",
+            });
+            setIsLoading(false);
+            return;
         }
 
         setPersonalizedRoadmap(result);
-      } catch (error: any) {
-        console.error("Error generating roadmap:", error);
+      } catch (e: any) {
+        console.error("Error generating roadmap:", e);
         
-        let description = "An error occurred while generating your personalized roadmap. Please try again.";
-        if (error.message && error.message.includes("503")) {
-            description = "The AI model is currently overloaded. Please wait a moment and try again.";
-        } else if (error.message && error.message.includes("429")) {
-            description = "You've made too many requests. Please wait a minute before trying again.";
-        } else if (error.message) {
-            description = error.message;
-        }
-
         toast({
-          title: "Failed to Generate Roadmap",
-          description: description,
+          title: "An Unexpected Error Occurred",
+          description: "Something went wrong while generating the roadmap. Please check the console and try again.",
           variant: "destructive",
         });
       } finally {
@@ -383,10 +386,10 @@ export default function PersonalizedRoadmap() {
             >
                 <Card className="w-full printable-card">
                     <CardHeader>
-                      <CardTitle className="flex items-center text-xl font-headline">
-                        <CheckCircle className="mr-3 h-6 w-6 text-primary" />
-                        Skill Verification
-                      </CardTitle>
+                        <CardTitle className="flex items-center text-xl font-headline">
+                            <CheckCircle className="mr-3 h-6 w-6 text-primary" />
+                            Skill Verification
+                        </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-3">
@@ -406,5 +409,3 @@ export default function PersonalizedRoadmap() {
     </>
   );
 }
-
-    

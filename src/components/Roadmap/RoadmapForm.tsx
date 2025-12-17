@@ -120,26 +120,34 @@ export default function RoadmapForm() {
       });
 
       if (error || !analysisResult) {
-        throw new Error(error || "AI analysis returned no result.");
+        console.error("Error during skill fit analysis:", error);
+        let description = "Something went wrong while analyzing your skills. Please try again.";
+        if (error.includes("429")) {
+          description = "You've made too many requests. Please wait a minute before trying again.";
+        } else if (error.includes("503")) {
+            description = "The AI model is currently overloaded. Please wait a moment and try again.";
+        }
+        
+        toast({
+          title: "Analysis Failed",
+          description: description,
+          variant: "destructive",
+        });
+        setError("Failed to analyze skills. Please try again.");
+        return;
       }
       
       setSkillGapAnalysis(analysisResult);
       setCurrentStep(1);
 
-    } catch (error: any) {
-      console.error("Error during skill fit analysis:", error);
-      let description = "Something went wrong while analyzing your skills. This could be due to a server timeout. Please try again.";
-      if (error.message && error.message.includes("429")) {
-        description = "You've made too many requests. Please wait a minute before trying again.";
-      } else if (error.message) {
-        description = error.message;
-      }
-      toast({
-        title: "Analysis Failed",
-        description: description,
-        variant: "destructive",
-      });
-      setError("Failed to analyze skills. Please try again.");
+    } catch (e: any) {
+        console.error("Caught exception during skill fit analysis:", e);
+        toast({
+            title: "An Unexpected Error Occurred",
+            description: "Something went wrong. Please check the console for details and try again.",
+            variant: "destructive",
+        });
+        setError("An unexpected error occurred.");
     } finally {
         setIsLoading(false);
     }
@@ -195,7 +203,9 @@ export default function RoadmapForm() {
     <motion.div key="summary" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5, ease: "easeOut" }}>
         <Card className="rounded-2xl shadow-lg">
             <CardContent className="p-6">
-                <h2 className="font-headline text-2xl mb-4 text-center">Awesome! Here’s what I’ve learned about your skill profile so far 👇</h2>
+                 <div className="text-center">
+                    <h2 className="font-headline text-2xl mb-4">Awesome! Here’s what I’ve learned about your skill profile so far 👇</h2>
+                </div>
                 <ul className="space-y-2 text-lg">
                     {applicableSkills.map(skill => (
                         <li key={skill.id} className="flex justify-between items-center bg-muted/50 p-3 rounded-lg">
@@ -265,11 +275,9 @@ export default function RoadmapForm() {
       
         <>
             <div className="flex items-center gap-4">
-                {step !== 'stream' && (
+                {step !== 'stream' && step !== 'summary' && (
                     <Button variant="ghost" size="icon" onClick={() => {
-                        if (step === 'summary') {
-                            setStep('skills');
-                        } else if (step === 'skills' && currentSkillIndex > 0) {
+                        if (step === 'skills' && currentSkillIndex > 0) {
                             setCurrentSkillIndex(i => i-1);
                         } else {
                             setStep(prevStepTransition());
@@ -290,7 +298,7 @@ export default function RoadmapForm() {
             <div className="p-6 bg-transparent rounded-lg min-h-[400px] flex items-center justify-center">
                 <AnimatePresence mode="wait">
                     <motion.div
-                        key={step}
+                        key={step + currentSkillIndex}
                         initial={{ opacity: 0, x: 50 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -50 }}
@@ -305,5 +313,3 @@ export default function RoadmapForm() {
     </div>
   );
 }
-
-    
