@@ -13,9 +13,9 @@ const levelToValue: Record<string, number> = {
 };
 
 const getBarColor = (gap: number) => {
-  if (gap <= 0) return "bg-green-500";
-  if (gap === 1) return "bg-yellow-500";
-  return "bg-red-500";
+  if (gap <= 0) return "hsl(var(--primary))";
+  if (gap === 1) return "hsl(48, 96%, 51%)";
+  return "hsl(0, 84%, 60%)";
 };
 
 export default function SkillGapAnalysis() {
@@ -47,9 +47,9 @@ export default function SkillGapAnalysis() {
       className="space-y-8"
     >
       <div className="text-center">
-        <h1 className="font-headline text-4xl">Skill Gap Analysis</h1>
-        <p className="text-muted-foreground mt-2">
-          Here's how your skills stack up against industry benchmarks for your career goal.
+        <h1 className="font-headline text-4xl font-extrabold">Skill Gap Analysis</h1>
+        <p className="text-muted-foreground mt-2 max-w-2xl mx-auto">
+          Here's how your skills stack up against industry benchmarks for your career goal. This helps us tailor your roadmap perfectly for you.
         </p>
       </div>
 
@@ -66,33 +66,36 @@ export default function SkillGapAnalysis() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.1 }}
             >
-              <Card className="overflow-hidden">
+              <Card className="overflow-hidden shadow-sm">
                 <CardHeader>
                   <CardTitle>{skill.skill}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <div>
                         <div className="flex justify-between text-sm font-medium mb-1 text-muted-foreground">
-                            <span>Current: <span className="font-bold text-foreground">{skill.currentLevel}</span></span>
-                            <span>Target: <span className="font-bold text-foreground">{skill.targetLevel}</span></span>
+                            <span>Your Level: <span className="font-bold text-foreground">{skill.currentLevel}</span></span>
+                            <span>Target Level: <span className="font-bold text-foreground">{skill.targetLevel}</span></span>
                         </div>
                         <div className="w-full bg-muted rounded-full h-2.5 relative overflow-hidden">
                           <div
                             className="absolute left-0 top-0 h-full rounded-full border-2 border-dashed border-primary/50"
                             style={{ width: `${(target / 3) * 100}%`}}
                           ></div>
-                          <div
-                            className="h-full rounded-full transition-all duration-500"
-                            style={{ width: `${(current / 3) * 100}%`, backgroundColor: getBarColor(gap) }}
-                          ></div>
+                          <motion.div
+                            className="h-full rounded-full"
+                            style={{ backgroundColor: getBarColor(gap) }}
+                            initial={{ width: 0 }}
+                            animate={{ width: `${(current / 3) * 100}%`}}
+                            transition={{ duration: 0.8, ease: "easeOut" }}
+                          ></motion.div>
                         </div>
                       </div>
                       <p className="text-sm text-muted-foreground pt-2">{skill.gapDescription}</p>
                     </div>
                                           
-                    <div className="bg-primary/10 border border-primary/20 p-4 rounded-lg">
+                    <div className="bg-primary/5 border border-primary/10 p-4 rounded-lg">
                       <h4 className="font-semibold mb-2 text-primary">Recommended Actions</h4>
                       <ul className="text-sm prose prose-sm max-w-none text-muted-foreground list-disc pl-5" dangerouslySetInnerHTML={{ __html: skill.recommendedActions.replace(/- /g, '<li>').replace(/\n/g, '</li>')}} />
                     </div>

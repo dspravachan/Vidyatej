@@ -189,7 +189,7 @@ export default function RoadmapForm() {
             <motion.div key={currentSkillIndex} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.4, ease: "easeInOut" }}>
               <ChatMessage role="assistant">
                 <p className="text-2xl font-semibold">{applicableSkills[currentSkillIndex].icon} {applicableSkills[currentSkillIndex].label}</p>
-                <p className="mt-2 text-lg">{applicableSkills[currentSkillIndex].question}</p>
+                <p className="mt-2 text-lg text-muted-foreground">{applicableSkills[currentSkillIndex].question}</p>
               </ChatMessage>
                <div className="mt-6 flex flex-col sm:flex-row justify-center gap-4">
                 {ratingOptions.map(opt => (
@@ -261,7 +261,7 @@ export default function RoadmapForm() {
                         <ArrowLeft />
                     </Button>
                 )}
-                <h1 className="text-xl font-semibold">Building your profile...</h1>
+                <h1 className="text-xl font-semibold text-muted-foreground">Building your profile...</h1>
             </div>
             <Progress value={(completedSteps / (totalSteps-applicableSkills.length)) * 100} className="w-full h-2" />
             <div className="p-6 bg-transparent rounded-lg min-h-[400px] flex items-center justify-center">
@@ -297,7 +297,7 @@ export default function RoadmapForm() {
             </div>
             {!showSummary && (
                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
-                    <p className="text-center text-xl text-text-secondary">
+                    <p className="text-center text-xl text-muted-foreground">
                         Let’s evaluate your current skill levels — this helps me understand your strengths and learning path better!
                     </p>
                 </motion.div>

@@ -10,173 +10,16 @@ import {
   SearchCheck,
   BadgeCheck,
   ChevronRight,
-  ArrowRight,
   Menu,
   X,
   Github,
   Linkedin,
   Mail
 } from 'lucide-react';
-
-// --- Types ---
-interface DotType {
-  x: number;
-  y: number;
-  baseX: number;
-  baseY: number;
-  vx: number;
-  vy: number;
-  radius: number;
-  update: () => void;
-  draw: () => void;
-}
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 
 // --- Components ---
-
-const DotCanvas = () => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    const dots: DotType[] = [];
-    const dotCount = 100;
-    const maxDistance = 150;
-    const mouseRadius = 150;
-    let mouse = { x: -1000, y: -1000 };
-
-    class Dot implements DotType {
-      x: number;
-      y: number;
-      baseX: number;
-      baseY: number;
-      vx: number;
-      vy: number;
-      radius: number;
-
-      constructor() {
-        this.x = Math.random() * width;
-        this.y = Math.random() * height;
-        this.baseX = this.x;
-        this.baseY = this.y;
-        this.vx = (Math.random() - 0.5) * 0.5;
-        this.vy = (Math.random() - 0.5) * 0.5;
-        this.radius = Math.random() * 2 + 1;
-      }
-
-      draw() {
-        if (!ctx) return;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        // Using getComputedStyle to read CSS variable could be robust, but hardcoding for performance in animation loop is acceptable.
-        // We will stick to the previous color logic but maybe adjust opacity slightly.
-        ctx.fillStyle = 'rgba(99, 102, 241, 0.6)'; 
-        ctx.fill();
-      }
-
-      update() {
-        const dx = mouse.x - this.x;
-        const dy = mouse.y - this.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance < mouseRadius) {
-          const force = (mouseRadius - distance) / mouseRadius;
-          const angle = Math.atan2(dy, dx);
-          this.x -= Math.cos(angle) * force * 5;
-          this.y -= Math.sin(angle) * force * 5;
-        } else {
-          this.x += (this.baseX - this.x) * 0.05;
-          this.y += (this.baseY - this.y) * 0.05;
-        }
-
-        this.baseX += this.vx;
-        this.baseY += this.vy;
-
-        if (this.baseX < 0 || this.baseX > width) this.vx *= -1;
-        if (this.baseY < 0 || this.baseY > height) this.vy *= -1;
-
-        this.draw();
-      }
-    }
-
-    const init = () => {
-      dots.length = 0;
-      for (let i = 0; i < dotCount; i++) {
-        dots.push(new Dot());
-      }
-    };
-
-    const connectDots = () => {
-      if(!ctx) return;
-      for (let i = 0; i < dots.length; i++) {
-        for (let j = i + 1; j < dots.length; j++) {
-          const dx = dots[i].x - dots[j].x;
-          const dy = dots[i].y - dots[j].y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-
-          if (distance < maxDistance) {
-            const opacity = (1 - distance / maxDistance) * 0.4;
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(99, 102, 241, ${opacity})`;
-            ctx.lineWidth = 1;
-            ctx.moveTo(dots[i].x, dots[i].y);
-            ctx.lineTo(dots[j].x, dots[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-    };
-
-    let animationFrameId: number;
-    const animate = () => {
-      if(!ctx) return;
-      ctx.clearRect(0, 0, width, height);
-      dots.forEach((dot) => dot.update());
-      connectDots();
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    const handleResize = () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      init();
-    };
-
-    const handleMouseMove = (e: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-    };
-
-    const handleMouseLeave = () => {
-      mouse.x = -1000;
-      mouse.y = -1000;
-    };
-
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseleave', handleMouseLeave);
-
-    init();
-    animate();
-
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseleave', handleMouseLeave);
-      cancelAnimationFrame(animationFrameId);
-    };
-  }, []);
-
-  return <canvas id="dotCanvas" ref={canvasRef} />;
-};
 
 const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -191,56 +34,61 @@ const Navigation = () => {
   const navLinks = [
     { name: 'Features', href: '#features' },
     { name: 'How It Helps', href: '#how-it-helps' },
-    { name: 'Roadmap', href: '/roadmap' },
   ];
 
   return (
-    <nav className={scrolled ? 'scrolled' : ''}>
-      <div className="container">
-        <a href="#" className="logo flex items-center gap-2">
-          <Sparkles className="w-8 h-8 text-indigo-500" />
-          VidyaTej
-        </a>
-        
-        <ul className="nav-links hidden md:flex">
-          {navLinks.map((link) => (
-            <li key={link.name}>
-              <a href={link.href}>{link.name}</a>
-            </li>
-          ))}
-          <li>
-            <Link href="/roadmap" className="btn btn-primary" style={{ padding: '0.5rem 1.5rem', fontSize: '0.9rem' }}>
-              Get Started
-            </Link>
-          </li>
-        </ul>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-background/80 backdrop-blur-sm border-b' : 'bg-transparent'}`}>
+      <div className="container mx-auto px-4">
+        <div className="flex items-center justify-between h-20">
+          <Link href="/" className="flex items-center gap-2 text-2xl font-bold font-headline">
+            <Sparkles className="w-8 h-8 text-primary" />
+            <span>VidyaTej</span>
+          </Link>
+          
+          <ul className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
+              <li key={link.name}>
+                <a href={link.href} className="text-muted-foreground hover:text-foreground transition-colors">{link.name}</a>
+              </li>
+            ))}
+          </ul>
+          
+          <div className="hidden md:flex">
+             <Link href="/roadmap">
+                <Button>
+                  Get Started <ChevronRight className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+          </div>
 
-        <div className="md:hidden">
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="text-white p-2"
-          >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="md:hidden">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setIsOpen(!isOpen)}
+            >
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
+            </Button>
+          </div>
         </div>
       </div>
 
       {/* Mobile menu */}
       {isOpen && (
-        <div className="md:hidden bg-[#0a0a0f] border-b border-[#27272a]">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+        <div className="md:hidden bg-background border-b">
+          <div className="px-4 pt-2 pb-3 space-y-1">
             {navLinks.map((link) => (
               <a
                 key={link.name}
                 href={link.href}
-                className="text-gray-300 hover:text-white block px-3 py-2 rounded-md text-base font-medium"
+                className="text-muted-foreground hover:text-foreground block px-3 py-2 rounded-md text-base font-medium"
                 onClick={() => setIsOpen(false)}
               >
                 {link.name}
               </a>
             ))}
-            <Link href="/roadmap" className="w-full mt-4 btn btn-primary">
-              Get Started
+            <Link href="/roadmap" className="w-full mt-2 block">
+                <Button className="w-full">Get Started</Button>
             </Link>
           </div>
         </div>
@@ -250,39 +98,46 @@ const Navigation = () => {
 };
 
 const AppFooter = () => (
-  <footer>
-    <div className="footer-grid">
-      <div className="footer-section">
-        <h4>VidyaTej</h4>
-        <p>Empowering students to achieve their career dreams through AI-powered guidance.</p>
+  <footer className="border-t mt-20">
+    <div className="container mx-auto px-4 py-12">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="footer-section">
+          <h4 className="font-headline text-lg font-semibold mb-4">VidyaTej</h4>
+          <p className="text-muted-foreground text-sm">Empowering students to achieve their career dreams through AI-powered guidance.</p>
+        </div>
+        <div className="footer-section">
+          <h4 className="font-headline text-lg font-semibold mb-4">Quick Links</h4>
+          <ul className="space-y-2 text-sm">
+            <li><a href="#features" className="text-muted-foreground hover:text-primary transition-colors">Features</a></li>
+            <li><a href="#how-it-helps" className="text-muted-foreground hover:text-primary transition-colors">How It Helps</a></li>
+          </ul>
+        </div>
+        <div className="footer-section">
+          <h4 className="font-headline text-lg font-semibold mb-4">Resources</h4>
+           <ul className="space-y-2 text-sm">
+            <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">Roadmap Generator</Link></li>
+            <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">SkillFit Test</Link></li>
+            <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">Resume Analyzer</Link></li>
+          </ul>
+        </div>
+        <div className="footer-section">
+          <h4 className="font-headline text-lg font-semibold mb-4">Connect</h4>
+          <ul className="space-y-2 text-sm">
+            <li><a href="mailto:pravachan47@gmail.com" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+              <Mail size={16} /> pravachan47@gmail.com
+            </a></li>
+            <li><a href="https://www.linkedin.com/in/pravachan-d-s-0a615136a/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+              <Linkedin size={16} /> LinkedIn
+            </a></li>
+            <li><a href="https://github.com/Pravachan-D-S" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-muted-foreground hover:text-primary transition-colors">
+              <Github size={16} /> GitHub
+            </a></li>
+          </ul>
+        </div>
       </div>
-      <div className="footer-section">
-        <h4>Quick Links</h4>
-        <a href="#features">Features</a>
-        <a href="#how-it-helps">How It Helps</a>
-        <a href="#about">About Us</a>
+      <div className="footer-bottom border-t mt-8 pt-6 text-center">
+        <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} VidyaTej. All rights reserved.</p>
       </div>
-      <div className="footer-section">
-        <h4>Resources</h4>
-        <Link href="/roadmap">Roadmap Generator</Link>
-        <Link href="/roadmap">SkillFit Test</Link>
-        <Link href="/roadmap">Resume Analyzer</Link>
-      </div>
-      <div className="footer-section">
-        <h4>Connect</h4>
-        <a href="mailto:pravachan47@gmail.com" className="flex items-center gap-2">
-          <Mail size={16} /> pravachan47@gmail.com
-        </a>
-        <a href="https://www.linkedin.com/in/pravachan-d-s-0a615136a/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-          <Linkedin size={16} /> LinkedIn
-        </a>
-        <a href="https://github.com/Pravachan-D-S" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-          <Github size={16} /> GitHub
-        </a>
-      </div>
-    </div>
-    <div className="footer-bottom">
-      <p>&copy; {new Date().getFullYear()} VidyaTej. All rights reserved.</p>
     </div>
   </footer>
 );
@@ -312,115 +167,127 @@ export default function App() {
   }, []);
 
   return (
-    <div className="app-container">
-      <DotCanvas />
+    <div className="flex flex-col min-h-screen">
       <Navigation />
-      
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="fade-in">
-            <span style={{ display: 'inline-block', marginBottom: '1.5rem', padding: '0.4rem 1rem', borderRadius: '9999px', border: '1px solid rgba(99, 102, 241, 0.3)', background: 'rgba(99, 102, 241, 0.1)', color: '#818cf8', fontSize: '0.875rem', fontWeight: 500 }}>
+      <main className="flex-grow">
+        {/* Hero Section */}
+        <section className="relative pt-32 pb-20 text-center">
+             <div className="absolute inset-0 -z-10 h-full w-full bg-background bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_24px]"></div>
+            <div className="absolute left-0 top-0 -z-10 h-2/3 w-full bg-[radial-gradient(circle_500px_at_50%_200px,#3e3e7a30,transparent)]"></div>
+
+          <div className="container mx-auto px-4">
+            <span className="inline-block mb-6 px-3 py-1 text-sm font-medium rounded-full border border-primary/30 bg-primary/10 text-primary">
              🚀 The Future of Career Planning is Here
             </span>
-        </div>
-        
-        <h1 className="fade-in">
-          Your AI Career Guide <br />
-          Igniting Bright Futures
-        </h1>
-        
-        <p className="fade-in">
-          From personalized roadmaps to AI-powered skill assessments and resume analysis, 
-          Vidyatej is your all-in-one platform for landing your dream job in tech.
-        </p>
-        
-      </section>
-
-      {/* Features Section */}
-      <section id="features">
-        <div className="container">
-          <h2>Our Features</h2>
-          <p className="section-subtitle">
-            Powerful tools designed to accelerate your career journey from student to professional.
-          </p>
-
-          <div className="grid grid-3">
-            <FeatureCard 
-              icon={<Map />}
-              title="Roadmap Generator"
-              description="Generate a personalized career plan with skills, projects, and a timeline tailored to your goals."
-            />
-            <FeatureCard 
-              icon={<FlaskConical />}
-              title="SkillFit Test"
-              description="Take AI-generated tests to assess your skills, identify gaps, and get targeted feedback."
-            />
-            <FeatureCard 
-              icon={<FileText />}
-              title="Resume Analyzer"
-              description="Get instant AI feedback on your resume to improve its ATS score and overall impact."
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* How It Helps Section */}
-      <section id="how-it-helps">
-        <div className="container">
-          <h2>How VidyaTej Helps Students</h2>
-          <p className="section-subtitle">
-            VidyaTej empowers students to take control of their learning journey and career 
-            growth through intelligent, personalized guidance.
-          </p>
-
-          <div className="grid grid-2">
-            <HelpCard 
-              number="01"
-              icon={<Map />}
-              title="Personalized Skill Roadmap"
-              description="VidyaTej analyzes your stream, year of study, and career goal to create a custom learning roadmap just for you."
-            />
-            <HelpCard 
-              number="02"
-              icon={<SearchCheck />}
-              title="Identify and Fill Skill Gaps"
-              description="Our AI engine compares your current skills with market expectations for your dream role and highlights what's missing."
-            />
-            <HelpCard 
-              number="03"
-              icon={<FlaskConical />}
-              title="Project-Based Learning"
-              description="VidyaTej helps you build real-world projects. Each roadmap includes project ideas to build a strong portfolio."
-            />
-            <HelpCard 
-              number="04"
-              icon={<BadgeCheck />}
-              title="Skill Verification"
-              description="Take quizzes, submit projects, or upload proof of work to verify your skills and build credibility."
-            />
-            <HelpCard 
-              number="05"
-              icon={<Briefcase />}
-              title="Find My Job"
-              description="Connect to real job and internship opportunities that match your verified skills and salary goals."
-            />
-            <HelpCard 
-              number="06"
-              icon={<Sparkles />}
-              title="Continuous Guidance"
-              description="Receive motivational nudges, weekly learning goals, and personalized feedback throughout your journey."
-            />
-          </div>
-
-          <div className="highlight">
-            <p>
-              <strong>In short:</strong> VidyaTej is not just a platform — it's a mentor, career planner, and skill 
-              coach that walks with you from learning your first language to landing your first job.
+            
+            <h1 className="text-4xl md:text-6xl font-extrabold font-headline mb-6 tracking-tighter">
+              Your AI Career Guide <br />
+              <span className="bg-gradient-to-r from-primary to-accent-custom bg-clip-text text-transparent">Igniting Bright Futures</span>
+            </h1>
+            
+            <p className="max-w-2xl mx-auto text-lg text-muted-foreground mb-10">
+              From personalized roadmaps to AI-powered skill assessments and resume analysis, 
+              Vidyatej is your all-in-one platform for landing your dream job in tech.
             </p>
-          </div>
-        </div>
-      </section>
 
+            <Link href="/roadmap">
+                <Button size="lg">
+                    Start Your Journey for Free
+                    <ChevronRight className="ml-2 h-5 w-5" />
+                </Button>
+            </Link>
+          </div>
+        </section>
+
+        {/* Features Section */}
+        <section id="features" className="py-20">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-extrabold font-headline">Our Core Features</h2>
+              <p className="max-w-2xl mx-auto mt-4 text-muted-foreground">
+                Powerful tools designed to accelerate your career journey from student to professional.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <FeatureCard 
+                icon={<Map />}
+                title="Roadmap Generator"
+                description="Generate a personalized career plan with skills, projects, and a timeline tailored to your goals."
+              />
+              <FeatureCard 
+                icon={<FlaskConical />}
+                title="SkillFit Test"
+                description="Take AI-generated tests to assess your skills, identify gaps, and get targeted feedback."
+              />
+              <FeatureCard 
+                icon={<FileText />}
+                title="Resume Analyzer"
+                description="Get instant AI feedback on your resume to improve its ATS score and overall impact."
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* How It Helps Section */}
+        <section id="how-it-helps" className="py-20 bg-card border-y">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+                <h2 className="text-3xl md:text-4xl font-extrabold font-headline">How VidyaTej Helps Students</h2>
+                <p className="max-w-3xl mx-auto mt-4 text-muted-foreground">
+                    VidyaTej empowers students to take control of their learning journey and career 
+                    growth through intelligent, personalized guidance.
+                </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <HelpCard 
+                number="01"
+                icon={<Map />}
+                title="Personalized Skill Roadmap"
+                description="VidyaTej analyzes your stream, year of study, and career goal to create a custom learning roadmap just for you."
+              />
+              <HelpCard 
+                number="02"
+                icon={<SearchCheck />}
+                title="Identify and Fill Skill Gaps"
+                description="Our AI engine compares your current skills with market expectations for your dream role and highlights what's missing."
+              />
+              <HelpCard 
+                number="03"
+                icon={<FlaskConical />}
+                title="Project-Based Learning"
+                description="VidyaTej helps you build real-world projects. Each roadmap includes project ideas to build a strong portfolio."
+              />
+              <HelpCard 
+                number="04"
+                icon={<BadgeCheck />}
+                title="Skill Verification"
+                description="Take quizzes, submit projects, or upload proof of work to verify your skills and build credibility."
+              />
+              <HelpCard 
+                number="05"
+                icon={<Briefcase />}
+                title="Find My Job"
+                description="Connect to real job and internship opportunities that match your verified skills and salary goals."
+              />
+              <HelpCard 
+                number="06"
+                icon={<Sparkles />}
+                title="Continuous Guidance"
+                description="Receive motivational nudges, weekly learning goals, and personalized feedback throughout your journey."
+              />
+            </div>
+
+            <Card className="mt-16 bg-primary/10 border-primary/20 p-8 text-center">
+              <p className="text-xl font-medium">
+                <strong>In short:</strong> VidyaTej is not just a platform — it's a mentor, career planner, and skill 
+                coach that walks with you from learning your first language to landing your first job.
+              </p>
+            </Card>
+          </div>
+        </section>
+      </main>
       <AppFooter />
     </div>
   );
@@ -428,28 +295,28 @@ export default function App() {
 
 // --- Subcomponents ---
 
-const FeatureCard = ({ icon, title, description }: any) => (
-  <div className="card feature-card">
-    <div className="icon-container">
-      {React.cloneElement(icon, { size: 40 })}
-    </div>
-    <h3>{title}</h3>
-    <p>{description}</p>
-    <Link href="/roadmap" style={{ color: 'var(--primary-light)', textDecoration: 'none', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: 'auto' }}>
-      Get Started <ChevronRight size={16} />
-    </Link>
-  </div>
+const FeatureCard = ({ icon, title, description }: { icon: React.ReactElement; title: string; description: string; }) => (
+    <Card className="text-center p-8 flex flex-col items-center group hover:border-primary transition-all duration-300 transform hover:-translate-y-2">
+        <div className="mb-6 bg-primary/10 p-4 rounded-full group-hover:bg-primary transition-all duration-300">
+            {React.cloneElement(icon, { size: 32, className: "text-primary group-hover:text-primary-foreground" })}
+        </div>
+        <h3 className="text-xl font-bold font-headline mb-3">{title}</h3>
+        <p className="text-muted-foreground flex-grow mb-6">{description}</p>
+        <Link href="/roadmap" className="text-sm font-semibold text-primary hover:underline flex items-center">
+            Get Started <ChevronRight size={16} className="ml-1"/>
+        </Link>
+    </Card>
 );
 
-const HelpCard = ({ number, icon, title, description }: any) => (
-  <div className="card help-card">
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-      <div className="icon-container">
-        {React.cloneElement(icon, { size: 30 })}
+const HelpCard = ({ number, icon, title, description }: { number: string; icon: React.ReactElement; title: string; description: string; }) => (
+    <Card className="p-6 relative overflow-hidden transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/10">
+      <div className="flex justify-between items-start mb-4">
+        <div className="p-3 bg-primary/10 border rounded-lg">
+          {React.cloneElement(icon, { size: 28, className: "text-primary" })}
+        </div>
+        <span className="absolute -top-2 -right-2 text-7xl font-extrabold text-foreground/5 opacity-50">{number}</span>
       </div>
-      <span style={{ fontSize: '2.5rem', fontWeight: 800, color: 'rgba(255,255,255,0.05)', lineHeight: 1 }}>{number}</span>
-    </div>
-    <h3>{title}</h3>
-    <p>{description}</p>
-  </div>
+      <h3 className="text-lg font-bold font-headline mb-2">{title}</h3>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </Card>
 );
