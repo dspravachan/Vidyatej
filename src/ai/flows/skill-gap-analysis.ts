@@ -4,33 +4,10 @@
  * @fileOverview Analyzes user's self-assessed skills against industry benchmarks to identify gaps.
  *
  * - analyzeSkillGaps - A function that handles the skill gap analysis process.
- * - AnalyzeSkillGapsInput - The input type for the analyzeSkillGaps function.
- * - AnalyzeSkillGapsOutput - The return type for the analyzeSkillGaps function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-const SkillLevel = z.enum(["Beginner", "Intermediate", "Advanced"]);
-const SkillLevelMap = z.record(SkillLevel);
-
-export const AnalyzeSkillGapsInputSchema = z.object({
-  careerGoal: z.string().describe("The user's desired career goal."),
-  skillLevels: SkillLevelMap.describe("A map of user's skills to their self-assessed proficiency levels."),
-});
-export type AnalyzeSkillGapsInput = z.infer<typeof AnalyzeSkillGapsInputSchema>;
-
-
-const SkillGapDetailSchema = z.object({
-    skill: z.string().describe("The name of the skill being analyzed."),
-    currentLevel: SkillLevel.describe("The user's self-assessed skill level."),
-    targetLevel: SkillLevel.describe("The skill level typically required by the industry for the specified career goal."),
-    gapDescription: z.string().describe("A human-readable description of the skill gap (e.g., 'You are on track!', 'There is a significant gap to bridge.')."),
-    recommendedActions: z.string().describe("A list of 2-3 specific, actionable recommendations for the user to bridge this gap, formatted as a simple bulleted list (e.g., '- Take an advanced course on data structures.\n- Build a project that uses API integration.')."),
-});
-
-export const AnalyzeSkillGapsOutputSchema = z.array(SkillGapDetailSchema);
-export type AnalyzeSkillGapsOutput = z.infer<typeof AnalyzeSkillGapsOutputSchema>;
+import { AnalyzeSkillGapsInputSchema, AnalyzeSkillGapsOutputSchema, type AnalyzeSkillGapsInput, type AnalyzeSkillGapsOutput } from '@/lib/types';
 
 
 export async function analyzeSkillGaps(input: AnalyzeSkillGapsInput): Promise<AnalyzeSkillGapsOutput> {

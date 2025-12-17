@@ -11,7 +11,6 @@ import type {
   ServerActionResponse,
   AnalyzeSkillGapsInput,
   AnalyzeSkillGapsOutput,
-  GeneratePersonalizedCareerRoadmapInput,
   GenerateCareerRoadmapInput,
   GenerateCareerRoadmapOutput,
   SkillTestInput,
@@ -34,15 +33,16 @@ export async function analyzeSkillGapsAction(
 }
 
 export async function generateRoadmapAction(
-  input: GeneratePersonalizedCareerRoadmapInput
-): Promise<ServerActionResponse<Awaited<ReturnType<typeof generatePersonalizedCareerRoadmap>>>> {
-  try {
-    const data = await generatePersonalizedCareerRoadmap(input);
-    return { data };
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
-  }
+    input: GenerateCareerRoadmapInput
+): Promise<ServerActionResponse<GenerateCareerRoadmapOutput>> {
+    try {
+        const data = await generateCareerRoadmap(input);
+        return { data };
+    } catch (error) {
+        return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
+    }
 }
+
 
 export async function generateCareerRoadmapAction(
   input: GenerateCareerRoadmapInput
