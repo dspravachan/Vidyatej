@@ -77,6 +77,7 @@ export type FormData = {
   creativitySkills: 'Beginner' | 'Intermediate' | 'Advanced' | null;
   analyticalSkills: 'Beginner' | 'Intermediate' | 'Advanced' | null;
   codingSkills: 'Beginner' | 'Intermediate' | 'Advanced' | null;
+  skillLevels?: Record<string, 'Beginner' | 'Intermediate' | 'Advanced'>;
 };
 
 export const initialFormData: FormData = {

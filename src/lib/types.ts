@@ -5,18 +5,21 @@ import type {
   SkillTestOutput,
 } from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
 import type {
-  SkillGapAnalysisOutput as OriginalSkillGapAnalysisOutput,
-} from '@/ai/flows/generate-skill-gap-analysis';
+    AnalyzeSkillGapsOutput as OriginalAnalyzeSkillGapsOutput
+} from '@/ai/flows/skill-gap-analysis';
 import type {
   GeneratePersonalizedCareerRoadmapOutput,
   GeneratePersonalizedCareerRoadmapInput,
 } from '@/ai/flows/generate-personalized-career-roadmap';
 import type {
+    GenerateCareerRoadmapOutput as OriginalGenerateCareerRoadmapOutput
+} from '@/ai/flows/generate-career-roadmap';
+import type {
   AIJobMatchingOutput,
 } from '@/ai/flows/generate-ai-job-matching';
 import type { FormData } from './form-data';
 
-export type SkillGapAnalysis = OriginalSkillGapAnalysisOutput;
+export type SkillGapAnalysis = OriginalAnalyzeSkillGapsOutput;
 export type Roadmap = GeneratePersonalizedCareerRoadmapOutput;
 export type SkillTest = SkillTestOutput;
 export type ResumeAnalysis = AnalyzeResumeAndSuggestImprovementsOutput;
@@ -28,5 +31,8 @@ export type ServerActionResponse<T> = {
   error?: string;
 };
 
-export type SkillGapAnalysisOutput = OriginalSkillGapAnalysisOutput;
+export type SkillGapAnalysisOutput = SkillGapAnalysis;
 export type { FormData };
+
+export type AnalyzeSkillGapsOutput = OriginalAnalyzeSkillGapsOutput;
+export type GenerateCareerRoadmapOutput = OriginalGenerateCareerRoadmapOutput;

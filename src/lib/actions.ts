@@ -9,13 +9,17 @@ import {
   type SkillTestInput,
 } from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
 import {
-  generateSkillGapAnalysis,
-  type SkillGapAnalysisInput,
-} from '@/ai/flows/generate-skill-gap-analysis';
+  analyzeSkillGaps,
+  type AnalyzeSkillGapsInput,
+} from '@/ai/flows/skill-gap-analysis';
 import {
   generatePersonalizedCareerRoadmap,
   type GeneratePersonalizedCareerRoadmapInput,
 } from '@/ai/flows/generate-personalized-career-roadmap';
+import {
+  generateCareerRoadmap,
+  type GenerateCareerRoadmapInput,
+} from '@/ai/flows/generate-career-roadmap';
 import {
   generateAIJobMatching,
   type AIJobMatchingInput,
@@ -23,10 +27,10 @@ import {
 import type { ServerActionResponse } from './types';
 
 export async function generateSkillGapAnalysisAction(
-  input: SkillGapAnalysisInput
-): Promise<ServerActionResponse<Awaited<ReturnType<typeof generateSkillGapAnalysis>>>> {
+  input: AnalyzeSkillGapsInput
+): Promise<ServerActionResponse<Awaited<ReturnType<typeof analyzeSkillGaps>>>> {
   try {
-    const data = await generateSkillGapAnalysis(input);
+    const data = await analyzeSkillGaps(input);
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
@@ -42,6 +46,17 @@ export async function generateRoadmapAction(
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
   }
+}
+
+export async function generateCareerRoadmapAction(
+  input: GenerateCareerRoadmapInput
+): Promise<ServerActionResponse<Awaited<ReturnType<typeof generateCareerRoadmap>>>> {
+    try {
+        const data = await generateCareerRoadmap(input);
+        return { data };
+    } catch (error) {
+        return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
+    }
 }
 
 export async function generateSkillTestAction(
