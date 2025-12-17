@@ -4,7 +4,7 @@ export type Stream = typeof streams[number];
 export const branches = {
     Engineering: ["Computer Science", "Information Science", "Electronics & Communication", "Mechanical", "Civil", "Electrical"],
     MCA: ["General"],
-    MBA: ["Finance", "Marketing", "Human Resources", "Operations"],
+    MBA: ["Finance", "Marketing", "Human Resources", "Operations", "IT & Systems"],
     Diploma: ["Computer Science", "Mechanical", "Civil", "Electrical"],
 };
 
@@ -17,27 +17,28 @@ export const yearsOfStudy = {
 
 export const careerGoals = {
     Engineering: {
-        "Computer Science": ["Full Stack Developer", "AI/ML Engineer", "Data Scientist", "Cybersecurity Analyst", "Cloud Engineer"],
-        "Information Science": ["Full Stack Developer", "Data Analyst", "IT Consultant", "Cloud Engineer", "Database Administrator"],
-        "Electronics & Communication": ["Embedded Systems Engineer", "VLSI Design Engineer", "Telecommunication Engineer", "Hardware Engineer"],
-        "Mechanical": ["Design Engineer (CAD/CAM)", "Manufacturing Engineer", "Thermal Engineer", "Robotics Engineer"],
-        "Civil": ["Structural Engineer", "Construction Manager", "Geotechnical Engineer", "Transportation Engineer"],
-        "Electrical": ["Power Systems Engineer", "Control Systems Engineer", "Electrical Design Engineer"]
+        "Computer Science": ["Full Stack Developer", "AI/ML Engineer", "Data Scientist", "Cybersecurity Analyst", "Cloud Engineer", "DevOps Engineer", "Game Developer", "Blockchain Developer"],
+        "Information Science": ["Full Stack Developer", "Data Analyst", "IT Consultant", "Cloud Engineer", "Database Administrator", "Business Analyst", "Systems Analyst"],
+        "Electronics & Communication": ["Embedded Systems Engineer", "VLSI Design Engineer", "Telecommunication Engineer", "Hardware Engineer", "IoT Solutions Architect", "Signal Processing Engineer"],
+        "Mechanical": ["Design Engineer (CAD/CAM)", "Manufacturing Engineer", "Thermal Engineer", "Robotics Engineer", "Automotive Engineer", "Aerospace Engineer"],
+        "Civil": ["Structural Engineer", "Construction Manager", "Geotechnical Engineer", "Transportation Engineer", "Environmental Engineer", "Urban Planner"],
+        "Electrical": ["Power Systems Engineer", "Control Systems Engineer", "Electrical Design Engineer", "Renewable Energy Engineer", "Instrumentation Engineer"]
     },
     MCA: {
-        "General": ["Software Developer", "Full Stack Developer", "Cloud Architect", "Data Scientist"]
+        "General": ["Software Developer", "Full Stack Developer", "Cloud Architect", "Data Scientist", "Mobile App Developer", "IT Project Manager", "Systems Analyst"]
     },
     MBA: {
-        "Finance": ["Financial Analyst", "Investment Banker", "Portfolio Manager", "Corporate Finance Manager"],
-        "Marketing": ["Marketing Manager", "Brand Manager", "Digital Marketing Head", "Market Research Analyst"],
-        "Human Resources": ["HR Manager", "Talent Acquisition Lead", "HR Business Partner", "Compensation and Benefits Manager"],
-        "Operations": ["Operations Manager", "Supply Chain Manager", "Logistics Manager", "Project Manager"]
+        "Finance": ["Financial Analyst", "Investment Banker", "Portfolio Manager", "Corporate Finance Manager", "Risk Analyst", "Wealth Manager"],
+        "Marketing": ["Marketing Manager", "Brand Manager", "Digital Marketing Head", "Market Research Analyst", "Product Manager", "SEO Specialist"],
+        "Human Resources": ["HR Manager", "Talent Acquisition Lead", "HR Business Partner", "Compensation and Benefits Manager", "Organizational Development Consultant"],
+        "Operations": ["Operations Manager", "Supply Chain Manager", "Logistics Manager", "Project Manager", "Quality Assurance Manager"],
+        "IT & Systems": ["IT Manager", "Systems Analyst", "IT Consultant", "Chief Technology Officer (CTO)", "Information Security Manager"]
     },
     Diploma: {
-        "Computer Science": ["Junior Software Developer", "Web Developer", "Network Administrator"],
-        "Mechanical": ["CAD Technician", "Production Supervisor", "Maintenance Technician"],
-        "Civil": ["Site Supervisor", "Draughtsman", "Surveyor"],
-        "Electrical": ["Electrician", "Technician"]
+        "Computer Science": ["Junior Software Developer", "Web Developer", "Network Administrator", "IT Support Specialist", "QA Tester"],
+        "Mechanical": ["CAD Technician", "Production Supervisor", "Maintenance Technician", "CNC Operator", "Quality Control Inspector"],
+        "Civil": ["Site Supervisor", "Draughtsman", "Surveyor", "Assistant Project Manager"],
+        "Electrical": ["Electrician", "Technician", "PLC Programmer", "Control Panel Wirer"]
     },
 };
 
