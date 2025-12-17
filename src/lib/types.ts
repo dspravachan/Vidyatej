@@ -5,7 +5,8 @@ import type {
   SkillTestOutput,
 } from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
 import type {
-    AnalyzeSkillGapsOutput as OriginalAnalyzeSkillGapsOutput
+    AnalyzeSkillGapsOutput as OriginalAnalyzeSkillGapsOutput,
+    AnalyzeSkillGapsInput
 } from '@/ai/flows/skill-gap-analysis';
 import type {
   GeneratePersonalizedCareerRoadmapOutput,
@@ -19,7 +20,6 @@ import type {
 } from '@/ai/flows/generate-ai-job-matching';
 import type { FormData } from './form-data';
 
-export type SkillGapAnalysis = OriginalAnalyzeSkillGapsOutput;
 export type Roadmap = GeneratePersonalizedCareerRoadmapOutput;
 export type SkillTest = SkillTestOutput;
 export type ResumeAnalysis = AnalyzeResumeAndSuggestImprovementsOutput;
@@ -31,7 +31,6 @@ export type ServerActionResponse<T> = {
   error?: string;
 };
 
-export type SkillGapAnalysisOutput = SkillGapAnalysis;
 export type { FormData };
 
 export type AnalyzeSkillGapsOutput = OriginalAnalyzeSkillGapsOutput;

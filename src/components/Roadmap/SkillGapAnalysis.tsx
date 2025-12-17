@@ -1,0 +1,124 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { useRoadmap } from "@/contexts/RoadmapContext";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+const levelToValue: Record<string, number> = {
+  Beginner: 1,
+  Intermediate: 2,
+  Advanced: 3,
+};
+
+const getBarColor = (gap: number) => {
+  if (gap <= 0) return "bg-green-500";
+  if (gap === 1) return "bg-yellow-500";
+  return "bg-red-500";
+};
+
+export default function SkillGapAnalysis() {
+  const { skillGapAnalysis, setCurrentStep, isLoading } = useRoadmap();
+
+  const handleGenerateRoadmap = async () => {
+    setCurrentStep(2);
+  };
+  
+  if (!skillGapAnalysis) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>No Analysis Data</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p>Skill gap analysis data is not available. Please go back and complete the form.</p>
+          <Button onClick={() => setCurrentStep(0)} className="mt-4">Start Over</Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="space-y-8"
+    >
+      <div className="text-center">
+        <h1 className="font-headline text-4xl">Skill Gap Analysis</h1>
+        <p className="text-muted-foreground mt-2">
+          Here's how your skills stack up against industry benchmarks for your career goal.
+        </p>
+      </div>
+
+      <div className="space-y-6">
+        {skillGapAnalysis.map((skill, index) => {
+          const current = levelToValue[skill.currentLevel] || 0;
+          const target = levelToValue[skill.targetLevel] || 0;
+          const gap = target - current;
+
+          return (
+            <motion.div
+              key={skill.skill}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+            >
+              <Card className="overflow-hidden">
+                <CardHeader>
+                  <CardTitle>{skill.skill}</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div className="space-y-2">
+                      <div>
+                        <div className="flex justify-between text-sm font-medium mb-1 text-muted-foreground">
+                            <span>Current: <span className="font-bold text-foreground">{skill.currentLevel}</span></span>
+                            <span>Target: <span className="font-bold text-foreground">{skill.targetLevel}</span></span>
+                        </div>
+                        <div className="w-full bg-muted rounded-full h-2.5 relative overflow-hidden">
+                          <div
+                            className="absolute left-0 top-0 h-full rounded-full border-2 border-dashed border-primary/50"
+                            style={{ width: `${(target / 3) * 100}%`}}
+                          ></div>
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${(current / 3) * 100}%`, backgroundColor: getBarColor(gap) }}
+                          ></div>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground pt-2">{skill.gapDescription}</p>
+                    </div>
+                                          
+                    <div className="bg-primary/10 border border-primary/20 p-4 rounded-lg">
+                      <h4 className="font-semibold mb-2 text-primary">Recommended Actions</h4>
+                      <ul className="text-sm prose prose-sm max-w-none text-muted-foreground list-disc pl-5" dangerouslySetInnerHTML={{ __html: skill.recommendedActions.replace(/- /g, '<li>').replace(/\n/g, '</li>')}} />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      <div className="text-center pt-8">
+        <Button size="lg" onClick={handleGenerateRoadmap} disabled={isLoading}>
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Generating Roadmap...
+            </>
+          ) : (
+            <>
+              Generate My Personalized Roadmap
+              <ArrowRight className="ml-2 h-5 w-5" />
+            </>
+          )}
+        </Button>
+      </div>
+    </motion.div>
+  );
+}

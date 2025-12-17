@@ -14,6 +14,7 @@ import type { Roadmap } from '@/lib/types';
 import { RoadmapProvider, useRoadmap } from '@/contexts/RoadmapContext';
 import RoadmapForm from '@/components/Roadmap/RoadmapForm';
 import PersonalizedRoadmap from '@/components/Roadmap/PersonalizedRoadmap';
+import SkillGapAnalysis from '@/components/Roadmap/SkillGapAnalysis';
 import { Button } from '@/components/ui/button';
 
 
@@ -41,7 +42,8 @@ function RoadmapGeneratorPage() {
       </header>
       <main className="container mx-auto px-4 py-24 max-w-4xl">
         {currentStep === 0 && <RoadmapForm />}
-        {currentStep === 1 && <PersonalizedRoadmap />}
+        {currentStep === 1 && <SkillGapAnalysis />}
+        {currentStep === 2 && <PersonalizedRoadmap />}
       </main>
     </>
   );

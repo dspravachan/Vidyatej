@@ -25,7 +25,7 @@ import {
   CheckCircle,
 } from "lucide-react";
 import type { RoadmapFormData } from "@/contexts/RoadmapContext";
-import type { AnalyzeSkillGapsOutput, GenerateCareerRoadmapOutput } from "@/lib/types";
+import type { GenerateCareerRoadmapOutput } from "@/lib/types";
 import {
   generateCareerRoadmapAction,
 } from "@/lib/actions";
@@ -116,12 +116,7 @@ export default function PersonalizedRoadmap() {
           careerGoal: formData.careerGoal!,
           expectedSalaryRange: formData.expectedSalaryRange!,
           skillLevels: formData.skillLevels!,
-          skillGapAnalysis: Object.entries(skillGapAnalysis).map(
-            ([skill, details]) => ({
-              skill,
-              ...details,
-            })
-          ),
+          skillGapAnalysis: skillGapAnalysis, // Use the new array structure directly
         };
         const {data: result, error} = await generateCareerRoadmapAction(input);
         if (error || !result) {
@@ -376,14 +371,14 @@ export default function PersonalizedRoadmap() {
             >
                 <Card className="w-full printable-card">
                     <CardHeader>
-                        <CardTitle className="flex items-center text-xl font-headline">
-                            <CheckCircle className="mr-3 h-6 w-6 text-primary" />
-                            Skill Verification
-                        </CardTitle>
+                      <CardTitle className="flex items-center text-xl font-headline">
+                        <CheckCircle className="mr-3 h-6 w-6 text-primary" />
+                        Skill Verification
+                      </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-3">
-                            <p>Test your understanding of the core skills you’re learning!</p>
+                            <CardDescription>Test your understanding of the core skills you’re learning!</CardDescription>
                             <div className="flex flex-wrap gap-2">
                                 {personalizedRoadmap.skillsToMaster.map(skill => (
                                     <SkillVerificationQuiz key={skill} skill={skill} />

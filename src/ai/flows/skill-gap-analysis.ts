@@ -22,14 +22,14 @@ export type AnalyzeSkillGapsInput = z.infer<typeof AnalyzeSkillGapsInputSchema>;
 
 
 const SkillGapDetailSchema = z.object({
-    userLevel: SkillLevel.describe("The user's self-assessed skill level."),
-    benchmarkLevel: SkillLevel.describe("The skill level typically required by the industry for the specified career goal."),
-    gap: z.number().describe("A numerical representation of the gap (-2 to 2, where positive means user is ahead, negative means user is behind, 0 means on-par)."),
-    suggestion: z.string().describe("A concise, actionable suggestion for the user to bridge this specific skill gap."),
+    skill: z.string().describe("The name of the skill being analyzed."),
+    currentLevel: SkillLevel.describe("The user's self-assessed skill level."),
+    targetLevel: SkillLevel.describe("The skill level typically required by the industry for the specified career goal."),
+    gapDescription: z.string().describe("A human-readable description of the skill gap (e.g., 'You are on track!', 'There is a significant gap to bridge.')."),
+    recommendedActions: z.string().describe("A list of 2-3 specific, actionable recommendations for the user to bridge this gap, formatted as a simple bulleted list (e.g., '- Take an advanced course on data structures.\n- Build a project that uses API integration.')."),
 });
 
-export const AnalyzeSkillGapsOutputSchema = z.record(SkillGapDetailSchema);
-
+export const AnalyzeSkillGapsOutputSchema = z.array(SkillGapDetailSchema);
 export type AnalyzeSkillGapsOutput = z.infer<typeof AnalyzeSkillGapsOutputSchema>;
 
 
@@ -43,17 +43,18 @@ const analyzeSkillGapsPrompt = ai.definePrompt({
   output: {schema: AnalyzeSkillGapsOutputSchema},
   prompt: `You are an expert career analyst. For a student aiming to become a '{{{careerGoal}}}', evaluate their self-assessed skills against industry benchmarks.
 
-For each skill provided, you must:
-1.  Determine the industry-standard 'benchmarkLevel' (Beginner, Intermediate, or Advanced) required for the career goal.
-2.  Compare the user's level to the benchmark level to calculate a 'gap' score from -2 to 2. (e.g., User: Beginner, Benchmark: Advanced -> Gap: -2; User: Advanced, Benchmark: Intermediate -> Gap: 1).
-3.  Provide a short, actionable 'suggestion' to help them bridge that specific gap.
-
 User's Skills:
 {{#each skillLevels}}
 - {{@key}}: {{this}}
 {{/each}}
 
-Return a JSON object where keys are the skill names and values are objects containing 'userLevel', 'benchmarkLevel', 'gap', and 'suggestion'.`,
+For each skill, you must:
+1.  Identify the user's 'currentLevel'.
+2.  Determine the industry-standard 'targetLevel' (Beginner, Intermediate, or Advanced) for the career goal.
+3.  Write a brief, one-sentence 'gapDescription' that summarizes the difference between the current and target levels.
+4.  Provide a 'recommendedActions' list of 2-3 concise, actionable suggestions to help them bridge that specific skill gap. Format this as a simple bulleted list using hyphens (e.g., "- Action 1\n- Action 2").
+
+Return a JSON array where each object represents a skill and contains 'skill', 'currentLevel', 'targetLevel', 'gapDescription', and 'recommendedActions'.`,
 });
 
 const analyzeSkillGapsFlow = ai.defineFlow(
