@@ -17,7 +17,6 @@ import {
   Stream,
 } from "@/lib/form-data";
 import { analyzeSkillGapsAction } from "@/lib/actions";
-import type { AnalyzeSkillGapsOutput } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRoadmap } from "@/contexts/RoadmapContext";
 

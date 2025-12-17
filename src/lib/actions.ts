@@ -24,12 +24,12 @@ import {
   generateAIJobMatching,
   type AIJobMatchingInput,
 } from '@/ai/flows/generate-ai-job-matching';
-import type { ServerActionResponse } from './types';
+import type { ServerActionResponse, AnalyzeSkillGapsOutput } from './types';
 
 
 export async function analyzeSkillGapsAction(
   input: AnalyzeSkillGapsInput
-): Promise<ServerActionResponse<Awaited<ReturnType<typeof analyzeSkillGaps>>>> {
+): Promise<ServerActionResponse<AnalyzeSkillGapsOutput>> {
   try {
     const data = await analyzeSkillGaps(input);
     return { data };

@@ -31,7 +31,7 @@ export type ServerActionResponse<T> = {
   error?: string;
 };
 
-export type { FormData };
+export type { FormData, AnalyzeSkillGapsInput };
 
 export type AnalyzeSkillGapsOutput = OriginalAnalyzeSkillGapsOutput;
 export type GenerateCareerRoadmapOutput = OriginalGenerateCareerRoadmapOutput;
