@@ -190,12 +190,6 @@ export default function App() {
               Vidyatej is your all-in-one platform for landing your dream job in tech.
             </p>
 
-            <Link href="/roadmap">
-                <Button size="lg">
-                    Start Your Journey for Free
-                    <ChevronRight className="ml-2 h-5 w-5" />
-                </Button>
-            </Link>
           </div>
         </section>
 
