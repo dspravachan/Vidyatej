@@ -17,27 +17,33 @@ const prompt = ai.definePrompt({
   name: "generateCareerRoadmapPrompt",
   input: { schema: GenerateCareerRoadmapInputSchema },
   output: { schema: GenerateCareerRoadmapOutputSchema },
-  prompt: `
-        You are Vidyatej, an AI career mentor. Generate a comprehensive, personalized career roadmap based on the student's profile and skill gap analysis.
+  prompt: `You are an expert career coach, providing personalized career roadmaps for students.
 
-        Student Profile:
-        - Stream: {{{stream}}}
-        - Branch: {{{branch}}}
-        - Year of Study: {{{yearOfStudy}}}
-        - Career Goal: {{{careerGoal}}}
-        - Expected Salary: {{{expectedSalaryRange}}}
-        - Self-Assessed Skills:
-        {{#each skillLevels}}
-        - {{@key}}: {{this}}
-        {{/each}}
+  Based on the following information, generate a comprehensive career roadmap:
 
-        Skill Gap Analysis:
-        {{#each skillGapAnalysis}}
-        - {{skill}}: You are at a {{currentLevel}} level, but the industry requires a {{targetLevel}} level. Suggestion: "{{recommendedActions}}"
-        {{/each}}
+  Stream: {{{stream}}}
+  Branch/Specialization: {{{branch}}}
+  Year of Study: {{{yearOfStudy}}}
+  Career Goal: {{{careerGoal}}}
+  Expected Salary Range: {{{expectedSalaryRange}}}
+  Skill Levels: {{JSON.stringify skillLevels}}
+  Skill Gap Analysis: {{#if skillGapAnalysis}} {{JSON.stringify skillGapAnalysis}} {{else}} No skill gap analysis provided. {{/if}}
 
-        Generate a detailed roadmap covering all sections in the output schema. Be encouraging, specific, and actionable.
-    `,
+  The roadmap should include the following sections:
+
+  - **Motivational Nudge:** A short, encouraging message to inspire the user.
+  - **Skills & Tools to Master:** A list of essential skills and tools for their chosen career.
+  - **Estimated Timeline:** A phase-by-phase timeline with estimated start and end dates for each phase, and specific tasks to complete in each phase. Calculate dates dynamically from the current date.
+  - **Weekly Planner:** A list of tasks for the user to include in their weekly planner.
+  - **Certification Bank:** A list of relevant certifications that would boost their profile.
+  - **Project Ideas:** Project ideas tailored to their career goal and salary expectation. The difficulty of projects should align to the user's skill level.
+  - **Resume Outline:** An outline of the key sections to include in their resume.
+  - **Interview Questions:** Common interview questions for the specified career goal.
+  - **Career Growth Paths:** Potential career growth paths after achieving their initial career goal.
+  - **Job Market Insights:** Insights into the current job market, including demand and salary trends.
+
+  Ensure the roadmap is detailed, actionable, and tailored to the user's specific situation.  The goal is to provide a clear path for them to achieve their career aspirations.
+  `,
 });
 
 const generateCareerRoadmapFlow = ai.defineFlow(
