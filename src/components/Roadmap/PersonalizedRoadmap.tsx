@@ -139,11 +139,9 @@ export default function PersonalizedRoadmap() {
 
         setPersonalizedRoadmap(result);
       } catch (e: any) {
-        console.error("Error generating roadmap:", e);
-        
         toast({
           title: "An Unexpected Error Occurred",
-          description: "Something went wrong while generating the roadmap. Please check the console and try again.",
+          description: "Something went wrong while generating the roadmap. Please try again.",
           variant: "destructive",
         });
       } finally {
@@ -409,3 +407,5 @@ export default function PersonalizedRoadmap() {
     </>
   );
 }
+
+    

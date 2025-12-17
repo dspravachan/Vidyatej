@@ -120,7 +120,6 @@ export default function RoadmapForm() {
       });
 
       if (error || !analysisResult) {
-        console.error("Error during skill fit analysis:", error);
         let description = "Something went wrong while analyzing your skills. Please try again.";
         if (error.includes("429")) {
           description = "You've made too many requests. Please wait a minute before trying again.";
@@ -313,3 +312,5 @@ export default function RoadmapForm() {
     </div>
   );
 }
+
+    
