@@ -51,14 +51,12 @@ const Navigation = () => {
                 <a href={link.href} className="text-muted-foreground hover:text-foreground transition-colors">{link.name}</a>
               </li>
             ))}
+             <li key="roadmap">
+                <Link href="/roadmap" className="text-muted-foreground hover:text-foreground transition-colors">Roadmap</Link>
+              </li>
           </ul>
           
           <div className="hidden md:flex">
-             <Link href="/roadmap">
-                <Button>
-                  Get Started <ChevronRight className="ml-2 h-4 w-4" />
-                </Button>
-              </Link>
           </div>
 
           <div className="md:hidden">
@@ -87,9 +85,14 @@ const Navigation = () => {
                 {link.name}
               </a>
             ))}
-            <Link href="/roadmap" className="w-full mt-2 block">
-                <Button className="w-full">Get Started</Button>
-            </Link>
+             <a
+                key="roadmap"
+                href="/roadmap"
+                className="text-muted-foreground hover:text-foreground block px-3 py-2 rounded-md text-base font-medium"
+                onClick={() => setIsOpen(false)}
+              >
+                Roadmap
+              </a>
           </div>
         </div>
       )}
