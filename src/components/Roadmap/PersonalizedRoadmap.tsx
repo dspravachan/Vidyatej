@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -131,6 +132,8 @@ export default function PersonalizedRoadmap() {
         let description = "An error occurred while generating your personalized roadmap. Please try again.";
         if (error.message && error.message.includes("503")) {
             description = "The AI model is currently overloaded. Please wait a moment and try again.";
+        } else if (error.message && error.message.includes("429")) {
+            description = "You've made too many requests. Please wait a minute before trying again.";
         } else if (error.message) {
             description = error.message;
         }
@@ -403,3 +406,5 @@ export default function PersonalizedRoadmap() {
     </>
   );
 }
+
+    

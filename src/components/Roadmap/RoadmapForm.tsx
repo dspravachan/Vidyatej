@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -67,7 +68,6 @@ export default function RoadmapForm() {
   const [step, setStep] = useState<Step>("stream");
   const [localFormData, setLocalFormData] = useState<FormData>(initialFormData);
   const [currentSkillIndex, setCurrentSkillIndex] = useState(0);
-  const [showSummary, setShowSummary] = useState(false);
   const { toast } = useToast();
 
   const handleUpdate = (update: Partial<FormData>) => {
@@ -126,11 +126,17 @@ export default function RoadmapForm() {
       setSkillGapAnalysis(analysisResult);
       setCurrentStep(1);
 
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error during skill fit analysis:", error);
+      let description = "Something went wrong while analyzing your skills. This could be due to a server timeout. Please try again.";
+      if (error.message && error.message.includes("429")) {
+        description = "You've made too many requests. Please wait a minute before trying again.";
+      } else if (error.message) {
+        description = error.message;
+      }
       toast({
         title: "Analysis Failed",
-        description: "Something went wrong while analyzing your skills. This could be due to a server timeout. Please try again.",
+        description: description,
         variant: "destructive",
       });
       setError("Failed to analyze skills. Please try again.");
@@ -274,7 +280,7 @@ export default function RoadmapForm() {
                 )}
                 <Progress value={(completedSteps / totalSteps) * 100} className="w-full h-2" />
             </div>
-            {step === 'skills' && !showSummary && (
+            {step === 'skills' && (
                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
                     <p className="text-center text-xl text-muted-foreground">
                         Let’s evaluate your current skill levels — this helps me understand your strengths and learning path better!
