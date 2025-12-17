@@ -45,17 +45,6 @@ const Navigation = () => {
             <span>VidyaTej</span>
           </Link>
           
-          <ul className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              <li key={link.name}>
-                <a href={link.href} className="text-muted-foreground hover:text-foreground transition-colors">{link.name}</a>
-              </li>
-            ))}
-             <li key="roadmap">
-                <Link href="/roadmap" className="text-muted-foreground hover:text-foreground transition-colors">Roadmap</Link>
-              </li>
-          </ul>
-          
           <div className="hidden md:flex">
           </div>
 
@@ -75,24 +64,7 @@ const Navigation = () => {
       {isOpen && (
         <div className="md:hidden bg-background border-b">
           <div className="px-4 pt-2 pb-3 space-y-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="text-muted-foreground hover:text-foreground block px-3 py-2 rounded-md text-base font-medium"
-                onClick={() => setIsOpen(false)}
-              >
-                {link.name}
-              </a>
-            ))}
-             <a
-                key="roadmap"
-                href="/roadmap"
-                className="text-muted-foreground hover:text-foreground block px-3 py-2 rounded-md text-base font-medium"
-                onClick={() => setIsOpen(false)}
-              >
-                Roadmap
-              </a>
+            
           </div>
         </div>
       )}
