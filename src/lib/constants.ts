@@ -81,16 +81,46 @@ export const initialFormData: FormData = {
 };
 
 export const relevantSkillsByGoal: Record<string, string[]> = {
+    // Engineering - Computer Science
     "Full Stack Developer": ["JavaScript", "React", "Node.js", "SQL", "NoSQL", "Data Structures & Algorithms", "Cloud (AWS/GCP/Azure)"],
     "AI/ML Engineer": ["Python", "Machine Learning", "Data Structures & Algorithms", "Linear Algebra", "Calculus", "Probability & Statistics"],
     "Data Scientist": ["Python", "SQL", "Machine Learning", "Data Visualization", "Statistical Analysis", "Big Data Technologies"],
     "Cybersecurity Analyst": ["Networking", "Linux", "Cryptography", "Security Information and Event Management (SIEM)", "Penetration Testing"],
     "Cloud Engineer": ["Cloud (AWS/GCP/Azure)", "Linux", "Networking", "Infrastructure as Code (Terraform)", "Docker/Kubernetes"],
+    "DevOps Engineer": ["CI/CD", "Docker", "Kubernetes", "Linux", "Scripting (Python/Bash)"],
+    "Game Developer": ["C++", "Unity/Unreal Engine", "Linear Algebra", "3D Graphics", "Physics"],
+    "Blockchain Developer": ["Solidity", "Ethereum", "Cryptography", "JavaScript", "Node.js"],
+
+    // Engineering - Information Science
+    "Data Analyst": ["SQL", "Excel", "Python/R", "Data Visualization (Tableau/PowerBI)", "Statistics"],
+    "IT Consultant": ["Business Analysis", "Project Management", "Cloud Computing", "Networking", "Cybersecurity"],
+    "Database Administrator": ["SQL", "Database Design", "Performance Tuning", "Backup & Recovery", "NoSQL"],
+    "Business Analyst": ["Requirements Gathering", "UML", "SQL", "Data Analysis", "Agile/Scrum"],
+    "Systems Analyst": ["System Design", "UML", "Data Modeling", "Project Management", "Business Process Mapping"],
+
+    // Engineering - E&C
     "Embedded Systems Engineer": ["C/C++", "Microcontrollers", "RTOS", "Electronics", "Assembly Language"],
+    "VLSI Design Engineer": ["Verilog/VHDL", "Digital Logic", "Semiconductor Physics", "CAD Tools", "Scripting (Tcl/Perl)"],
+    "Telecommunication Engineer": ["5G/LTE", "Networking Protocols", "Signal Processing", "RF Engineering"],
+    "Hardware Engineer": ["PCB Design", "Circuit Design", "Verilog/VHDL", "Embedded C"],
+    "IoT Solutions Architect": ["IoT Platforms (Azure/AWS)", "MQTT", "Python", "Embedded Systems", "Networking"],
+    "Signal Processing Engineer": ["MATLAB", "Python", "DSP Algorithms", "Fourier Analysis"],
+
+    // Engineering - Mechanical
+    "Design Engineer (CAD/CAM)": ["AutoCAD", "SolidWorks", "CATIA", "GD&T", "FEA"],
+    "Manufacturing Engineer": ["Lean Manufacturing", "Six Sigma", "AutoCAD", "Process Improvement"],
+    "Thermal Engineer": ["CFD", "Heat Transfer", "Thermodynamics", "ANSYS"],
     "Robotics Engineer": ["C++", "Python", "ROS (Robot Operating System)", "Control Systems", "Kinematics & Dynamics"],
+    "Automotive Engineer": ["CATIA/AutoCAD", "Thermodynamics", "Vehicle Dynamics", "FEA"],
+    "Aerospace Engineer": ["CFD", "Aerodynamics", "Propulsion", "Structural Analysis"],
+    
+    // ... all other goals ...
+    "Software Developer": ["JavaScript", "Python", "Java", "C++", "Data Structures & Algorithms", "SQL"],
+    "Cloud Architect": ["AWS/GCP/Azure", "Networking", "Security", "Infrastructure as Code", "Kubernetes"],
+    "Mobile App Developer": ["Kotlin/Swift", "React Native/Flutter", "API Integration", "UI/UX Design"],
+    "IT Project Manager": ["Agile/Scrum", "Project Planning", "Risk Management", "Budgeting"],
     "Financial Analyst": ["Excel", "Financial Modeling", "Statistics", "SQL", "Valuation"],
     "Marketing Manager": ["Digital Marketing", "SEO/SEM", "Content Strategy", "Social Media Marketing", "Data Analysis"],
-    "Data Analyst": ["SQL", "Excel", "Python/R", "Data Visualization (Tableau/PowerBI)", "Statistics"],
     "Junior Software Developer": ["JavaScript", "Python", "Java", "C++", "Data Structures & Algorithms", "SQL"],
     "Web Developer": ["HTML", "CSS", "JavaScript", "React", "Node.js"],
 };
