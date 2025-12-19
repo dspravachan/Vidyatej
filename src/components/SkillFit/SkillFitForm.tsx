@@ -77,11 +77,16 @@ export default function SkillFitForm({
 
     if (key === 'stream') {
         newFormData.branch = undefined;
-        newFormData.careerGoal = undefined;
         newFormData.yearOfStudy = undefined;
+        newFormData.careerGoal = undefined;
+        newFormData.skills = undefined;
     }
     if (key === 'branch') {
         newFormData.careerGoal = undefined;
+        newFormData.skills = undefined;
+    }
+    if (key === 'careerGoal') {
+        newFormData.skills = undefined;
     }
     
     setFormData(newFormData);
@@ -142,68 +147,66 @@ export default function SkillFitForm({
 
     onTestStart(input, data);
   };
-
-  const getOptionsForStep = () => {
-    switch (currentStepData.key) {
-        case 'branch':
-            return formData.stream ? branches[formData.stream] : [];
-        case 'yearOfStudy':
-            return formData.stream ? yearsOfStudy[formData.stream] : [];
-        case 'careerGoal':
-            if (formData.stream && formData.branch) {
-                return careerGoals[formData.stream]?.[formData.branch as keyof typeof careerGoals[Stream]] || [];
-            }
-            return [];
-        case 'skills':
-             return formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
-        default:
-            return currentStepData.options || [];
-    }
-  }
   
   const renderStepContent = () => {
-    const options = getOptionsForStep();
-
-    if (currentStepData.key === 'skills') {
-      return (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
-              <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
-              <p className="text-center text-muted-foreground mb-4">We've suggested some skills based on your career goal. Select one or more to test.</p>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
-                  {options.map(skill => (
-                  <SelectionCard
-                      key={skill}
-                      label={skill}
-                      isSelected={formData.skills?.includes(skill) ?? false}
-                      onClick={() => handleSkillSelect(skill)}
-                  />
-                  ))}
-              </div>
-               <div className="text-center pt-8">
-                  <Button size="lg" disabled={!formData.skills || formData.skills.length < 1} onClick={handleStartTest}>
-                      Generate My Test <Sparkles className="ml-2 h-5 w-5" />
-                  </Button>
-              </div>
-          </motion.div>
-      );
+    switch (currentStepData.key) {
+        case 'stream':
+            return <StepSelection options={streams} onSelect={(opt) => handleSelect('stream', opt)} />;
+        case 'branch':
+            const branchOptions = formData.stream ? branches[formData.stream] : [];
+            return <StepSelection options={branchOptions} onSelect={(opt) => handleSelect('branch', opt)} />;
+        case 'yearOfStudy':
+            const yearOptions = formData.stream ? yearsOfStudy[formData.stream] : [];
+            return <StepSelection options={yearOptions} onSelect={(opt) => handleSelect('yearOfStudy', opt)} />;
+        case 'careerGoal':
+            const goalOptions = (formData.stream && formData.branch) ? careerGoals[formData.stream]?.[formData.branch as keyof typeof careerGoals[Stream]] || [] : [];
+            return <StepSelection options={goalOptions} onSelect={(opt) => handleSelect('careerGoal', opt)} />;
+        case 'salaryExpectation':
+            return <StepSelection options={salaryRanges} onSelect={(opt) => handleSelect('salaryExpectation', opt)} />;
+        case 'skills':
+            const skillOptions = formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
+            return (
+              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+                  <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
+                  <p className="text-center text-muted-foreground mb-4">We've suggested some skills based on your career goal. Select one or more to test.</p>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                      {skillOptions.map(skill => (
+                      <SelectionCard
+                          key={skill}
+                          label={skill}
+                          isSelected={formData.skills?.includes(skill) ?? false}
+                          onClick={() => handleSkillSelect(skill)}
+                      />
+                      ))}
+                  </div>
+                   <div className="text-center pt-8">
+                      <Button size="lg" disabled={!formData.skills || formData.skills.length < 1} onClick={handleStartTest}>
+                          Generate My Test <Sparkles className="ml-2 h-5 w-5" />
+                      </Button>
+                  </div>
+              </motion.div>
+          );
+        default:
+            return null;
     }
+  };
 
-    return (
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+  const StepSelection = ({ options, onSelect }: { options: readonly string[], onSelect: (val: string) => void }) => (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
         <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
         <div className="grid grid-cols-2 md:grid-cols-2 gap-4 max-w-lg mx-auto">
-          {options.map((opt) => (
+        {options.map((opt) => (
             <SelectionCard
-               key={opt}
-               label={opt}
-               isSelected={(formData as any)[currentStepData.key] === opt}
-               onClick={() => handleSelect(currentStepData.key, opt)}
+            key={opt}
+            label={opt}
+            isSelected={(formData as any)[currentStepData.key] === opt}
+            onClick={() => onSelect(opt)}
             />
-          ))}
+        ))}
         </div>
-      </motion.div>
-    );
-  };
+    </motion.div>
+  );
+
 
   return (
     <div className="space-y-8">
