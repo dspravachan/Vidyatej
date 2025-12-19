@@ -16,7 +16,7 @@ import {
   careerGoals,
   salaryRanges,
   Stream,
-} from "@/lib/form-data";
+} from "@/lib/constants";
 import { analyzeSkillGapsAction } from "@/lib/actions";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRoadmap } from "@/contexts/RoadmapContext";

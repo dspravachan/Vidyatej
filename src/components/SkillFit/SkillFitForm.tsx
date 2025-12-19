@@ -1,175 +1,224 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState } from "react";
 import Link from 'next/link';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
+import {
+  streams,
+  branches,
+  yearsOfStudy,
+  salaryRanges,
+  type Stream,
+} from "@/lib/constants";
+import { generateSkillTestAction } from "@/lib/actions";
+import type { GenerateSkillTestOutput, GenerateSkillTestInput } from "@/lib/types";
+import { cn } from "@/lib/utils";
+import PageHeader from "../shared/PageHeader";
 
-import { Button } from '@/components/ui/button';
-import { Form, FormField, FormItem, FormLabel, FormMessage, FormControl } from '@/components/ui/form';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import PageHeader from '@/components/shared/PageHeader';
-import { useToast } from '@/hooks/use-toast';
-import { generateSkillTestAction } from '@/lib/actions';
-import { salaryRanges } from '@/lib/form-data';
-import type { GenerateSkillTestOutput, GenerateSkillTestInput } from '@/lib/types';
-
-const allSkills = [
-  'JavaScript', 'Python', 'Java', 'C++', 'React', 'Node.js', 'SQL',
-  'NoSQL', 'Cloud (AWS/GCP/Azure)', 'Data Structures & Algorithms',
-  'Machine Learning', 'Communication', 'Problem-Solving'
+// Simplified career goals for selection
+const careerGoalOptions = [
+    "Full Stack Developer", "AI/ML Engineer", "Data Scientist", 
+    "Cybersecurity Analyst", "Cloud Engineer", "Embedded Systems Engineer", 
+    "Robotics Engineer", "Financial Analyst", "Marketing Manager", "Data Analyst"
 ];
 
-const formSchema = z.object({
-  skills: z.array(z.string()).refine(value => value.length >= 2, {
-    message: 'Please select at least 2 skills.',
-  }),
-  salaryExpectation: z.string({
-    required_error: 'Please select your salary expectation.',
-  }),
-});
+// Simplified skill suggestions
+const allSkills = [
+    'JavaScript', 'Python', 'Java', 'C++', 'React', 'Node.js', 'SQL',
+    'NoSQL', 'Cloud (AWS/GCP/Azure)', 'Data Structures & Algorithms',
+    'Machine Learning', 'Communication', 'Problem-Solving'
+];
 
-type FormValues = z.infer<typeof formSchema>;
 
-interface SkillFitFormProps {
-    onTestStart: (inputs: FormValues, data: GenerateSkillTestOutput) => void;
-    onLoading: () => void;
+interface SelectionCardProps {
+  label: string;
+  isSelected: boolean;
+  onClick: () => void;
+  className?: string;
 }
 
-export default function SkillFitForm({ onTestStart, onLoading }: SkillFitFormProps) {
-  const [isLoading, setIsLoading] = useState(false);
+const SelectionCard = ({ label, isSelected, onClick, className }: SelectionCardProps) => (
+  <motion.div
+    whileHover={{ scale: 1.05 }}
+    whileTap={{ scale: 0.95 }}
+    onClick={onClick}
+    className={cn(
+      "p-4 border rounded-2xl cursor-pointer transition-all duration-200 shadow-sm flex items-center justify-center text-center",
+      isSelected
+        ? "bg-primary/20 border-primary ring-2 ring-primary shadow-lg"
+        : "bg-card hover:bg-accent/50 hover:shadow-md",
+      className
+    )}
+  >
+    <p className="font-medium text-lg">{label}</p>
+  </motion.div>
+);
+
+interface SkillFitFormProps {
+  onTestStart: (inputs: GenerateSkillTestInput, testData: GenerateSkillTestOutput) => void;
+  onLoading: () => void;
+}
+
+export default function SkillFitForm({
+  onTestStart,
+  onLoading,
+}: SkillFitFormProps) {
+  const [step, setStep] = useState(0);
+  const [formData, setFormData] = useState<Partial<GenerateSkillTestInput>>({});
   const { toast } = useToast();
 
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      skills: [],
-      salaryExpectation: undefined,
-    },
-  });
+  const steps = [
+    { title: "What skills do you want to test?", key: "skills" },
+    { title: "What is your expected salary range?", key: "salaryExpectation", options: salaryRanges },
+  ];
 
-  const onSubmit = async (values: FormValues) => {
-    setIsLoading(true);
-    onLoading();
+  const currentStep = steps[step];
 
-    const { data, error: apiError } = await generateSkillTestAction(values);
+  const handleSelect = (key: keyof GenerateSkillTestInput, value: any) => {
+    const newFormData = { ...formData, [key]: value };
+    setFormData(newFormData);
+    if (step < steps.length - 1) {
+        setStep(step + 1);
+    }
+  };
 
-    if (apiError || !data) {
-      toast({
-        title: 'Failed to generate test',
-        description: apiError || 'An unknown error occurred. Please try again.',
-        variant: 'destructive',
-      });
-      setIsLoading(false);
-      // onAnalysisError() might be better here
+  const handleSkillSelect = (skill: string) => {
+    const currentSkills = formData.skills || [];
+    const newSkills = currentSkills.includes(skill)
+      ? currentSkills.filter(s => s !== skill)
+      : [...currentSkills, skill];
+    setFormData(prev => ({ ...prev, skills: newSkills }));
+  };
+
+  const prevStep = () => {
+    setStep(Math.max(0, step - 1));
+  };
+
+  const handleStartTest = async () => {
+    if (!formData.skills || formData.skills.length < 2) {
+      toast({ title: "Please select at least two skills.", variant: "destructive" });
       return;
     }
+    if (!formData.salaryExpectation) {
+        toast({ title: "Please select a salary expectation.", variant: "destructive" });
+        return;
+    }
+    onLoading();
+
+    const input: GenerateSkillTestInput = {
+      skills: formData.skills,
+      salaryExpectation: formData.salaryExpectation
+    }
+
+    const { data, error } = await generateSkillTestAction(input);
     
-    onTestStart(values, data);
+    if (error || !data) {
+        toast({
+            title: "Test Generation Failed",
+            description: error || "Something went wrong while creating your test. Please try again.",
+            variant: "destructive"
+        });
+        onTestStart(input, null as any); // Or handle error state appropriately
+        return;
+    }
+
+    onTestStart(input, data);
+  };
+
+  const renderStepContent = () => {
+    switch (currentStep.key) {
+        case 'skills':
+            return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+                    <h2 className="font-headline text-3xl mb-6 text-center">{currentStep.title}</h2>
+                    <p className="text-center text-muted-foreground mb-4">Choose at least two skills to create your personalized test.</p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                        {allSkills.map(skill => (
+                        <SelectionCard
+                            key={skill}
+                            label={skill}
+                            isSelected={formData.skills?.includes(skill) ?? false}
+                            onClick={() => handleSkillSelect(skill)}
+                        />
+                        ))}
+                    </div>
+                     <div className="text-center pt-8">
+                        <Button size="lg" disabled={!formData.skills || formData.skills.length < 2} onClick={() => setStep(step + 1)}>
+                            Continue <ArrowLeft className="ml-2 h-5 w-5 rotate-180" />
+                        </Button>
+                    </div>
+                </motion.div>
+            );
+        
+        case 'salaryExpectation':
+            return (
+                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+                    <h2 className="font-headline text-3xl mb-6 text-center">{currentStep.title}</h2>
+                    <p className="text-center text-muted-foreground mb-4">This helps us tailor the difficulty of the questions.</p>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
+                      {(currentStep.options as readonly string[]).map((opt) => (
+                        <SelectionCard
+                           key={opt}
+                           label={opt}
+                           isSelected={(formData as any)[currentStep.key] === opt}
+                           onClick={() => handleSelect(currentStep.key as keyof GenerateSkillTestInput, opt)}
+                        />
+                      ))}
+                    </div>
+                     <div className="text-center pt-8">
+                        <Button size="lg" disabled={!formData.skills || formData.skills.length < 2 || !formData.salaryExpectation} onClick={handleStartTest}>
+                            Start Test <Sparkles className="ml-2 h-5 w-5" />
+                        </Button>
+                    </div>
+                </motion.div>
+            );
+    }
   };
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="flex justify-start mb-4">
-        <Button variant="outline" asChild>
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Return to Home
-          </Link>
-        </Button>
-      </div>
+    <div className="space-y-8">
+       <div className="flex justify-start mb-4">
+            <Button variant="outline" asChild>
+            <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Return to Home
+            </Link>
+            </Button>
+        </div>
       <PageHeader
         title="AI SkillFit Test"
         description="Select the skills you want to test and your salary expectations to generate a personalized assessment."
       />
 
-      <div className="max-w-2xl mx-auto mt-8">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <FormField
-              control={form.control}
-              name="skills"
-              render={() => (
-                <FormItem>
-                  <div className="mb-4">
-                    <FormLabel className="text-lg font-semibold">Skills to Test</FormLabel>
-                    <p className="text-sm text-muted-foreground">Choose at least 2 skills.</p>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                    {allSkills.map((item) => (
-                      <FormField
-                        key={item}
-                        control={form.control}
-                        name="skills"
-                        render={({ field }) => {
-                          return (
-                            <FormItem
-                              key={item}
-                              className="flex flex-row items-start space-x-3 space-y-0"
-                            >
-                              <FormControl>
-                                <Checkbox
-                                  checked={field.value?.includes(item)}
-                                  onCheckedChange={(checked) => {
-                                    return checked
-                                      ? field.onChange([...(field.value || []), item])
-                                      : field.onChange(
-                                          (field.value || [])?.filter(
-                                            (value) => value !== item
-                                          )
-                                        )
-                                  }}
-                                />
-                              </FormControl>
-                              <FormLabel className="font-normal">
-                                {item}
-                              </FormLabel>
-                            </FormItem>
-                          )
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="salaryExpectation"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-lg font-semibold">Salary Expectation</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select your target salary range" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {salaryRanges.map(range => (
-                        <SelectItem key={range} value={range}>{range}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-sm text-muted-foreground">This helps us adjust the difficulty of the test.</p>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="text-center">
-              <Button type="submit" size="lg" disabled={isLoading}>
-                {isLoading ? <Loader2 className="animate-spin"/> : "Generate My Test"}
+       <div className="flex items-center gap-4">
+          {step > 0 && (
+              <Button variant="ghost" size="icon" onClick={prevStep}>
+                  <ArrowLeft />
               </Button>
-            </div>
-          </form>
-        </Form>
+          )}
+          <Progress value={((step + 1) / (steps.length)) * 100} className="w-full h-2" />
+      </div>
+
+       <div className="p-6 bg-transparent rounded-lg min-h-[400px] flex items-center justify-center">
+        <AnimatePresence mode="wait">
+            <motion.div
+                key={step}
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -50 }}
+                transition={{ duration: 0.3 }}
+                className="w-full"
+            >
+                {renderStepContent()}
+            </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
 }
+

@@ -81,3 +81,18 @@ export const initialFormData: FormData = {
   analyticalSkills: null,
   codingSkills: null,
 };
+
+export const relevantSkillsByGoal: Record<string, string[]> = {
+    "Full Stack Developer": ["JavaScript", "React", "Node.js", "SQL", "NoSQL", "Data Structures & Algorithms", "Cloud (AWS/GCP/Azure)"],
+    "AI/ML Engineer": ["Python", "Machine Learning", "Data Structures & Algorithms", "Linear Algebra", "Calculus", "Probability & Statistics"],
+    "Data Scientist": ["Python", "SQL", "Machine Learning", "Data Visualization", "Statistical Analysis", "Big Data Technologies"],
+    "Cybersecurity Analyst": ["Networking", "Linux", "Cryptography", "Security Information and Event Management (SIEM)", "Penetration Testing"],
+    "Cloud Engineer": ["Cloud (AWS/GCP/Azure)", "Linux", "Networking", "Infrastructure as Code (Terraform)", "Docker/Kubernetes"],
+    "Embedded Systems Engineer": ["C/C++", "Microcontrollers", "RTOS", "Electronics", "Assembly Language"],
+    "Robotics Engineer": ["C++", "Python", "ROS (Robot Operating System)", "Control Systems", "Kinematics & Dynamics"],
+    "Financial Analyst": ["Excel", "Financial Modeling", "Statistics", "SQL", "Valuation"],
+    "Marketing Manager": ["Digital Marketing", "SEO/SEM", "Content Strategy", "Social Media Marketing", "Data Analysis"],
+    "Data Analyst": ["SQL", "Excel", "Python/R", "Data Visualization (Tableau/PowerBI)", "Statistics"],
+    "Junior Software Developer": ["JavaScript", "Python", "Java", "C++", "Data Structures & Algorithms", "SQL"],
+    "Web Developer": ["HTML", "CSS", "JavaScript", "React", "Node.js"],
+};
