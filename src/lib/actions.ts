@@ -3,7 +3,7 @@
 
 import { analyzeSkillGaps } from '@/ai/flows/skill-gap-analysis';
 import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
-import { generateAIJobMatching } from '@/ai/flows/generate-ai-job-matching';
+import { getDynamicJobRecommendations } from '@/ai/flows/dynamic-job-recommendations';
 import { resumeImprovementSuggestions } from '@/ai/flows/resume-improvement-suggestions';
 import { generateSkillTest } from '@/ai/flows/generate-skill-test';
 import { analyzeSkillTestResults } from '@/ai/flows/analyze-skill-test-results';
@@ -16,8 +16,8 @@ import type {
   GenerateCareerRoadmapOutput,
   GenerateSkillTestInput,
   GenerateSkillTestOutput,
-  AIJobMatchingInput,
-  AIJobMatchingOutput,
+  DynamicJobRecommendationsInput,
+  DynamicJobRecommendationsOutput,
   ResumeImprovementSuggestionsInput,
   ResumeImprovementSuggestionsOutput,
   AnalyzeSkillTestResultsInput,
@@ -80,11 +80,11 @@ export async function resumeImprovementSuggestionsAction(
   }
 }
 
-export async function generateJobMatchesAction(
-  input: AIJobMatchingInput
-): Promise<ServerActionResponse<AIJobMatchingOutput>> {
+export async function getDynamicJobRecommendationsAction(
+  input: DynamicJobRecommendationsInput
+): Promise<ServerActionResponse<DynamicJobRecommendationsOutput>> {
   try {
-    const data = await generateAIJobMatching(input);
+    const data = await getDynamicJobRecommendations(input);
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
