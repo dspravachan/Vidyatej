@@ -51,12 +51,14 @@ interface SkillFitFormProps {
   onLoading: () => void;
 }
 
+type SkillFitFormData = Partial<GenerateSkillTestInput & { stream: Stream, branch: string, yearOfStudy: string, careerGoal: string }>;
+
 export default function SkillFitForm({
   onTestStart,
   onLoading,
 }: SkillFitFormProps) {
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState<Partial<GenerateSkillTestInput & { stream: Stream, branch: string, yearOfStudy: string, careerGoal: string }>>({});
+  const [formData, setFormData] = useState<SkillFitFormData>({});
   const { toast } = useToast();
 
   const steps = [
@@ -71,7 +73,7 @@ export default function SkillFitForm({
   const currentStepData = steps[step];
 
   const handleSelect = (key: string, value: any) => {
-    const newFormData = { ...formData, [key]: value };
+    const newFormData: SkillFitFormData = { ...formData, [key]: value };
 
     if (key === 'stream') {
         newFormData.branch = undefined;
@@ -149,7 +151,10 @@ export default function SkillFitForm({
         case 'yearOfStudy':
             return formData.stream ? yearsOfStudy[formData.stream] : [];
         case 'careerGoal':
-            return (formData.stream && formData.branch && careerGoals[formData.stream]?.[formData.branch as keyof typeof careerGoals[Stream]]) || [];
+            if (formData.stream && formData.branch) {
+                return careerGoals[formData.stream]?.[formData.branch as keyof typeof careerGoals[Stream]] || [];
+            }
+            return [];
         case 'skills':
              return formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
         default:
