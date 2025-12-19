@@ -119,14 +119,6 @@ export type ResumeImprovementSuggestionsOutput = z.infer<
 // SKILL FIT TEST - TYPES
 // #################################################################
 
-// Base input for all test generation prompts
-export const BaseTestGenerationInputSchema = z.object({
-    careerGoal: z.string().describe("The user's target job role, which provides context for the test questions."),
-    yearOfStudy: z.string().describe("The user's current year of study, used to calibrate question difficulty."),
-    skills: z.string().describe("A comma-separated list of specific skills the user wants to be tested on."),
-    salaryExpectation: z.string().describe("The user's expected salary range, which also influences question difficulty."),
-});
-
 // Main input schema for the orchestrator flow
 export const GenerateSkillTestInputSchema = z.object({
   careerGoal: z.string(),

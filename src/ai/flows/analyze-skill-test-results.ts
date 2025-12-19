@@ -16,7 +16,7 @@ const prompt = ai.definePrompt({
   name: 'analyzeSkillTestResultsPrompt',
   input: {schema: AnalyzeSkillTestResultsInputSchema},
   output: {schema: AnalyzeSkillTestResultsOutputSchema},
-  prompt: `You are an expert AI tutor and test evaluator. Your task is to provide a comprehensive, qualitative analysis of a user's skill test results based on the scores and incorrect answers they provide. DO NOT recalculate scores.
+  prompt: `You are an expert AI tutor and test evaluator. Your task is to provide a comprehensive, qualitative analysis of a user's skill test results based on the scores and incorrect answers they provide. DO NOT recalculate scores or invent new ones. Your entire analysis should be based on the data provided.
 
   **User's Performance Data:**
   - **Section Scores (0-100):**
@@ -41,7 +41,7 @@ const prompt = ai.definePrompt({
       *   Calculate a final weighted \`score\` (out of 100). The weights are: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).
 
   2.  **Estimate Percentile Rank:**
-      *   Estimate a \`percentileRank\` (0-100) based on the overall score.
+      *   Estimate a \`percentileRank\` (0-100) based on the overall score you just calculated.
         *   Score > 90: 90-99th percentile
         *   Score 75-89: 70-89th percentile
         *   Score 50-74: 40-69th percentile
