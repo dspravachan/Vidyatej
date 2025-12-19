@@ -34,7 +34,7 @@ const SkillGapDetailSchema = z.object({
     currentLevel: SkillLevel.describe("The user's self-assessed skill level."),
     targetLevel: SkillLevel.describe("The skill level typically required by the industry for the specified career goal."),
     gapDescription: z.string().describe("A human-readable description of the skill gap (e.g., 'You are on track!', 'There is a significant gap to bridge.')."),
-    recommendedActions: z.string().describe("A list of 2-3 specific, actionable recommendations for the user to bridge this gap, formatted as a simple bulleted list (e.g., '- Take an advanced course on data structures.\n- Build a project that uses API integration.')."),
+    recommendedActions: z.string().describe("A list of 2-3 specific, actionable recommendations for the user to bridge this gap, formatted as a simple bulleted list (e.g., '- Take an advanced course on data structures.\\n- Build a project that uses API integration.')."),
 });
 
 export const AnalyzeSkillGapsOutputSchema = z.array(SkillGapDetailSchema);
@@ -138,7 +138,8 @@ const LogicalReasoningQuestionSchema = z.object({
 const ProgrammingQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
-  code: z.string(),
+  code: z.string().optional(),
+  language: z.string().optional(),
   answer: z.string(),
 });
 
@@ -146,6 +147,7 @@ const DebuggingQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   code: z.string(),
+  language: z.string().optional(),
   answer: z.string(),
 });
 
@@ -159,39 +161,49 @@ export type GenerateSkillTestOutput = z.infer<typeof GenerateSkillTestOutputSche
 
 // A generic question type for the UI
 const BaseQuestionSchema = z.union([
-    McqQuestionSchema,
-    LogicalReasoningQuestionSchema,
-    ProgrammingQuestionSchema,
-    DebuggingQuestionSchema
+    McqQuestionSchema.extend({ type: z.literal('mcq') }),
+    LogicalReasoningQuestionSchema.extend({ type: z.literal('logicalReasoning') }),
+    ProgrammingQuestionSchema.extend({ type: z.literal('programming') }),
+    DebuggingQuestionSchema.extend({ type: z.literal('debugging') })
 ]);
-export type Question = z.infer<typeof BaseQuestionSchema> & { type: 'mcq' | 'logicalReasoning' | 'programming' | 'debugging' };
+export type Question = z.infer<typeof BaseQuestionSchema>;
 
 
 // Analyze Skill Test Results
-export const AnalyzeSkillTestResultsInputSchema = GenerateSkillTestInputSchema.extend({
-    questions: z.array(BaseQuestionSchema),
-    userAnswers: z.record(z.string()),
+const IncorrectAnswerSchema = z.object({
+  question: z.string(),
+  yourAnswer: z.string(),
+  correctAnswer: z.string(),
+});
+export const AnalyzeSkillTestResultsInputSchema = z.object({
+    sectionScores: z.object({
+        mcq: z.number(),
+        logical: z.number(),
+        programming: z.number(),
+        debugging: z.number(),
+    }),
+    incorrectAnswers: z.array(IncorrectAnswerSchema).optional(),
 });
 export type AnalyzeSkillTestResultsInput = z.infer<typeof AnalyzeSkillTestResultsInputSchema>;
 
 const AnswerAnalysisSchema = z.object({
-    question: BaseQuestionSchema,
+    question: z.string(),
     userAnswer: z.string().optional(),
     isCorrect: z.boolean(),
     explanation: z.string().optional(),
 });
 
 export const AnalyzeSkillTestResultsOutputSchema = z.object({
-    score: z.number().describe('The final score as a percentage (0-100).'),
-    percentileRank: z.number().describe('The user\'s percentile rank compared to other test-takers (0-100).'),
-    overallFeedback: z.string().describe('A summary of the user\'s performance with encouragement.'),
-    mcqScore: z.number().describe('The score for the Multiple-Choice Questions section.'),
-    logicScore: z.number().describe('The score for the Logical Reasoning section.'),
-    codeScore: z.number().describe('The score for the Programming section.'),
-    debugScore: z.number().describe('The score for the Debugging section.'),
-    strengths: z.string().describe('A concise summary of the user\'s strongest areas.'),
-    areasToImprove: z.string().describe('A concise summary of the user\'s weakest areas.'),
-    improvementSuggestions: z.string().describe('Actionable suggestions for the user to improve their skills.'),
-    answeredQuestions: z.array(AnswerAnalysisSchema).describe('A detailed breakdown of each question answered.'),
+    score: z.number().describe('The final score as a percentage (0-100), calculated as a weighted average: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).'),
+    percentileRank: z.number().describe('A soft estimation of the user\'s percentile rank compared to other test-takers (0-100), based on the overall score.'),
+    overallFeedback: z.string().describe('A 1-2 sentence, encouraging summary of the user\'s performance.'),
+    mcqScore: z.number().describe('The score for the Multiple-Choice Questions section as a percentage (0-100).'),
+    logicScore: z.number().describe('The score for the Logical Reasoning section as a percentage (0-100).'),
+    codeScore: z.number().describe('The score for the Programming section as a percentage (0-100).'),
+    debugScore: z.number().describe('The score for the Debugging section as a percentage (0-100).'),
+    strengths: z.string().describe('A concise summary of the user\'s strongest area (e.g., "Excellent problem-solving in logical reasoning puzzles.").'),
+    areasToImprove: z.string().describe('A concise summary of the user\'s weakest area (e.g., "Needs more practice with array manipulation in JavaScript.").'),
+    improvementSuggestions: z.string().describe('Actionable, high-level suggestions for the user to improve their skills.'),
+    answeredQuestions: z.array(AnswerAnalysisSchema).describe('A detailed breakdown of each question answered. This should be derived from the incorrectAnswers input.'),
 });
 export type AnalyzeSkillTestResultsOutput = z.infer<typeof AnalyzeSkillTestResultsOutputSchema>;

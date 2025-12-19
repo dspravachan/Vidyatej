@@ -1,188 +1,281 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, ArrowRight } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import type { GenerateSkillTestOutput, Question, AnalyzeSkillTestResultsInput, AnalyzeSkillTestResultsOutput, GenerateSkillTestInput } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
-import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
-import { Label } from '../ui/label';
-import { Textarea } from '../ui/textarea';
-import { analyzeSkillTestResultsAction } from '@/lib/actions';
+import { useState, useEffect, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Editor from "@monaco-editor/react";
+import { Timer, Check, ArrowRight, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { analyzeSkillTestResultsAction } from "@/lib/actions";
+import type { GenerateSkillTestOutput, AnalyzeSkillTestResultsOutput, Question, GenerateSkillTestInput, AnalyzeSkillTestResultsInput } from "@/lib/types";
 
 interface SkillFitTestProps {
   testData: GenerateSkillTestOutput;
-  testInputs: GenerateSkillTestInput;
+  testInputs: GenerateSkillTestInput,
   onTestComplete: (results: AnalyzeSkillTestResultsOutput) => void;
   onLoading: () => void;
   onAnalysisError: () => void;
 }
 
-const TOTAL_TIME = 15 * 60; // 15 minutes in seconds
+const TEST_DURATION = 15 * 60; // 15 minutes in seconds
 
 export default function SkillFitTest({ testData, testInputs, onTestComplete, onLoading, onAnalysisError }: SkillFitTestProps) {
-  const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+  const allQuestions: Question[] = useMemo(() => {
+    if (!testData) return [];
+    return [
+      ...(testData.mcqs || []).map(q => ({...q, type: 'mcq' as const})),
+      ...(testData.logicalReasoning || []).map(q => ({...q, type: 'logicalReasoning' as const})),
+      ...(testData.programming || []).map(q => ({...q, type: 'programming' as const})),
+      ...(testData.debugging || []).map(q => ({...q, type: 'debugging' as const})),
+    ].sort(() => Math.random() - 0.5);
+  }, [testData]);
+
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
-  const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [timeLeft, setTimeLeft] = useState(TEST_DURATION);
   const { toast } = useToast();
 
   useEffect(() => {
-    const combined = [
-      ...testData.mcqs.map(q => ({ ...q, type: 'mcq' as const })),
-      ...testData.logicalReasoning.map(q => ({ ...q, type: 'logicalReasoning' as const })),
-      ...testData.programming.map(q => ({ ...q, type: 'programming' as const })),
-      ...testData.debugging.map(q => ({ ...q, type: 'debugging' as const })),
-    ];
-    setAllQuestions(combined.sort(() => Math.random() - 0.5));
-  }, [testData]);
-
-  useEffect(() => {
-    if (allQuestions.length === 0) return;
-
     const timer = setInterval(() => {
-      setTimeLeft((prevTime) => {
-        if (prevTime <= 1) {
+      setTimeLeft(prev => {
+        if (prev <= 1) {
           clearInterval(timer);
-          finishTest();
+          handleSubmit();
           return 0;
         }
-        return prevTime - 1;
+        return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(timer);
-  }, [allQuestions]);
+  }, []);
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
   const handleAnswerChange = (questionId: string, answer: string) => {
-    setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
+    setAnswers(prev => ({ ...prev, [questionId]: answer }));
   };
 
-  const nextQuestion = () => {
+  const handleNext = () => {
     if (currentQuestionIndex < allQuestions.length - 1) {
-      setCurrentQuestionIndex((prev) => prev + 1);
-    } else {
-      finishTest();
+      setCurrentQuestionIndex(prev => prev + 1);
     }
   };
 
-  const finishTest = async () => {
+  const handleSubmit = async () => {
     onLoading();
 
-    const analysisInput: AnalyzeSkillTestResultsInput = {
-      ...testInputs,
-      questions: allQuestions,
-      userAnswers: userAnswers,
-    };
-    
-    const { data, error } = await analyzeSkillTestResultsAction(analysisInput);
+    const sectionScores = { mcq: 0, logicalReasoning: 0, programming: 0, debugging: 0 };
+    const incorrectAnswers: { question: string; yourAnswer: string; correctAnswer: string }[] = [];
 
-    if (error || !data) {
-        toast({
-            title: 'Analysis Failed',
-            description: error || 'Could not analyze your test results. Please try again.',
-            variant: 'destructive',
-        });
-        onAnalysisError();
-        return;
+    for (const q of allQuestions) {
+        const isCorrect = answers[q.id] === q.answer;
+
+        if (q.type === 'mcq') {
+            if (isCorrect) sectionScores.mcq++;
+        } else if (q.type === 'logicalReasoning') {
+            if (isCorrect) sectionScores.logicalReasoning++;
+        } else if (q.type === 'programming') {
+            if (isCorrect) sectionScores.programming++;
+        } else if (q.type === 'debugging') {
+            if (isCorrect) sectionScores.debugging++;
+        }
+
+        if(!isCorrect) {
+             let yourAnswerText = answers[q.id] || "No answer";
+             let correctAnswerText = q.answer;
+
+             if ((q.type === 'mcq' || q.type === 'logicalReasoning') && q.options) {
+                 yourAnswerText = q.options?.[yourAnswerText] ? `${yourAnswerText}: ${q.options[yourAnswerText]}` : yourAnswerText;
+                 correctAnswerText = q.options?.[correctAnswerText] ? `${correctAnswerText}: ${q.options[correctAnswerText]}` : correctAnswerText;
+             } else if (q.type === 'programming' || q.type === 'debugging') {
+                yourAnswerText = "[See code in test context]";
+             }
+
+             incorrectAnswers.push({
+                question: q.question,
+                yourAnswer: yourAnswerText,
+                correctAnswer: correctAnswerText,
+            });
+        }
     }
 
-    onTestComplete(data);
+    const finalScores: AnalyzeSkillTestResultsInput = {
+        sectionScores: {
+            mcq: testData.mcqs?.length ? (sectionScores.mcq / testData.mcqs.length) * 100 : 0,
+            logical: testData.logicalReasoning?.length ? (sectionScores.logicalReasoning / testData.logicalReasoning.length) * 100 : 0,
+            programming: testData.programming?.length ? (sectionScores.programming / testData.programming.length) * 100 : 0,
+            debugging: testData.debugging?.length ? (sectionScores.debugging / testData.debugging.length) * 100 : 0,
+        },
+        incorrectAnswers: incorrectAnswers.length > 0 ? incorrectAnswers : undefined,
+    };
+
+    try {
+        const { data, error } = await analyzeSkillTestResultsAction(finalScores);
+        
+         if (error || !data) {
+             throw new Error(error || "AI analysis returned an empty or invalid result.");
+         }
+        onTestComplete(data);
+
+     } catch (e: any) {
+         console.error("Error analyzing results", e);
+         toast({ title: "Failed to analyze results", description: e.message || "There was an error analyzing your test results. Please try again.", variant: "destructive" });
+         onAnalysisError();
+     }
   };
 
-  if (allQuestions.length === 0) {
-    return null; // Or a loading spinner
+  if (!testData || allQuestions.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-96">
+          <p>Loading test questions...</p>
+      </div>
+    );
   }
 
   const currentQuestion = allQuestions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / allQuestions.length) * 100;
-  const minutes = Math.floor(timeLeft / 60);
-  const seconds = timeLeft % 60;
-  
-  const QuestionContent = () => {
-    switch (currentQuestion.type) {
-      case 'mcq':
-      case 'logicalReasoning':
-        return (
-          <RadioGroup
-            value={userAnswers[currentQuestion.id] || ''}
-            onValueChange={(value) => handleAnswerChange(currentQuestion.id, value)}
-            className="space-y-3"
-          >
-            {currentQuestion.options && Object.entries(currentQuestion.options).map(([key, value]) => (
-              <Label key={key} className="flex items-center space-x-3 border rounded-md p-4 hover:bg-accent has-[:checked]:bg-primary/10 has-[:checked]:border-primary transition-all">
-                <RadioGroupItem value={key} id={`${currentQuestion.id}-${key}`} />
-                <span className="font-mono text-sm mr-2">{key}.</span>
-                <span>{value}</span>
-              </Label>
-            ))}
-          </RadioGroup>
-        );
-      case 'programming':
-      case 'debugging':
-        return (
-          <div className="space-y-4">
-             {currentQuestion.code && (
-              <pre className="bg-muted p-4 rounded-md text-sm overflow-x-auto">
-                <code>{currentQuestion.code}</code>
-              </pre>
-            )}
-            <Textarea
-              placeholder="Your answer here..."
-              value={userAnswers[currentQuestion.id] || ''}
-              onChange={(e) => handleAnswerChange(currentQuestion.id, e.target.value)}
-              rows={8}
-              className="font-mono"
-            />
-          </div>
-        );
-      default:
-        return null;
+  const isLastQuestion = currentQuestionIndex === allQuestions.length - 1;
+
+  const renderAnswerArea = () => {
+    switch(currentQuestion.type) {
+        case 'mcq':
+        case 'logicalReasoning':
+             return (
+                 <RadioGroup
+                    value={answers[currentQuestion.id]}
+                    onValueChange={(val) => handleAnswerChange(currentQuestion.id, val)}
+                    className="space-y-4"
+                 >
+                    {currentQuestion.options && Object.entries(currentQuestion.options).map(([key, value]) => (
+                        <Label key={key} className="flex items-center gap-3 border rounded-lg p-4 bg-background hover:bg-accent cursor-pointer has-[:checked]:bg-primary/20 has-[:checked]:border-primary transition-colors">
+                            <RadioGroupItem value={key} id={`${currentQuestion.id}-${key}`} />
+                            <span className="font-mono text-sm mr-2">{key}.</span>
+                            <span className="flex-1">{value}</span>
+                        </Label>
+                    ))}
+                </RadioGroup>
+             );
+        case 'programming':
+        case 'debugging':
+            return (
+                <div className="h-full w-full flex flex-col">
+                    <div className="flex-grow border rounded-lg overflow-hidden">
+                        <Editor
+                          height="100%"
+                          language={(currentQuestion as any).language || 'javascript'}
+                          theme="vs-dark"
+                          value={answers[currentQuestion.id] || (currentQuestion as any).code || ""}
+                          onChange={(val) => handleAnswerChange(currentQuestion.id, val || "")}
+                        />
+                    </div>
+                </div>
+            );
+        default:
+            return <p>This question type is not supported.</p>
     }
-  };
+  }
 
   return (
-    <Card className="max-w-4xl mx-auto">
-      <CardHeader>
-        <div className="flex justify-between items-center mb-4">
-          <CardTitle>SkillFit Test</CardTitle>
-          <div className={`flex items-center gap-2 font-semibold px-3 py-1 rounded-full text-sm ${timeLeft < 300 ? 'text-destructive-foreground bg-destructive' : 'bg-muted'}`}>
-            <Clock size={16} />
-            {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
-          </div>
-        </div>
-        <Progress value={progress} />
-        <CardDescription className="text-center pt-2">
-          Question {currentQuestionIndex + 1} of {allQuestions.length}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentQuestionIndex}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="prose dark:prose-invert prose-lg max-w-none mb-6">
-              <p className="font-semibold text-xl">{currentQuestion.question}</p>
+    <div className="h-[calc(100vh-4rem)] flex flex-col p-4">
+        <header className="flex items-center justify-between mb-4 flex-shrink-0">
+            <h1 className="font-headline text-2xl">SkillFit Assessment</h1>
+            <div className="flex items-center gap-4">
+                <div className="p-2 flex items-center gap-2 border rounded-lg">
+                    <Timer className="h-5 w-5 text-primary" />
+                    <span className="font-mono font-semibold">{formatTime(timeLeft)}</span>
+                </div>
+                {isLastQuestion ? (
+                    <Button onClick={handleSubmit} className="bg-green-600 hover:bg-green-700">
+                        <Check className="mr-2 h-4 w-4" /> Submit Test
+                    </Button>
+                ) : (
+                    <Button onClick={handleNext}>
+                        Next Question <ArrowRight className="ml-2 h-4 w-4" />
+                    </Button>
+                )}
             </div>
-            <QuestionContent />
-          </motion.div>
-        </AnimatePresence>
+        </header>
 
-        <div className="mt-8 flex justify-between items-center">
-          <Button variant="outline" onClick={finishTest}>Finish Test</Button>
-          <Button onClick={nextQuestion}>
-            {currentQuestionIndex < allQuestions.length - 1 ? 'Next Question' : 'Submit Answers'}
-            <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
+        <div className="test-grid-layout flex-grow gap-4">
+            <aside className="sidebar-questions flex flex-col border rounded-lg p-2 bg-card">
+                <h2 className="font-semibold text-lg p-2 flex-shrink-0">Questions</h2>
+                <div className="overflow-y-auto flex-grow p-1">
+                    <div className="grid grid-cols-4 gap-2">
+                    {allQuestions.map((q, index) => (
+                        <Button
+                        key={q.id}
+                        variant={currentQuestionIndex === index ? "default" : (answers[q.id] ? "secondary" : "outline")}
+                        size="icon"
+                        onClick={() => setCurrentQuestionIndex(index)}
+                        >
+                        {index + 1}
+                        </Button>
+                    ))}
+                    </div>
+                </div>
+            </aside>
+
+             <main className="problem-area flex flex-col border rounded-lg p-6 overflow-y-auto bg-card">
+                 <AnimatePresence mode="wait">
+                    <motion.div
+                        key={currentQuestionIndex}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -20 }}
+                        transition={{ duration: 0.3 }}
+                    >
+                        <h3 className="font-headline text-xl mb-4">Question {currentQuestionIndex + 1}</h3>
+                        <div className="prose prose-invert max-w-none">
+                            <p className="whitespace-pre-wrap">{currentQuestion.question}</p>
+                            {(currentQuestion.type === 'programming' || currentQuestion.type === 'debugging') && 'code' in currentQuestion && currentQuestion.code && (
+                                <div className="my-4 p-4 bg-muted/50 rounded-md">
+                                    <pre><code className="font-code text-sm">{currentQuestion.code}</code></pre>
+                                </div>
+                            )}
+                        </div>
+                    </motion.div>
+                 </AnimatePresence>
+            </main>
+
+             <section className="answer-area flex flex-col border rounded-lg p-4 overflow-y-auto bg-card">
+                 <AnimatePresence mode="wait">
+                    <motion.div
+                        key={currentQuestionIndex}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        transition={{ duration: 0.3 }}
+                        className="h-full flex flex-col"
+                    >
+                      <div className="flex-grow">
+                        {renderAnswerArea()}
+                      </div>
+                      <div className="flex justify-between gap-2 mt-4 flex-shrink-0">
+                          {currentQuestionIndex > 0 && (
+                              <Button variant="outline" onClick={() => setCurrentQuestionIndex(i => i - 1)}>
+                                  <ArrowLeft className="mr-2 h-4 w-4" /> Previous
+                              </Button>
+                          )}
+                          <div className="flex-grow"></div>
+                          {!isLastQuestion ? (
+                              <Button onClick={handleNext}>
+                                  Next <ArrowRight className="ml-2 h-4 w-4" />
+                              </Button>
+                          ): (
+                              <Button onClick={handleSubmit} className="bg-green-600 hover:bg-green-700">
+                                  <Check className="mr-2 h-4 w-4" /> Submit
+                              </Button>
+                          )}
+                      </div>
+                    </motion.div>
+                </AnimatePresence>
+            </section>
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }

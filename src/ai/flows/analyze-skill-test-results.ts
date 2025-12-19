@@ -8,6 +8,7 @@ import {ai} from '@/ai/genkit';
 import { AnalyzeSkillTestResultsInputSchema, AnalyzeSkillTestResultsOutputSchema, type AnalyzeSkillTestResultsInput, type AnalyzeSkillTestResultsOutput } from '@/lib/types';
 
 export async function analyzeSkillTestResults(input: AnalyzeSkillTestResultsInput): Promise<AnalyzeSkillTestResultsOutput> {
+  // Directly call the flow since this is a server-side function
   return analyzeSkillTestResultsFlow(input);
 }
 
@@ -15,41 +16,47 @@ const prompt = ai.definePrompt({
   name: 'analyzeSkillTestResultsPrompt',
   input: {schema: AnalyzeSkillTestResultsInputSchema},
   output: {schema: AnalyzeSkillTestResultsOutputSchema},
-  prompt: `You are an expert AI tutor and test evaluator. Your task is to provide a comprehensive analysis of a user's skill test results. Be encouraging but also direct and clear.
+  prompt: `You are an expert AI tutor and test evaluator. Your task is to provide a comprehensive, qualitative analysis of a user's skill test results based on the scores and incorrect answers they provide. DO NOT recalculate scores.
 
-  **User Profile & Test Context:**
-  - **Skills Tested:** {{{skills}}}
-  - **Salary Expectation:** {{{salaryExpectation}}}
-  - **Questions & User's Answers:** You will be provided with the questions and the user's answers.
+  **User's Performance Data:**
+  - **Section Scores (0-100):**
+    - MCQ: {{{sectionScores.mcq}}}
+    - Logical Reasoning: {{{sectionScores.logical}}}
+    - Programming: {{{sectionScores.programming}}}
+    - Debugging: {{{sectionScores.debugging}}}
+  - **Incorrect Answers:**
+    {{#if incorrectAnswers}}
+      {{#each incorrectAnswers}}
+      - Question: "{{this.question}}"
+        - User's Answer: {{this.yourAnswer}}
+        - Correct Answer: {{this.correctAnswer}}
+      {{/each}}
+    {{else}}
+      No incorrect answers were provided. The user answered everything correctly.
+    {{/if}}
 
-  **Analysis & Feedback Instructions:**
+  **Your Task (Generate Qualitative Feedback):**
 
-  1.  **Answer Evaluation:**
-      *   Go through each question one by one.
-      *   Compare the \`userAnswer\` to the correct \`answer\` for each question.
-      *   For coding questions, allow for minor syntax differences if the logic is correct. For MCQs and logic, be strict.
-      *   Create an \`answeredQuestions\` array. For each question, determine if it \`isCorrect\`. If incorrect, provide a brief \`explanation\`.
+  1.  **Calculate Weighted Overall Score:**
+      *   Calculate a final weighted \`score\` (out of 100). The weights are: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).
 
-  2.  **Scoring:**
-      *   **Section Scores:** Calculate the percentage score for each category: \`mcqScore\`, \`logicScore\`, \`codeScore\`, and \`debugScore\`.
-      *   **Overall Score:** Calculate the final weighted \`score\` (out of 100). The weights are: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).
-
-  3.  **Ranking:**
-      *   **Percentile Rank:** Estimate a \`percentileRank\` (0-100). This is a soft estimate based on the overall score and the difficulty implied by the salary expectation. A high salary expectation with a low score should result in a lower percentile. A low salary expectation with a high score should be a high percentile.
+  2.  **Estimate Percentile Rank:**
+      *   Estimate a \`percentileRank\` (0-100) based on the overall score.
         *   Score > 90: 90-99th percentile
         *   Score 75-89: 70-89th percentile
         *   Score 50-74: 40-69th percentile
         *   Score < 50: 0-39th percentile
 
-  4.  **Qualitative Feedback:**
+  3.  **Generate Qualitative Feedback:**
       *   **Overall Feedback:** Write a concise (1-2 sentences), encouraging summary of the user's performance.
-      *   **Strengths:** Identify the category or topic where the user performed best. Be specific (e.g., "Strong performance in logical reasoning puzzles.").
-      *   **Areas to Improve:** Identify the category or topic where the user struggled most. Be specific (e.g., "Needs significant practice with array manipulation in programming questions.").
+      *   **Strengths:** Identify the category with the highest score. Be specific and positive (e.g., "Strong performance in logical reasoning puzzles."). If all scores are high, praise the overall solid performance.
+      *   **Areas to Improve:** Identify the category with the lowest score. Be specific and constructive (e.g., "Needs practice with array manipulation in programming questions."). If all scores are low, focus on the most foundational area.
       *   **Improvement Suggestions:** Provide a few actionable, high-level tips for the user to improve their weak areas.
+      *   **Answered Questions Analysis:** For each incorrect answer provided in the input, create an object for the \`answeredQuestions\` array. Set \`isCorrect\` to false and write a brief, helpful \`explanation\` of why the answer was incorrect and what the correct concept is. If no incorrect answers were provided, this array should be empty.
 
   **Output Format:**
   *   You MUST return ONLY the specified JSON object defined in the output schema.
-  *   Ensure all numeric score fields are populated.
+  *   Ensure all fields are populated correctly based on the data and instructions.
   `,
 });
 
@@ -61,6 +68,18 @@ const analyzeSkillTestResultsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+
+    if (!output) {
+      throw new Error("AI analysis failed to produce an output.");
+    }
+    
+    // Pass the raw scores from input directly to the output, as the AI is only for qualitative feedback.
+    return {
+      ...output,
+      mcqScore: input.sectionScores.mcq,
+      logicScore: input.sectionScores.logical,
+      codeScore: input.sectionScores.programming,
+      debugScore: input.sectionScores.debugging,
+    };
   }
 );
