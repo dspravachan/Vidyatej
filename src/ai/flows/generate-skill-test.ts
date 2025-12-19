@@ -3,50 +3,97 @@
 /**
  * @fileOverview Generates a practical skill test with a mix of question types based on user's career goal and selected skills.
  *
+ * This file uses an orchestrator pattern. A main flow calls four specialized sub-prompts in parallel,
+ * each responsible for generating a specific type of question.
+ *
  * - generateSkillTest - A function that generates a skill test.
  */
 
 import {ai} from '@/ai/genkit';
-import { GenerateSkillTestInputSchema, GenerateSkillTestOutputSchema, type GenerateSkillTestInput, type GenerateSkillTestOutput } from '@/lib/types';
+import {
+  GenerateSkillTestInputSchema,
+  GenerateSkillTestOutputSchema,
+  McqQuestionSchema,
+  LogicalReasoningQuestionSchema,
+  ProgrammingQuestionSchema,
+  DebuggingQuestionSchema,
+  type GenerateSkillTestInput,
+  type GenerateSkillTestOutput,
+} from '@/lib/types';
+import {z} from 'zod';
 
-
-export async function generateSkillTest(input: GenerateSkillTestInput): Promise<GenerateSkillTestOutput> {
+export async function generateSkillTest(
+  input: GenerateSkillTestInput
+): Promise<GenerateSkillTestOutput> {
   return generateSkillTestFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'generateSkillTestPrompt',
-  input: {schema: GenerateSkillTestInputSchema},
-  output: {schema: GenerateSkillTestOutputSchema},
-  prompt: `You are an expert exam question generator for technical roles. Your task is to create a 15-question skill assessment test tailored to the user's profile.
-
-  **User Profile:**
-  - **Career Goal:** {{{careerGoal}}}
-  - **Year of Study:** {{{yearOfStudy}}}
-  - **Skills to Test:**
-    {{#each skills}}
-    - {{this}}
-    {{/each}}
-  - **Expected Salary:** {{{salaryExpectation}}}
-
-  **Instructions:**
-  1.  **Generate Exactly 15 Questions** based on the specified skills.
-  2.  **Question Distribution:** Populate the following four arrays in the output object:
-      - 3 'mcq' (Multiple-Choice Questions) in the 'mcqs' array.
-      - 3 'logicalReasoning' questions in the 'logicalReasoning' array.
-      - 5 'programming' challenges in the 'programming' array.
-      - 4 'debugging' problems in the 'debugging' array.
-  3.  **Adjust Difficulty:** Calibrate difficulty based on Year of Study and Salary Expectation.
-  4.  **Content Relevance:** All questions must be relevant to the user's chosen **Skills** in the context of their **Career Goal**. For programming and debugging questions, use appropriate languages (e.g., Python for Data Science, JavaScript for Web Dev) and specify the 'language'.
-  5.  **Format Rules (Very Important):**
-      - Each question MUST have a unique 'id' (e.g., "mcq-1", "prog-3"), a 'question' text, a correct 'answer', and a 'type'.
-      - For 'mcq' and 'logicalReasoning' types, you MUST include an 'options' object with keys "A", "B", "C", "D".
-      - For 'programming' and 'debugging' types, you MUST include a 'code' snippet. Do NOT include an 'options' field for these types.
-      - The 'answer' for 'debugging' questions should be the complete, corrected code snippet.
-
-  Return ONLY the specified JSON object with the four populated arrays.`,
+// Input schema for the specialized prompts
+const SubPromptInputSchema = z.object({
+  count: z.number(),
+  skills: z.array(z.string()),
+  careerGoal: z.string(),
+  yearOfStudy: z.string(),
+  salaryExpectation: z.string(),
 });
 
+// 1. MCQ Generation Prompt
+const mcqPrompt = ai.definePrompt({
+  name: 'generateMcqQuestions',
+  input: {schema: SubPromptInputSchema},
+  output: {schema: z.array(McqQuestionSchema)},
+  prompt: `Generate {{{count}}} multiple-choice questions (MCQs) for the following profile.
+  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Career Goal: {{{careerGoal}}}
+  - Year of Study: {{{yearOfStudy}}}
+  - Salary Expectation: {{{salaryExpectation}}}
+  Each question must have a unique id, the question text, 4 options (A, B, C, D), and the correct answer key.
+  Calibrate difficulty based on the user's profile. Return ONLY a JSON array.`,
+});
+
+// 2. Logical Reasoning Generation Prompt
+const logicalReasoningPrompt = ai.definePrompt({
+  name: 'generateLogicalReasoningQuestions',
+  input: {schema: SubPromptInputSchema},
+  output: {schema: z.array(LogicalReasoningQuestionSchema)},
+  prompt: `Generate {{{count}}} logical reasoning questions for the following profile.
+  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Career Goal: {{{careerGoal}}}
+  - Year of Study: {{{yearOfStudy}}}
+  - Salary Expectation: {{{salaryExpectation}}}
+  Each question must have a unique id, the question text, 4 options (A, B, C, D), and the correct answer key.
+  Calibrate difficulty based on the user's profile. Return ONLY a JSON array.`,
+});
+
+// 3. Programming Generation Prompt
+const programmingPrompt = ai.definePrompt({
+  name: 'generateProgrammingQuestions',
+  input: {schema: SubPromptInputSchema},
+  output: {schema: z.array(ProgrammingQuestionSchema)},
+  prompt: `Generate {{{count}}} programming challenges for the following profile.
+  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Career Goal: {{{careerGoal}}}
+  - Year of Study: {{{yearOfStudy}}}
+  - Salary Expectation: {{{salaryExpectation}}}
+  Each question must have a unique id, a clear problem statement in 'question', an optional 'code' snippet, the 'language', and the 'answer' (expected output or reference solution).
+  Calibrate difficulty and choose the language based on the user's profile. Return ONLY a JSON array.`,
+});
+
+// 4. Debugging Generation Prompt
+const debuggingPrompt = ai.definePrompt({
+  name: 'generateDebuggingQuestions',
+  input: {schema: SubPromptInputSchema},
+  output: {schema: z.array(DebuggingQuestionSchema)},
+  prompt: `Generate {{{count}}} debugging problems for the following profile.
+  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Career Goal: {{{careerGoal}}}
+  - Year of Study: {{{yearOfStudy}}}
+  - Salary Expectation: {{{salaryExpectation}}}
+  Each question must have a unique id, a question asking to find and fix the bug, the buggy 'code', the 'language', and the 'answer' (the corrected code).
+  Calibrate difficulty and choose the language based on the user's profile. Return ONLY a JSON array.`,
+});
+
+// Orchestrator Flow
 const generateSkillTestFlow = ai.defineFlow(
   {
     name: 'generateSkillTestFlow',
@@ -54,10 +101,35 @@ const generateSkillTestFlow = ai.defineFlow(
     outputSchema: GenerateSkillTestOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    if (!output) {
-      throw new Error("Failed to generate skill test from the AI model.");
+    const commonInput = {
+      skills: input.skills,
+      careerGoal: input.careerGoal,
+      yearOfStudy: input.yearOfStudy,
+      salaryExpectation: input.salaryExpectation,
+    };
+
+    // Run all specialized prompts in parallel
+    const [
+      {output: mcqs},
+      {output: logicalReasoning},
+      {output: programming},
+      {output: debugging},
+    ] = await Promise.all([
+      mcqPrompt({...commonInput, count: 3}),
+      logicalReasoningPrompt({...commonInput, count: 3}),
+      programmingPrompt({...commonInput, count: 5}),
+      debuggingPrompt({...commonInput, count: 4}),
+    ]);
+
+    if (!mcqs || !logicalReasoning || !programming || !debugging) {
+      throw new Error('One or more AI sub-flows failed to generate questions.');
     }
-    return output;
+
+    return {
+      mcqs,
+      logicalReasoning,
+      programming,
+      debugging,
+    };
   }
 );
