@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import SkillFitForm from '@/components/SkillFit/SkillFitForm';
-import SkillFitTest from '@/components/SkillFit/SkillFitTest';
+import SkillFitQuiz from '@/components/SkillFit/SkillFitQuiz';
 import SkillFitResults from '@/components/SkillFit/SkillFitResults';
 import VidyatejLoading from '@/components/VidyatejLoading';
 import type { GenerateSkillTestOutput, AnalyzeSkillTestResultsOutput, GenerateSkillTestInput } from '@/lib/types';
@@ -24,6 +24,11 @@ export default function SkillFitTestPage() {
   }
 
   const handleTestStart = (inputs: GenerateSkillTestInput, data: GenerateSkillTestOutput) => {
+    if (!data) {
+        setIsLoading(false);
+        setView('form');
+        return;
+    }
     setTestInputs(inputs);
     setTestData(data);
     setIsLoading(false);
@@ -49,7 +54,7 @@ export default function SkillFitTestPage() {
       case 'results':
         return testResults && testInputs && <SkillFitResults results={{...testResults, skill: testInputs.skills.join(', ')}} onReset={handleReset} />;
       case 'test':
-        return testData && testInputs && <SkillFitTest 
+        return testData && testInputs && <SkillFitQuiz 
             testData={testData}
             testInputs={testInputs} 
             onTestComplete={handleTestComplete} 

@@ -136,7 +136,6 @@ export default function SkillFitForm({
             description,
             variant: "destructive"
         });
-        // Call onTestStart with null to stop the loading spinner on the parent page
         onTestStart(input, null as any);
         return;
     }

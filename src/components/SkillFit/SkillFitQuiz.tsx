@@ -23,7 +23,7 @@ interface SkillFitTestProps {
 
 const TOTAL_TIME = 15 * 60; // 15 minutes in seconds
 
-export default function SkillFitTest({ testData, testInputs, onTestComplete, onLoading, onAnalysisError }: SkillFitTestProps) {
+export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onLoading, onAnalysisError }: SkillFitTestProps) {
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
@@ -55,6 +55,7 @@ export default function SkillFitTest({ testData, testInputs, onTestComplete, onL
     }, 1000);
 
     return () => clearInterval(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allQuestions]);
 
   const handleAnswerChange = (questionId: string, answer: string) => {
@@ -71,11 +72,44 @@ export default function SkillFitTest({ testData, testInputs, onTestComplete, onL
 
   const finishTest = async () => {
     onLoading();
+    
+    // Calculate scores locally
+    const sectionScores = { mcq: 0, logicalReasoning: 0, programming: 0, debugging: 0 };
+    const incorrectAnswers: { question: string; yourAnswer: string; correctAnswer: string }[] = [];
+    
+    const mcqQuestions = allQuestions.filter(q => q.type === 'mcq');
+    const logicalQuestions = allQuestions.filter(q => q.type === 'logicalReasoning');
+    const programmingQuestions = allQuestions.filter(q => q.type === 'programming');
+    const debuggingQuestions = allQuestions.filter(q => q.type === 'debugging');
+
+    allQuestions.forEach(q => {
+        const isCorrect = userAnswers[q.id] === q.answer;
+        if(isCorrect) {
+            switch(q.type) {
+                case 'mcq': sectionScores.mcq++; break;
+                case 'logicalReasoning': sectionScores.logicalReasoning++; break;
+                case 'programming': sectionScores.programming++; break;
+                case 'debugging': sectionScores.debugging++; break;
+            }
+        } else {
+            let yourAnswerText = userAnswers[q.id] || "No Answer";
+            let correctAnswerText = q.answer;
+             if ((q.type === 'mcq' || q.type === 'logicalReasoning') && q.options) {
+                 yourAnswerText = q.options?.[yourAnswerText] ? `${yourAnswerText}: ${q.options[yourAnswerText]}` : yourAnswerText;
+                 correctAnswerText = q.options?.[correctAnswerText] ? `${correctAnswerText}: ${q.options[correctAnswerText]}` : correctAnswerText;
+             }
+            incorrectAnswers.push({ question: q.question, yourAnswer: yourAnswerText, correctAnswer: correctAnswerText });
+        }
+    });
 
     const analysisInput: AnalyzeSkillTestResultsInput = {
-      ...testInputs,
-      questions: allQuestions,
-      userAnswers: userAnswers,
+        sectionScores: {
+            mcq: mcqQuestions.length > 0 ? (sectionScores.mcq / mcqQuestions.length) * 100 : 0,
+            logical: logicalQuestions.length > 0 ? (sectionScores.logicalReasoning / logicalQuestions.length) * 100 : 0,
+            programming: programmingQuestions.length > 0 ? (sectionScores.programming / programmingQuestions.length) * 100 : 0,
+            debugging: debuggingQuestions.length > 0 ? (sectionScores.debugging / debuggingQuestions.length) * 100 : 0,
+        },
+        incorrectAnswers: incorrectAnswers.length > 0 ? incorrectAnswers : undefined,
     };
     
     const { data, error } = await analyzeSkillTestResultsAction(analysisInput);
@@ -94,7 +128,7 @@ export default function SkillFitTest({ testData, testInputs, onTestComplete, onL
   };
 
   if (allQuestions.length === 0) {
-    return null; // Or a loading spinner
+    return <VidyatejLoading text="Loading test..." />;
   }
 
   const currentQuestion = allQuestions[currentQuestionIndex];

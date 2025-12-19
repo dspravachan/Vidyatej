@@ -43,7 +43,7 @@ const mcqPrompt = ai.definePrompt({
   input: {schema: SubPromptInputSchema},
   output: {schema: z.array(McqQuestionSchema)},
   prompt: `Generate {{{count}}} multiple-choice questions (MCQs) for the following profile.
-  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Skills: {{#each skills}} - {{{this}}} {{/each}}
   - Career Goal: {{{careerGoal}}}
   - Year of Study: {{{yearOfStudy}}}
   - Salary Expectation: {{{salaryExpectation}}}
@@ -57,7 +57,7 @@ const logicalReasoningPrompt = ai.definePrompt({
   input: {schema: SubPromptInputSchema},
   output: {schema: z.array(LogicalReasoningQuestionSchema)},
   prompt: `Generate {{{count}}} logical reasoning questions for the following profile.
-  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Skills: {{#each skills}} - {{{this}}} {{/each}}
   - Career Goal: {{{careerGoal}}}
   - Year of Study: {{{yearOfStudy}}}
   - Salary Expectation: {{{salaryExpectation}}}
@@ -71,7 +71,7 @@ const programmingPrompt = ai.definePrompt({
   input: {schema: SubPromptInputSchema},
   output: {schema: z.array(ProgrammingQuestionSchema)},
   prompt: `Generate {{{count}}} programming challenges for the following profile.
-  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Skills: {{#each skills}} - {{{this}}} {{/each}}
   - Career Goal: {{{careerGoal}}}
   - Year of Study: {{{yearOfStudy}}}
   - Salary Expectation: {{{salaryExpectation}}}
@@ -85,7 +85,7 @@ const debuggingPrompt = ai.definePrompt({
   input: {schema: SubPromptInputSchema},
   output: {schema: z.array(DebuggingQuestionSchema)},
   prompt: `Generate {{{count}}} debugging problems for the following profile.
-  - Skills: {{#each skills}}{{{this}}}{{/each}}
+  - Skills: {{#each skills}} - {{{this}}} {{/each}}
   - Career Goal: {{{careerGoal}}}
   - Year of Study: {{{yearOfStudy}}}
   - Salary Expectation: {{{salaryExpectation}}}
