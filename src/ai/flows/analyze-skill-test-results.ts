@@ -15,32 +15,42 @@ const prompt = ai.definePrompt({
   name: 'analyzeSkillTestResultsPrompt',
   input: {schema: AnalyzeSkillTestResultsInputSchema},
   output: {schema: AnalyzeSkillTestResultsOutputSchema},
-  prompt: `You are an expert AI tutor. Your task is to analyze a user's skill test results and provide detailed, constructive feedback.
+  prompt: `You are an expert AI tutor and test evaluator. Your task is to provide a comprehensive analysis of a user's skill test results. Be encouraging but also direct and clear.
 
   **User Profile & Test Context:**
   - **Skills Tested:** {{{skills}}}
   - **Salary Expectation:** {{{salaryExpectation}}}
-  - **Questions & User Answers:** {{{JSON.stringify ({"questions": questions, "userAnswers": userAnswers})}}}
+  - **Questions & User's Answers:** You will be provided with the questions and the user's answers.
 
-  **Instructions:**
-  1.  **Evaluate Each Answer:**
-      - Compare each \`userAnswer\` to the correct \`answer\` for each question. Be mindful of minor variations in code formatting for programming/debugging questions, but strict for MCQs.
-      - For every **incorrect** answer, provide a concise but clear **explanation** of why the user's answer was wrong and what the correct concept is.
+  **Analysis & Feedback Instructions:**
 
-  2.  **Calculate Scores:**
-      - **Overall Score:** Calculate the final percentage of correct answers.
-      - **Category Scores:** Calculate the percentage score for each category (mcqs, logicalReasoning, programming, debugging).
+  1.  **Answer Evaluation:**
+      *   Go through each question one by one.
+      *   Compare the \`userAnswer\` to the correct \`answer\` for each question.
+      *   For coding questions, allow for minor syntax differences if the logic is correct. For MCQs and logic, be strict.
+      *   Create an \`answeredQuestions\` array. For each question, determine if it \`isCorrect\`. If incorrect, provide a brief \`explanation\`.
 
-  3.  **Generate Feedback:**
-      - **Overall Feedback:** Write a brief, encouraging summary of the user's performance. Mention their strengths and acknowledge areas for growth.
-      - **Improvement Areas:** Identify the top 2-3 specific topics or concepts where the user struggled the most, based on their incorrect answers. This should be actionable (e.g., "Focus on array manipulation in JavaScript," "Review Big-O notation for algorithms").
+  2.  **Scoring:**
+      *   **Section Scores:** Calculate the percentage score for each category: \`mcqScore\`, \`logicScore\`, \`codeScore\`, and \`debugScore\`.
+      *   **Overall Score:** Calculate the final weighted \`score\` (out of 100). The weights are: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).
 
-  4.  **Structure the Output:**
-      - Separate the analyzed questions into \`correctAnswers\` and \`incorrectAnswers\` arrays.
-      - For \`incorrectAnswers\`, you MUST include the \`explanation\`.
-      - Fill all fields in the output schema accurately.
+  3.  **Ranking:**
+      *   **Percentile Rank:** Estimate a \`percentileRank\` (0-100). This is a soft estimate based on the overall score and the difficulty implied by the salary expectation. A high salary expectation with a low score should result in a lower percentile. A low salary expectation with a high score should be a high percentile.
+        *   Score > 90: 90-99th percentile
+        *   Score 75-89: 70-89th percentile
+        *   Score 50-74: 40-69th percentile
+        *   Score < 50: 0-39th percentile
 
-  Return ONLY the specified JSON object.`,
+  4.  **Qualitative Feedback:**
+      *   **Overall Feedback:** Write a concise (1-2 sentences), encouraging summary of the user's performance.
+      *   **Strengths:** Identify the category or topic where the user performed best. Be specific (e.g., "Strong performance in logical reasoning puzzles.").
+      *   **Areas to Improve:** Identify the category or topic where the user struggled most. Be specific (e.g., "Needs significant practice with array manipulation in programming questions.").
+      *   **Improvement Suggestions:** Provide a few actionable, high-level tips for the user to improve their weak areas.
+
+  **Output Format:**
+  *   You MUST return ONLY the specified JSON object defined in the output schema.
+  *   Ensure all numeric score fields are populated.
+  `,
 });
 
 const analyzeSkillTestResultsFlow = ai.defineFlow(
@@ -50,10 +60,7 @@ const analyzeSkillTestResultsFlow = ai.defineFlow(
     outputSchema: AnalyzeSkillTestResultsOutputSchema,
   },
   async input => {
-    // Genkit's stringify helper doesn't exist, we need to do it manually.
-    const modifiedInput = {...input, "JSON": JSON};
-
-    const {output} = await prompt(modifiedInput);
+    const {output} = await prompt(input);
     return output!;
   }
 );

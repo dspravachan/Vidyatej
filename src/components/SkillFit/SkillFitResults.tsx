@@ -1,139 +1,100 @@
 'use client';
 
-import React from 'react';
-import { RefreshCw, Star, CheckCircle, XCircle, BrainCircuit } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Badge } from '@/components/ui/badge';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import type { AnalyzeSkillTestResultsOutput } from '@/lib/types';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Award, ArrowLeft, Lightbulb, TrendingUp, CheckCircle, Star } from 'lucide-react';
+import InfoCard from '../shared/InfoCard';
 
 interface SkillFitResultsProps {
   results: AnalyzeSkillTestResultsOutput & { skill?: string };
   onReset: () => void;
 }
 
-const getScoreColor = (score: number) => {
-  if (score >= 80) return 'text-success';
-  if (score >= 50) return 'text-warning';
-  return 'text-destructive';
-};
-
 export default function SkillFitResults({ results, onReset }: SkillFitResultsProps) {
-    const {
-        overallScore,
-        categoryScores,
-        overallFeedback,
-        improvementAreas,
-        correctAnswers,
-        incorrectAnswers,
-        skill
-    } = results;
 
+    const performanceData = [
+        { name: 'MCQ', score: results.mcqScore },
+        { name: 'Logic', score: results.logicScore },
+        { name: 'Code', score: results.codeScore },
+        { name: 'Debug', score: results.debugScore },
+    ];
+    
   return (
     <div className="container mx-auto px-4 py-12">
-      <Card className="max-w-4xl mx-auto">
-        <CardHeader className="text-center">
-          <CardTitle className="text-4xl font-bold font-headline">Test Results</CardTitle>
-          <CardDescription>Here is your performance analysis for the {skill} test.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-8">
-          
-          <div className="text-center">
-            <p className="text-lg text-muted-foreground">Overall Score</p>
-            <p className={`text-7xl font-extrabold ${getScoreColor(overallScore)}`}>{overallScore.toFixed(0)}%</p>
-            <p className="font-semibold text-lg">({correctAnswers.length} out of {correctAnswers.length + incorrectAnswers.length} correct)</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Star className="text-yellow-400"/>Overall Feedback</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground">{overallFeedback}</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><BrainCircuit className="text-primary"/>Areas for Improvement</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <ul className="list-disc pl-5 space-y-1 text-muted-foreground">
-                        {improvementAreas.map((area, i) => <li key={i}>{area}</li>)}
-                    </ul>
-                </CardContent>
-            </Card>
-          </div>
-          
-          <div>
-            <h3 className="text-2xl font-bold text-center mb-4 font-headline">Category Breakdown</h3>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                {Object.entries(categoryScores).map(([category, score]) => (
-                    <Card key={category} className="text-center p-4">
-                        <p className="text-sm font-medium text-muted-foreground capitalize">{category.replace(/([A-Z])/g, ' $1')}</p>
-                        <p className={`text-3xl font-bold ${getScoreColor(score)}`}>{score.toFixed(0)}%</p>
-                    </Card>
-                ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-2xl font-bold text-center mb-4 font-headline">Detailed Review</h3>
-            <Accordion type="single" collapsible className="w-full">
-              {correctAnswers.map((item, index) => (
-                  <AccordionItem value={`correct-${index}`} key={`correct-${item.question.id}`}>
-                    <AccordionTrigger>
-                      <div className="flex items-center gap-4 w-full">
-                        <CheckCircle className="text-success" />
-                        <span className="text-left flex-1">{item.question.question}</span>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="space-y-3 pl-10">
-                        <Badge variant="secondary" className="bg-success-subtle text-success-foreground border-success/30">Correct</Badge>
-                        <p className="text-sm p-2 rounded-md bg-muted">Your Answer: {item.userAnswer}</p>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-                {incorrectAnswers.map((item, index) => (
-                  <AccordionItem value={`incorrect-${index}`} key={`incorrect-${item.question.id}`}>
-                    <AccordionTrigger>
-                      <div className="flex items-center gap-4 w-full">
-                        <XCircle className="text-destructive" />
-                        <span className="text-left flex-1">{item.question.question}</span>
-                      </div>
-                    </AccordionTrigger>
-                    <AccordionContent className="space-y-3 pl-10">
-                        <div>
-                            <p className="font-semibold text-sm">Your Answer:</p>
-                            <p className="text-sm p-2 rounded-md bg-destructive-subtle text-destructive-foreground">
-                            {item.userAnswer || 'Not answered'}
-                            </p>
-                        </div>
-                        <div>
-                            <p className="font-semibold text-sm">Correct Answer:</p>
-                            <p className="text-sm p-2 rounded-md bg-muted">
-                                {item.correctAnswer}
-                            </p>
-                        </div>
-                        <div>
-                            <p className="font-semibold text-sm">Explanation:</p>
-                            <p className="text-sm text-muted-foreground">{item.explanation}</p>
-                        </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-            </Accordion>
-          </div>
-
-          <div className="text-center">
-            <Button onClick={onReset} size="lg">
-              <RefreshCw className="mr-2 h-4 w-4" />
-              Take Another Test
+      <div className="max-w-5xl mx-auto">
+        <div className="mb-8">
+            <Button variant="outline" onClick={onReset} className="mb-4">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Take Another Test
             </Button>
-          </div>
-        </CardContent>
-      </Card>
+            <div className="text-center">
+                <Award className="mx-auto h-12 w-12 text-primary" />
+                <h1 className="font-headline text-3xl md:text-4xl font-bold tracking-tight mt-4">Test Results for {results.skill || "Your Skills"}</h1>
+                <p className="mt-2 text-muted-foreground md:text-lg italic">"{results.overallFeedback}"</p>
+            </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <InfoCard title="Overall Score" value={`${results.score.toFixed(0)}%`} icon={Star} description="Your combined score across all sections."/>
+            <InfoCard title="Percentile Rank" value={`${results.percentileRank.toFixed(0)}th`} icon={TrendingUp} description="How you rank against other test-takers."/>
+        </div>
+        
+        <Card className="mb-8">
+            <CardHeader>
+                <CardTitle className="font-headline">Performance Breakdown</CardTitle>
+                <CardDescription>Your scores for each section of the test.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <ResponsiveContainer width="100%" height={300}>
+                    <BarChart data={performanceData}>
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="name" stroke="hsl(var(--foreground))" />
+                        <YAxis stroke="hsl(var(--foreground))" />
+                        <Tooltip
+                            contentStyle={{
+                                background: "hsl(var(--card))",
+                                border: "1px solid hsl(var(--border))",
+                                color: "hsl(var(--foreground))",
+                            }}
+                        />
+                         <Legend />
+                        <Bar dataKey="score" name="Score (%)" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                </ResponsiveContainer>
+            </CardContent>
+        </Card>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <Card className="border-green-500 bg-green-500/10">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-green-800 dark:text-success">
+                        <CheckCircle /> Strengths
+                    </CardTitle>
+                </CardHeader>
+                <CardContent><p className="text-green-900 dark:text-success-foreground">{results.strengths}</p></CardContent>
+            </Card>
+            <Card className="border-yellow-500 bg-yellow-500/10">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-yellow-800 dark:text-warning">
+                        <TrendingUp/> Areas to Improve
+                    </CardTitle>
+                </CardHeader>
+                <CardContent><p className="text-yellow-900 dark:text-warning-foreground">{results.areasToImprove}</p></CardContent>
+            </Card>
+        </div>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                   <Lightbulb /> Improvement Suggestions
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="prose prose-sm text-muted-foreground dark:prose-invert">{results.improvementSuggestions}</p>
+            </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

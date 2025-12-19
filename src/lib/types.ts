@@ -5,7 +5,7 @@ import type {
 import type {
   AIJobMatchingOutput,
 } from '@/ai/flows/generate-ai-job-matching';
-import type { FormData } from './form-data';
+import type { FormData } from './constants';
 import { z } from 'zod';
 
 export type Roadmap = GeneratePersonalizedCareerRoadmapOutput;
@@ -177,16 +177,21 @@ export type AnalyzeSkillTestResultsInput = z.infer<typeof AnalyzeSkillTestResult
 const AnswerAnalysisSchema = z.object({
     question: BaseQuestionSchema,
     userAnswer: z.string().optional(),
-    correctAnswer: z.string(),
-    explanation: z.string(),
+    isCorrect: z.boolean(),
+    explanation: z.string().optional(),
 });
 
 export const AnalyzeSkillTestResultsOutputSchema = z.object({
-    overallScore: z.number().describe('The final score as a percentage (0-100).'),
-    categoryScores: z.record(z.number()).describe('A map of scores for each category (mcq, logicalReasoning, etc.).'),
+    score: z.number().describe('The final score as a percentage (0-100).'),
+    percentileRank: z.number().describe('The user\'s percentile rank compared to other test-takers (0-100).'),
     overallFeedback: z.string().describe('A summary of the user\'s performance with encouragement.'),
-    improvementAreas: z.array(z.string()).describe('A list of the top 2-3 topics or skill areas where the user struggled the most.'),
-    correctAnswers: z.array(AnswerAnalysisSchema).describe('A list of questions the user answered correctly.'),
-    incorrectAnswers: z.array(Answer-AnalysisSchema).describe('A list of questions the user answered incorrectly, including explanations.'),
+    mcqScore: z.number().describe('The score for the Multiple-Choice Questions section.'),
+    logicScore: z.number().describe('The score for the Logical Reasoning section.'),
+    codeScore: z.number().describe('The score for the Programming section.'),
+    debugScore: z.number().describe('The score for the Debugging section.'),
+    strengths: z.string().describe('A concise summary of the user\'s strongest areas.'),
+    areasToImprove: z.string().describe('A concise summary of the user\'s weakest areas.'),
+    improvementSuggestions: z.string().describe('Actionable suggestions for the user to improve their skills.'),
+    answeredQuestions: z.array(AnswerAnalysisSchema).describe('A detailed breakdown of each question answered.'),
 });
 export type AnalyzeSkillTestResultsOutput = z.infer<typeof AnalyzeSkillTestResultsOutputSchema>;
