@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -55,7 +56,7 @@ const prompt = ai.definePrompt({
       *   For example, a "Data Scientist" test should have more programming/debugging questions, while a "Business Analyst" test might have more logical reasoning.
 
   5.  **Formatting Rules:**
-      *   **MCQ/Logical:** Must include an 'options' map (e.g., {"A": "Option 1", "B": "Option 2"}) and a correct 'answer' key (e.g., "B").
+      *   **MCQ/logicalReasoning:** Must include an 'options' map (e.g., {"A": "Option 1", "B": "Option 2"}) and a correct 'answer' key (e.g., "B").
       *   **Programming:** Provide a clear problem statement in 'question'. Starter code in 'code' is optional but recommended. The 'answer' should be the expected output or a correct code solution.
       *   **Debugging:** Provide a buggy code snippet in 'code'. The 'question' should ask the user to find and fix the bug. The 'answer' should be the corrected code.
       *   **ID and Type:** Each question must have a unique 'id' (e.g., "mcq-1", "prog-3") and a 'type' field ('mcq', 'logicalReasoning', 'programming', 'debugging').
