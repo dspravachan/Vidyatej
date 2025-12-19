@@ -37,7 +37,7 @@ const Navigation = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-20">
           <Link href="/" className="flex items-center gap-2">
-            <VidyatejLogo className="h-10" />
+            <VidyatejLogo className="h-14" />
           </Link>
           
           <div className="hidden md:flex">
@@ -86,7 +86,7 @@ const AppFooter = () => (
           <h4 className="font-headline text-lg font-semibold mb-4">Resources</h4>
            <ul className="space-y-2 text-sm">
             <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">Roadmap Generator</Link></li>
-            <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">SkillFit Test</Link></li>
+            <li><Link href="/skill-fit-test" className="text-muted-foreground hover:text-primary transition-colors">SkillFit Test</Link></li>
             <li><Link href="/resume-analyzer" className="text-muted-foreground hover:text-primary transition-colors">Resume Analyzer</Link></li>
           </ul>
         </div>
@@ -184,7 +184,7 @@ export default function App() {
                 icon={<FlaskConical />}
                 title="SkillFit Test"
                 description="Take AI-generated tests to assess your skills, identify gaps, and get targeted feedback."
-                href="/roadmap"
+                href="/skill-fit-test"
               />
               <FeatureCard 
                 icon={<FileText />}

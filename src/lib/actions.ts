@@ -1,20 +1,19 @@
 
 'use server';
 
-import { generateSkillTestAndProvideAnalysis } from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
 import { analyzeSkillGaps } from '@/ai/flows/skill-gap-analysis';
-import { generatePersonalizedCareerRoadmap } from '@/ai/flows/generate-personalized-career-roadmap';
 import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
 import { generateAIJobMatching } from '@/ai/flows/generate-ai-job-matching';
 import { resumeImprovementSuggestions } from '@/ai/flows/resume-improvement-suggestions';
+import { generateSkillTest } from '@/ai/flows/generate-skill-test';
 import type {
   ServerActionResponse,
   AnalyzeSkillGapsInput,
   AnalyzeSkillGapsOutput,
   GenerateCareerRoadmapInput,
   GenerateCareerRoadmapOutput,
-  SkillTestInput,
-  SkillTestOutput,
+  GenerateSkillTestInput,
+  GenerateSkillTestOutput,
   AIJobMatchingInput,
   AIJobMatchingOutput,
   ResumeImprovementSuggestionsInput,
@@ -56,10 +55,10 @@ export async function generateCareerRoadmapAction(
 }
 
 export async function generateSkillTestAction(
-  input: SkillTestInput
-): Promise<ServerActionResponse<SkillTestOutput>> {
+  input: GenerateSkillTestInput
+): Promise<ServerActionResponse<GenerateSkillTestOutput>> {
   try {
-    const data = await generateSkillTestAndProvideAnalysis(input);
+    const data = await generateSkillTest(input);
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };

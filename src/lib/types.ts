@@ -1,7 +1,4 @@
 import type {
-  SkillTestOutput,
-} from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
-import type {
   GeneratePersonalizedCareerRoadmapOutput,
   GeneratePersonalizedCareerRoadmapInput,
 } from '@/ai/flows/generate-personalized-career-roadmap';
@@ -12,7 +9,6 @@ import type { FormData } from './form-data';
 import { z } from 'zod';
 
 export type Roadmap = GeneratePersonalizedCareerRoadmapOutput;
-export type SkillTest = SkillTestOutput;
 export type JobMatches = AIJobMatchingOutput;
 export type RoadmapRequest = GeneratePersonalizedCareerRoadmapInput;
 
@@ -116,3 +112,55 @@ export const ResumeImprovementSuggestionsOutputSchema = z.object({
 export type ResumeImprovementSuggestionsOutput = z.infer<
   typeof ResumeImprovementSuggestionsOutputSchema
 >;
+
+
+// Generate Skill Test
+export const GenerateSkillTestInputSchema = z.object({
+  skills: z.array(z.string()).describe("The list of skills the user wants to be tested on."),
+  salaryExpectation: z.string().describe("The user's expected salary range, which dictates difficulty."),
+});
+export type GenerateSkillTestInput = z.infer<typeof GenerateSkillTestInputSchema>;
+
+const McqQuestionSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  options: z.record(z.string()),
+  answer: z.string(),
+});
+
+const LogicalReasoningQuestionSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  options: z.record(z.string()),
+  answer: z.string(),
+});
+
+const ProgrammingQuestionSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  code: z.string(),
+  answer: z.string(),
+});
+
+const DebuggingQuestionSchema = z.object({
+  id: z.string(),
+  question: z.string(),
+  code: z.string(),
+  answer: z.string(),
+});
+
+export const GenerateSkillTestOutputSchema = z.object({
+  mcqs: z.array(McqQuestionSchema),
+  logicalReasoning: z.array(LogicalReasoningQuestionSchema),
+  programming: z.array(ProgrammingQuestionSchema),
+  debugging: z.array(DebuggingQuestionSchema),
+});
+export type GenerateSkillTestOutput = z.infer<typeof GenerateSkillTestOutputSchema>;
+
+// A generic question type for the UI
+export type Question = (
+    z.infer<typeof McqQuestionSchema> |
+    z.infer<typeof LogicalReasoningQuestionSchema> |
+    z.infer<typeof ProgrammingQuestionSchema> |
+    z.infer<typeof DebuggingQuestionSchema>
+) & { type: 'mcq' | 'logicalReasoning' | 'programming' | 'debugging' };
