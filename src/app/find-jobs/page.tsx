@@ -1,39 +1,52 @@
 'use client';
 
 import { Suspense } from 'react';
-import Link from 'next/link';
-import JobFinder from '@/components/Jobs/JobFinder';
 import PageHeader from '@/components/shared/PageHeader';
+import JobResults from '@/components/jobs/JobResults';
+import { Loader2, ArrowLeft } from 'lucide-react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
-import VidyatejLoading from '@/components/VidyatejLoading';
 
-function JobFinderPageContents() {
+function JobSearchPage() {
   return (
     <div className="container mx-auto px-4 py-12">
-      <div className="flex justify-start mb-4">
-        <Button variant="outline" asChild>
-          <Link href="/">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Return to Home
-          </Link>
-        </Button>
-      </div>
-      <PageHeader
-        title="AI Job Matchmaker"
-        description="Our AI is searching for job opportunities tailored to your unique profile and career goals."
-      />
-      <div className="max-w-4xl mx-auto mt-8">
-        <JobFinder />
-      </div>
+      <Suspense fallback={
+        <div className="text-center">
+            <Loader2 className="mx-auto h-8 w-8 animate-spin" />
+            <p>Loading jobs...</p>
+        </div>
+      }>
+        <JobResultsWrapper />
+      </Suspense>
     </div>
   );
 }
 
-export default function JobFinderPage() {
-    return (
-        <Suspense fallback={<VidyatejLoading text="Loading job finder..."/>}>
-            <JobFinderPageContents />
-        </Suspense>
-    )
+// Wrapper to safely use useSearchParams
+function JobResultsWrapper() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const careerGoal = searchParams.get('careerGoal') || 'Software Engineer';
+  const resumeSummary = searchParams.get('resumeSummary') || `Seeking a role as a ${careerGoal}.`;
+  
+  return (
+    <>
+      <div className="flex justify-start mb-4">
+        <Button variant="outline" onClick={() => router.back()}>
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Return to Results
+        </Button>
+      </div>
+      <PageHeader
+        title={`Job Matches for a ${careerGoal}`}
+        description="Here are some AI-curated job opportunities based on your profile."
+      />
+      <div className="mt-8">
+        <JobResults careerGoal={careerGoal} resumeSummary={resumeSummary} />
+      </div>
+    </>
+  );
 }
+
+
+export default JobSearchPage;

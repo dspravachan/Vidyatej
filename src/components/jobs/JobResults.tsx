@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { getDynamicJobRecommendationsAction } from '@/lib/actions';
 import type { DynamicJobRecommendationsOutput } from '@/lib/types';
@@ -14,16 +13,17 @@ import { Building, MapPin, Wallet, ExternalLink, RefreshCw } from 'lucide-react'
 import { Button } from '../ui/button';
 import VidyatejLoading from '../VidyatejLoading';
 
-export default function JobFinder() {
-  const searchParams = useSearchParams();
+interface JobResultsProps {
+    careerGoal: string;
+    resumeSummary: string;
+}
+
+export default function JobResults({ careerGoal, resumeSummary }: JobResultsProps) {
   const [recommendations, setRecommendations] = useState<DynamicJobRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
   const fetchRecommendations = async () => {
-    const careerGoal = searchParams.get('careerGoal');
-    const resumeSummary = searchParams.get('resumeSummary');
-
     if (!careerGoal) {
       toast({
         title: 'Missing Information',
@@ -61,7 +61,7 @@ export default function JobFinder() {
 
   useEffect(() => {
     fetchRecommendations();
-  }, [searchParams]);
+  }, [careerGoal, resumeSummary]);
 
   if (isLoading) {
     return <VidyatejLoading text="Finding the best job matches for you..." />;
