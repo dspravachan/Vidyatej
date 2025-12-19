@@ -9,9 +9,10 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '../ui/card';
-import { Building, MapPin, Wallet, ExternalLink, RefreshCw } from 'lucide-react';
+import { Building, MapPin, Wallet, ExternalLink } from 'lucide-react';
 import { Button } from '../ui/button';
 import VidyatejLoading from '../VidyatejLoading';
+import JobSearchError from './JobSearchError';
 
 interface JobResultsProps {
     careerGoal: string;
@@ -21,6 +22,7 @@ interface JobResultsProps {
 export default function JobResults({ careerGoal, resumeSummary }: JobResultsProps) {
   const [recommendations, setRecommendations] = useState<DynamicJobRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
   const fetchRecommendations = async () => {
@@ -35,6 +37,7 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
     }
 
     setIsLoading(true);
+    setError(null);
     const { data, error } = await getDynamicJobRecommendationsAction({
       careerGoal,
       resumeSummary: resumeSummary || undefined,
@@ -49,6 +52,7 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
       } else if (error?.includes("503")) {
         description = "The AI model is currently overloaded. Please wait a moment and try again.";
       }
+      setError(description);
       toast({
         title: 'Failed to Find Jobs',
         description,
@@ -67,16 +71,8 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
     return <VidyatejLoading text="Finding the best job matches for you..." />;
   }
 
-  if (!recommendations || recommendations.jobPostings.length === 0) {
-    return (
-        <Card className="text-center p-8">
-            <h3 className="font-headline text-xl">No Job Matches Found</h3>
-            <p className="text-muted-foreground mt-2">We couldn't find any job recommendations for your profile at the moment. Try adjusting your career goals.</p>
-             <Button onClick={fetchRecommendations} className="mt-4">
-                <RefreshCw className="mr-2 h-4 w-4" /> Try Again
-            </Button>
-        </Card>
-    );
+  if (error || !recommendations || recommendations.jobPostings.length === 0) {
+    return <JobSearchError onRetry={fetchRecommendations} />;
   }
 
   return (
