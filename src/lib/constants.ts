@@ -44,12 +44,10 @@ export const careerGoals = {
 
 
 export const salaryRanges = [
-  "Not sure yet",
-  "₹3-5 LPA",
-  "₹5-8 LPA",
-  "₹8-12 LPA",
-  "₹12-15 LPA",
-  "₹15+ LPA",
+  "< ₹5 LPA",
+  "₹5-10 LPA",
+  "₹10-20 LPA",
+  "> ₹20 LPA",
 ] as const;
 
 

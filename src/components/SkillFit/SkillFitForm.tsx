@@ -9,27 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import {
+  streams,
+  branches,
+  yearsOfStudy,
+  careerGoals,
   salaryRanges,
+  type Stream,
+  relevantSkillsByGoal
 } from "@/lib/constants";
 import { generateSkillTestAction } from "@/lib/actions";
 import type { GenerateSkillTestOutput, GenerateSkillTestInput } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import PageHeader from "../shared/PageHeader";
-
-// Simplified career goals for selection
-const careerGoalOptions = [
-    "Full Stack Developer", "AI/ML Engineer", "Data Scientist", 
-    "Cybersecurity Analyst", "Cloud Engineer", "Embedded Systems Engineer", 
-    "Robotics Engineer", "Financial Analyst", "Marketing Manager", "Data Analyst"
-];
-
-// Simplified skill suggestions
-const allSkills = [
-    'JavaScript', 'Python', 'Java', 'C++', 'React', 'Node.js', 'SQL',
-    'NoSQL', 'Cloud (AWS/GCP/Azure)', 'Data Structures & Algorithms',
-    'Machine Learning', 'Communication', 'Problem-Solving'
-];
-
 
 interface SelectionCardProps {
   label: string;
@@ -65,24 +56,38 @@ export default function SkillFitForm({
   onLoading,
 }: SkillFitFormProps) {
   const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState<Partial<GenerateSkillTestInput>>({});
+  const [formData, setFormData] = useState<Partial<GenerateSkillTestInput & { stream: Stream, branch: string, yearOfStudy: string, careerGoal: string }>>({});
   const { toast } = useToast();
 
   const steps = [
-    { title: "What skills do you want to test?", key: "skills" },
+    { title: "Which stream are you studying in?", key: "stream", options: streams },
+    { title: "And your branch/specialization?", key: "branch" },
+    { title: "What year are you in?", key: "yearOfStudy" },
+    { title: "What is your ultimate career goal?", key: "careerGoal" },
     { title: "What is your expected salary range?", key: "salaryExpectation", options: salaryRanges },
+    { title: "What skills do you want to test?", key: "skills" },
   ];
 
-  const currentStep = steps[step];
+  const currentStepData = steps[step];
 
-  const handleSelect = (key: keyof GenerateSkillTestInput, value: any) => {
+  const handleSelect = (key: keyof typeof formData, value: any) => {
     const newFormData = { ...formData, [key]: value };
+
+    if (key === 'stream') {
+        newFormData.branch = undefined;
+        newFormData.careerGoal = undefined;
+    }
+    if (key === 'branch') {
+        newFormData.careerGoal = undefined;
+    }
+    
     setFormData(newFormData);
+
     if (step < steps.length - 1) {
         setStep(step + 1);
     }
   };
-
+  
   const handleSkillSelect = (skill: string) => {
     const currentSkills = formData.skills || [];
     const newSkills = currentSkills.includes(skill)
@@ -95,9 +100,10 @@ export default function SkillFitForm({
     setStep(Math.max(0, step - 1));
   };
 
+
   const handleStartTest = async () => {
-    if (!formData.skills || formData.skills.length < 2) {
-      toast({ title: "Please select at least two skills.", variant: "destructive" });
+    if (!formData.skills || formData.skills.length < 1) {
+      toast({ title: "Please select at least one skill.", variant: "destructive" });
       return;
     }
     if (!formData.salaryExpectation) {
@@ -126,54 +132,62 @@ export default function SkillFitForm({
     onTestStart(input, data);
   };
 
-  const renderStepContent = () => {
-    switch (currentStep.key) {
-        case 'skills':
-            return (
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
-                    <h2 className="font-headline text-3xl mb-6 text-center">{currentStep.title}</h2>
-                    <p className="text-center text-muted-foreground mb-4">Choose at least two skills to create your personalized test.</p>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
-                        {allSkills.map(skill => (
-                        <SelectionCard
-                            key={skill}
-                            label={skill}
-                            isSelected={formData.skills?.includes(skill) ?? false}
-                            onClick={() => handleSkillSelect(skill)}
-                        />
-                        ))}
-                    </div>
-                     <div className="text-center pt-8">
-                        <Button size="lg" disabled={!formData.skills || formData.skills.length < 2} onClick={() => setStep(step + 1)}>
-                            Continue
-                        </Button>
-                    </div>
-                </motion.div>
-            );
-        
-        case 'salaryExpectation':
-            return (
-                 <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
-                    <h2 className="font-headline text-3xl mb-6 text-center">{currentStep.title}</h2>
-                    <p className="text-center text-muted-foreground mb-4">This helps us tailor the difficulty of the questions.</p>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-2xl mx-auto">
-                      {(currentStep.options as readonly string[]).map((opt) => (
-                        <SelectionCard
-                           key={opt}
-                           label={opt}
-                           isSelected={(formData as any)[currentStep.key] === opt}
-                           onClick={() => handleSelect(currentStep.key as keyof GenerateSkillTestInput, opt)}
-                        />
-                      ))}
-                    </div>
-                     <div className="text-center pt-8">
-                        <Button size="lg" disabled={!formData.skills || formData.skills.length < 2 || !formData.salaryExpectation} onClick={handleStartTest}>
-                            Start Test <Sparkles className="ml-2 h-5 w-5" />
-                        </Button>
-                    </div>
-                </motion.div>
-            );
+  const getOptionsForStep = () => {
+    switch (currentStepData.key) {
+        case 'branch':
+            return formData.stream ? branches[formData.stream] : [];
+        case 'yearOfStudy':
+            return formData.stream ? yearsOfStudy[formData.stream] : [];
+        case 'careerGoal':
+            return (formData.stream && formData.branch && careerGoals[formData.stream]?.[formData.branch]) || [];
+        default:
+            return currentStepData.options || [];
     }
+  }
+  
+  const renderStepContent = () => {
+    if (currentStepData.key === 'skills') {
+      const suggestedSkills = formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
+      return (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+              <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
+              <p className="text-center text-muted-foreground mb-4">We've suggested some skills based on your career goal. Select one or more to test.</p>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
+                  {suggestedSkills.map(skill => (
+                  <SelectionCard
+                      key={skill}
+                      label={skill}
+                      isSelected={formData.skills?.includes(skill) ?? false}
+                      onClick={() => handleSkillSelect(skill)}
+                  />
+                  ))}
+              </div>
+               <div className="text-center pt-8">
+                  <Button size="lg" disabled={!formData.skills || formData.skills.length < 1} onClick={handleStartTest}>
+                      Generate My Test <Sparkles className="ml-2 h-5 w-5" />
+                  </Button>
+              </div>
+          </motion.div>
+      );
+    }
+
+    const options = getOptionsForStep();
+
+    return (
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+        <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
+        <div className="grid grid-cols-2 md:grid-cols-2 gap-4 max-w-lg mx-auto">
+          {options.map((opt) => (
+            <SelectionCard
+               key={opt}
+               label={opt}
+               isSelected={(formData as any)[currentStepData.key] === opt}
+               onClick={() => handleSelect(currentStepData.key as keyof typeof formData, opt)}
+            />
+          ))}
+        </div>
+      </motion.div>
+    );
   };
 
   return (
@@ -188,7 +202,7 @@ export default function SkillFitForm({
         </div>
       <PageHeader
         title="AI SkillFit Test"
-        description="Select the skills you want to test and your salary expectations to generate a personalized assessment."
+        description="First, answer a few questions so we can generate a personalized assessment for you."
       />
 
        <div className="flex items-center gap-4">
