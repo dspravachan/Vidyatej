@@ -6,6 +6,8 @@ import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
 import { generateAIJobMatching } from '@/ai/flows/generate-ai-job-matching';
 import { resumeImprovementSuggestions } from '@/ai/flows/resume-improvement-suggestions';
 import { generateSkillTest } from '@/ai/flows/generate-skill-test';
+import { analyzeSkillTestResults } from '@/ai/flows/analyze-skill-test-results';
+
 import type {
   ServerActionResponse,
   AnalyzeSkillGapsInput,
@@ -18,6 +20,8 @@ import type {
   AIJobMatchingOutput,
   ResumeImprovementSuggestionsInput,
   ResumeImprovementSuggestionsOutput,
+  AnalyzeSkillTestResultsInput,
+  AnalyzeSkillTestResultsOutput,
 } from './types';
 
 export async function analyzeSkillGapsAction(
@@ -81,6 +85,17 @@ export async function generateJobMatchesAction(
 ): Promise<ServerActionResponse<AIJobMatchingOutput>> {
   try {
     const data = await generateAIJobMatching(input);
+    return { data };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
+  }
+}
+
+export async function analyzeSkillTestResultsAction(
+  input: AnalyzeSkillTestResultsInput
+): Promise<ServerActionResponse<AnalyzeSkillTestResultsOutput>> {
+  try {
+    const data = await analyzeSkillTestResults(input);
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };

@@ -158,9 +158,35 @@ export const GenerateSkillTestOutputSchema = z.object({
 export type GenerateSkillTestOutput = z.infer<typeof GenerateSkillTestOutputSchema>;
 
 // A generic question type for the UI
-export type Question = (
-    z.infer<typeof McqQuestionSchema> |
-    z.infer<typeof LogicalReasoningQuestionSchema> |
-    z.infer<typeof ProgrammingQuestionSchema> |
-    z.infer<typeof DebuggingQuestionSchema>
-) & { type: 'mcq' | 'logicalReasoning' | 'programming' | 'debugging' };
+const BaseQuestionSchema = z.union([
+    McqQuestionSchema,
+    LogicalReasoningQuestionSchema,
+    ProgrammingQuestionSchema,
+    DebuggingQuestionSchema
+]);
+export type Question = z.infer<typeof BaseQuestionSchema> & { type: 'mcq' | 'logicalReasoning' | 'programming' | 'debugging' };
+
+
+// Analyze Skill Test Results
+export const AnalyzeSkillTestResultsInputSchema = GenerateSkillTestInputSchema.extend({
+    questions: z.array(BaseQuestionSchema),
+    userAnswers: z.record(z.string()),
+});
+export type AnalyzeSkillTestResultsInput = z.infer<typeof AnalyzeSkillTestResultsInputSchema>;
+
+const AnswerAnalysisSchema = z.object({
+    question: BaseQuestionSchema,
+    userAnswer: z.string().optional(),
+    correctAnswer: z.string(),
+    explanation: z.string(),
+});
+
+export const AnalyzeSkillTestResultsOutputSchema = z.object({
+    overallScore: z.number().describe('The final score as a percentage (0-100).'),
+    categoryScores: z.record(z.number()).describe('A map of scores for each category (mcq, logicalReasoning, etc.).'),
+    overallFeedback: z.string().describe('A summary of the user\'s performance with encouragement.'),
+    improvementAreas: z.array(z.string()).describe('A list of the top 2-3 topics or skill areas where the user struggled the most.'),
+    correctAnswers: z.array(AnswerAnalysisSchema).describe('A list of questions the user answered correctly.'),
+    incorrectAnswers: z.array(Answer-AnalysisSchema).describe('A list of questions the user answered incorrectly, including explanations.'),
+});
+export type AnalyzeSkillTestResultsOutput = z.infer<typeof AnalyzeSkillTestResultsOutputSchema>;

@@ -2,44 +2,46 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Check, X, Clock, ArrowRight, RefreshCw } from 'lucide-react';
-
-import type { GenerateSkillTestOutput, Question } from '@/lib/types';
+import { Clock, ArrowRight, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import type { GenerateSkillTestOutput, Question, AnalyzeSkillTestResultsInput, AnalyzeSkillTestResultsOutput, GenerateSkillTestInput } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import SkillFitResults from './SkillFitResults';
 import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
+import { analyzeSkillTestResultsAction } from '@/lib/actions';
 
-interface SkillFitQuizProps {
+interface SkillFitTestProps {
   testData: GenerateSkillTestOutput;
-  onRetake: () => void;
+  testInputs: GenerateSkillTestInput;
+  onTestComplete: (results: AnalyzeSkillTestResultsOutput) => void;
+  onLoading: () => void;
+  onAnalysisError: () => void;
 }
 
 const TOTAL_TIME = 15 * 60; // 15 minutes in seconds
 
-export default function SkillFitQuiz({ testData, onRetake }: SkillFitQuizProps) {
+export default function SkillFitTest({ testData, testInputs, onTestComplete, onLoading, onAnalysisError }: SkillFitTestProps) {
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
-  const [isFinished, setIsFinished] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
-    // Combine all questions into a single array and shuffle them
     const combined = [
-      ...testData.mcqs.map(q => ({ ...q, type: 'mcq' })),
-      ...testData.logicalReasoning.map(q => ({ ...q, type: 'logicalReasoning' })),
-      ...testData.programming.map(q => ({ ...q, type: 'programming' })),
-      ...testData.debugging.map(q => ({ ...q, type: 'debugging' })),
+      ...testData.mcqs.map(q => ({ ...q, type: 'mcq' as const })),
+      ...testData.logicalReasoning.map(q => ({ ...q, type: 'logicalReasoning' as const })),
+      ...testData.programming.map(q => ({ ...q, type: 'programming' as const })),
+      ...testData.debugging.map(q => ({ ...q, type: 'debugging' as const })),
     ];
     setAllQuestions(combined.sort(() => Math.random() - 0.5));
   }, [testData]);
 
   useEffect(() => {
-    if (isFinished || allQuestions.length === 0) return;
+    if (allQuestions.length === 0) return;
 
     const timer = setInterval(() => {
       setTimeLeft((prevTime) => {
@@ -53,7 +55,7 @@ export default function SkillFitQuiz({ testData, onRetake }: SkillFitQuizProps) 
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [isFinished, allQuestions]);
+  }, [allQuestions]);
 
   const handleAnswerChange = (questionId: string, answer: string) => {
     setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
@@ -67,26 +69,32 @@ export default function SkillFitQuiz({ testData, onRetake }: SkillFitQuizProps) 
     }
   };
 
-  const finishTest = () => {
-    setIsFinished(true);
+  const finishTest = async () => {
+    onLoading();
+
+    const analysisInput: AnalyzeSkillTestResultsInput = {
+      ...testInputs,
+      questions: allQuestions,
+      userAnswers: userAnswers,
+    };
+    
+    const { data, error } = await analyzeSkillTestResultsAction(analysisInput);
+
+    if (error || !data) {
+        toast({
+            title: 'Analysis Failed',
+            description: error || 'Could not analyze your test results. Please try again.',
+            variant: 'destructive',
+        });
+        onAnalysisError();
+        return;
+    }
+
+    onTestComplete(data);
   };
 
-  if (isFinished) {
-    return (
-      <SkillFitResults
-        questions={allQuestions}
-        userAnswers={userAnswers}
-        onRetake={onRetake}
-      />
-    );
-  }
-
   if (allQuestions.length === 0) {
-    return (
-      <div className="container mx-auto px-4 py-12 text-center">
-        <p>Loading questions...</p>
-      </div>
-    );
+    return null; // Or a loading spinner
   }
 
   const currentQuestion = allQuestions[currentQuestionIndex];
@@ -161,7 +169,7 @@ export default function SkillFitQuiz({ testData, onRetake }: SkillFitQuizProps) 
               exit={{ opacity: 0, x: -50 }}
               transition={{ duration: 0.3 }}
             >
-              <div className="prose prose-lg max-w-none mb-6">
+              <div className="prose dark:prose-invert prose-lg max-w-none mb-6">
                 <p className="font-semibold text-xl">{currentQuestion.question}</p>
               </div>
               <QuestionContent />
