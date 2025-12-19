@@ -23,7 +23,10 @@ const prompt = ai.definePrompt({
   **User Profile:**
   - **Career Goal:** {{{careerGoal}}}
   - **Year of Study:** {{{yearOfStudy}}}
-  - **Skills to Test:** {{{skills}}}
+  - **Skills to Test:**
+    {{#each skills}}
+    - {{this}}
+    {{/each}}
   - **Expected Salary:** {{{salaryExpectation}}}
 
   **Instructions:**
