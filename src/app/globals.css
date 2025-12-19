@@ -20,12 +20,23 @@
     --muted-foreground: 240 5% 64.9%;
     --accent: 240 3.7% 15.9%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 262 83% 58%;
     --radius: 0.75rem;
+
+    /* Custom Semantic Colors */
+    --success: 142 76% 36%;
+    --success-foreground: 142 90% 96%;
+    --success-subtle: 142 20% 12%;
+    --warning: 45 93% 47%;
+    --warning-foreground: 45 90% 96%;
+    --warning-subtle: 45 20% 12%;
+    --info: 210 93% 59%;
+    --info-foreground: 210 90% 96%;
+    --info-subtle: 210 20% 12%;
 
     /* Custom variables */
     --primary-custom: 262 83% 58%;
@@ -52,7 +63,7 @@
     --muted-foreground: 240 5% 64.9%;
     --accent: 240 3.7% 15.9%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
@@ -73,192 +84,13 @@
   }
 }
 
-/* Pencil Loading Animation */
-.pencil {
+/* Loading Animation */
+.vidyatej-loader {
   display: block;
   width: 10em;
   height: 10em;
   margin: auto;
 }
-
-.pencil__body1,
-.pencil__body2,
-.pencil__body3,
-.pencil__eraser,
-.pencil__eraser-skew,
-.pencil__point,
-.pencil__rotate,
-.pencil__stroke {
-  animation-duration: 3s;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-.pencil__body1,
-.pencil__body2,
-.pencil__body3 {
-  transform: rotate(-90deg);
-}
-
-.pencil__body1 {
-  animation-name: pencilBody1;
-}
-
-.pencil__body2 {
-  animation-name: pencilBody2;
-}
-
-.pencil__body3 {
-  animation-name: pencilBody3;
-}
-
-.pencil__eraser {
-  animation-name: pencilEraser;
-  transform: rotate(-90deg) translate(49px,0);
-}
-
-.pencil__eraser-skew {
-  animation-name: pencilEraserSkew;
-  animation-timing-function: ease-in-out;
-}
-
-.pencil__point {
-  animation-name: pencilPoint;
-  transform: rotate(-90deg) translate(49px,-30px);
-}
-
-.pencil__rotate {
-  animation-name: pencilRotate;
-}
-
-.pencil__stroke {
-  animation-name: pencilStroke;
-  transform: translate(100px,100px) rotate(-113deg);
-}
-
-@keyframes pencilBody1 {
-  from,
-  to {
-    stroke-dashoffset: 351.86;
-    transform: rotate(-90deg);
-  }
-
-  50% {
-    stroke-dashoffset: 150.8;
-    transform: rotate(-225deg);
-  }
-}
-
-@keyframes pencilBody2 {
-  from,
-  to {
-    stroke-dashoffset: 406.84;
-    transform: rotate(-90deg);
-  }
-
-  50% {
-    stroke-dashoffset: 174.36;
-    transform: rotate(-225deg);
-  }
-}
-
-@keyframes pencilBody3 {
-  from,
-  to {
-    stroke-dashoffset: 296.88;
-    transform: rotate(-90deg);
-  }
-
-  50% {
-    stroke-dashoffset: 127.23;
-    transform: rotate(-225deg);
-  }
-}
-
-@keyframes pencilEraser {
-  from,
-  to {
-    transform: rotate(-45deg) translate(49px,0);
-  }
-
-  50% {
-    transform: rotate(0deg) translate(49px,0);
-  }
-}
-
-@keyframes pencilEraserSkew {
-  from,
-  32.5%,
-  67.5%,
-  to {
-    transform: skewX(0);
-  }
-
-  35%,
-  65% {
-    transform: skewX(-4deg);
-  }
-
-  37.5%, 
-  62.5% {
-    transform: skewX(8deg);
-  }
-
-  40%,
-  45%,
-  50%,
-  55%,
-  60% {
-    transform: skewX(-15deg);
-  }
-
-  42.5%,
-  47.5%,
-  52.5%,
-  57.5% {
-    transform: skewX(15deg);
-  }
-}
-
-@keyframes pencilPoint {
-  from,
-  to {
-    transform: rotate(-90deg) translate(49px,-30px);
-  }
-
-  50% {
-    transform: rotate(-225deg) translate(49px,-30px);
-  }
-}
-
-@keyframes pencilRotate {
-  from {
-    transform: translate(100px,100px) rotate(0);
-  }
-
-  to {
-    transform: translate(100px,100px) rotate(720deg);
-  }
-}
-
-@keyframes pencilStroke {
-  from {
-    stroke-dashoffset: 439.82;
-    transform: translate(100px,100px) rotate(-113deg);
-  }
-
-  50% {
-    stroke-dashoffset: 164.93;
-    transform: translate(100px,100px) rotate(-113deg);
-  }
-
-  75%,
-  to {
-    stroke-dashoffset: 439.82;
-    transform: translate(100px,100px) rotate(112deg);
-  }
-}
-
 
 /* Custom styles for printing */
 @media print {
@@ -267,21 +99,18 @@
     color: black;
   }
   .no-print {
-    display: none;
-  }
-  #printable-area-container {
-    margin-top: 0 !important;
+    display: none !important;
   }
   #printable-area {
     display: block;
     padding: 2rem;
     font-size: 10pt;
-    
   }
   .printable-card {
     border: 1px solid #ddd !important;
     page-break-inside: avoid;
     box-shadow: none !important;
+    background-color: white !important;
   }
   .printable-grid {
     display: grid;
@@ -295,8 +124,12 @@
   }
   .prose {
     font-size: 10pt;
+    color: black;
   }
   .prose li {
     margin: 0.25em 0;
+  }
+  .text-muted-foreground {
+    color: #4a4a4a !important;
   }
 }
