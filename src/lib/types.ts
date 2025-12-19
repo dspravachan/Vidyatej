@@ -141,7 +141,12 @@ export type GenerateSkillTestInput = z.infer<typeof GenerateSkillTestInputSchema
 export const McqQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
-  options: z.record(z.string()),
+  options: z.object({
+    A: z.string(),
+    B: z.string(),
+    C: z.string(),
+    D: z.string(),
+  }),
   answer: z.string(),
   type: z.literal('mcq'),
 });
@@ -149,7 +154,12 @@ export const McqQuestionSchema = z.object({
 export const LogicalReasoningQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
-  options: z.record(z.string()),
+  options: z.object({
+    A: z.string(),
+    B: z.string(),
+    C: z.string(),
+    D: z.string(),
+  }),
   answer: z.string(),
   type: z.literal('logicalReasoning'),
 });
