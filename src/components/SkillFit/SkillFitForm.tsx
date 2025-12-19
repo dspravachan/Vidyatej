@@ -70,12 +70,13 @@ export default function SkillFitForm({
 
   const currentStepData = steps[step];
 
-  const handleSelect = (key: keyof typeof formData, value: any) => {
+  const handleSelect = (key: string, value: any) => {
     const newFormData = { ...formData, [key]: value };
 
     if (key === 'stream') {
         newFormData.branch = undefined;
         newFormData.careerGoal = undefined;
+        newFormData.yearOfStudy = undefined;
     }
     if (key === 'branch') {
         newFormData.careerGoal = undefined;
@@ -148,21 +149,24 @@ export default function SkillFitForm({
         case 'yearOfStudy':
             return formData.stream ? yearsOfStudy[formData.stream] : [];
         case 'careerGoal':
-            return (formData.stream && formData.branch && careerGoals[formData.stream]?.[formData.branch]) || [];
+            return (formData.stream && formData.branch && careerGoals[formData.stream]?.[formData.branch as keyof typeof careerGoals[Stream]]) || [];
+        case 'skills':
+             return formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
         default:
             return currentStepData.options || [];
     }
   }
   
   const renderStepContent = () => {
+    const options = getOptionsForStep();
+
     if (currentStepData.key === 'skills') {
-      const suggestedSkills = formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
       return (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
               <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
               <p className="text-center text-muted-foreground mb-4">We've suggested some skills based on your career goal. Select one or more to test.</p>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
-                  {suggestedSkills.map(skill => (
+                  {options.map(skill => (
                   <SelectionCard
                       key={skill}
                       label={skill}
@@ -180,8 +184,6 @@ export default function SkillFitForm({
       );
     }
 
-    const options = getOptionsForStep();
-
     return (
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
         <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
@@ -191,7 +193,7 @@ export default function SkillFitForm({
                key={opt}
                label={opt}
                isSelected={(formData as any)[currentStepData.key] === opt}
-               onClick={() => handleSelect(currentStepData.key as keyof typeof formData, opt)}
+               onClick={() => handleSelect(currentStepData.key, opt)}
             />
           ))}
         </div>
@@ -220,7 +222,7 @@ export default function SkillFitForm({
                   <ArrowLeft />
               </Button>
           )}
-          <Progress value={((step + 1) / (steps.length)) * 100} className="w-full h-2" />
+          <Progress value={((step) / (steps.length - 1)) * 100} className="w-full h-2" />
       </div>
 
        <div className="p-6 bg-transparent rounded-lg min-h-[400px] flex items-center justify-center">
