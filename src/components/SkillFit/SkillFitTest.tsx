@@ -24,12 +24,18 @@ const TEST_DURATION = 15 * 60; // 15 minutes in seconds
 export default function SkillFitTest({ testData, testInputs, onTestComplete, onLoading, onAnalysisError }: SkillFitTestProps) {
   const allQuestions: Question[] = useMemo(() => {
     if (!testData) return [];
-    return [
+    const combined = [
       ...(testData.mcqs || []).map(q => ({...q, type: 'mcq' as const})),
       ...(testData.logicalReasoning || []).map(q => ({...q, type: 'logicalReasoning' as const})),
       ...(testData.programming || []).map(q => ({...q, type: 'programming' as const})),
       ...(testData.debugging || []).map(q => ({...q, type: 'debugging' as const})),
-    ].sort(() => Math.random() - 0.5);
+    ];
+    // Shuffle questions
+    for (let i = combined.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [combined[i], combined[j]] = [combined[j], combined[i]];
+    }
+    return combined;
   }, [testData]);
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
