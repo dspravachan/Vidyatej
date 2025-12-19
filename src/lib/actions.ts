@@ -35,17 +35,6 @@ export async function analyzeSkillGapsAction(
   }
 }
 
-export async function generateRoadmapAction(
-    input: GenerateCareerRoadmapInput
-): Promise<ServerActionResponse<GenerateCareerRoadmapOutput>> {
-    try {
-        const data = await generateCareerRoadmap(input);
-        return { data };
-    } catch (error) {
-        return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
-    }
-}
-
 
 export async function generateCareerRoadmapAction(
   input: GenerateCareerRoadmapInput

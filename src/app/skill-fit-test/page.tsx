@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -23,8 +24,8 @@ export default function SkillFitTestPage() {
     setView('form');
   }
 
-  const handleTestStart = (inputs: GenerateSkillTestInput, data: GenerateSkillTestOutput) => {
-    if (!data) {
+  const handleTestStart = (inputs: GenerateSkillTestInput, data: GenerateSkillTestOutput | null) => {
+    if (!data || !data.questions || data.questions.length === 0) {
         setIsLoading(false);
         setView('form');
         return;
@@ -54,9 +55,8 @@ export default function SkillFitTestPage() {
       case 'results':
         return testResults && testInputs && <SkillFitResults results={{...testResults, skill: testInputs.skills.join(', ')}} onReset={handleReset} />;
       case 'test':
-        return testData && testInputs && <SkillFitQuiz 
+        return testData && <SkillFitQuiz 
             testData={testData}
-            testInputs={testInputs} 
             onTestComplete={handleTestComplete} 
             onLoading={() => setIsLoading(true)}
             onAnalysisError={() => {

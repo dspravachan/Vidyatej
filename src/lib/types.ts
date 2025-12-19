@@ -119,13 +119,11 @@ export type ResumeImprovementSuggestionsOutput = z.infer<
 export const GenerateSkillTestInputSchema = z.object({
   skills: z.array(z.string()),
   salaryExpectation: z.string(),
-  careerGoal: z.string().optional(),
-  yearOfStudy: z.string().optional(),
 });
 export type GenerateSkillTestInput = z.infer<typeof GenerateSkillTestInputSchema>;
 
 
-// Individual Question Schemas
+// Individual Question Schemas with type discriminators
 export const McqQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
@@ -139,7 +137,7 @@ export const McqQuestionSchema = z.object({
   type: z.literal('mcq'),
 });
 
-export const LogicalReasoningQuestionSchema = z.object({
+export const LogicQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   options: z.object({
@@ -149,7 +147,7 @@ export const LogicalReasoningQuestionSchema = z.object({
     D: z.string(),
   }),
   answer: z.string(),
-  type: z.literal('logicalReasoning'),
+  type: z.literal('logic'),
 });
 
 export const ProgrammingQuestionSchema = z.object({
@@ -161,32 +159,31 @@ export const ProgrammingQuestionSchema = z.object({
   type: z.literal('programming'),
 });
 
-export const DebuggingQuestionSchema = z.object({
+export const DebugQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   code: z.string(),
   language: z.string().optional(),
   answer: z.string(),
-  type: z.literal('debugging'),
+  type: z.literal('debug'),
 });
 
-// Output schema for the orchestrator flow
+// A generic question type for the UI using a union of the specific schemas
+const QuestionSchema = z.discriminatedUnion("type", [
+    McqQuestionSchema,
+    LogicQuestionSchema,
+    ProgrammingQuestionSchema,
+    DebugQuestionSchema,
+]);
+export type Question = z.infer<typeof QuestionSchema>;
+
+
+// Output schema for the test generation flow
 export const GenerateSkillTestOutputSchema = z.object({
-  mcqs: z.array(McqQuestionSchema),
-  logicalReasoning: z.array(LogicalReasoningQuestionSchema),
-  programming: z.array(ProgrammingQuestionSchema),
-  debugging: z.array(DebuggingQuestionSchema),
+  questions: z.array(QuestionSchema),
 });
 export type GenerateSkillTestOutput = z.infer<typeof GenerateSkillTestOutputSchema>;
 
-// A generic question type for the UI
-const BaseQuestionSchema = z.union([
-    McqQuestionSchema,
-    LogicalReasoningQuestionSchema,
-    ProgrammingQuestionSchema,
-    DebuggingQuestionSchema
-]);
-export type Question = z.infer<typeof BaseQuestionSchema>;
 
 
 // Analyze Skill Test Results

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -12,10 +13,11 @@ import { RadioGroup, RadioGroupItem } from '../ui/radio-group';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
 import { analyzeSkillTestResultsAction } from '@/lib/actions';
+import VidyatejLoading from '../VidyatejLoading';
+
 
 interface SkillFitTestProps {
   testData: GenerateSkillTestOutput;
-  testInputs: GenerateSkillTestInput;
   onTestComplete: (results: AnalyzeSkillTestResultsOutput) => void;
   onLoading: () => void;
   onAnalysisError: () => void;
@@ -23,25 +25,20 @@ interface SkillFitTestProps {
 
 const TOTAL_TIME = 15 * 60; // 15 minutes in seconds
 
-export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onLoading, onAnalysisError }: SkillFitTestProps) {
-  const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAnalysisError }: SkillFitTestProps) {
+  const [questions, setQuestions] = useState<Question[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
   const { toast } = useToast();
 
   useEffect(() => {
-    const combined = [
-      ...testData.mcqs.map(q => ({ ...q, type: 'mcq' as const })),
-      ...testData.logicalReasoning.map(q => ({ ...q, type: 'logicalReasoning' as const })),
-      ...testData.programming.map(q => ({ ...q, type: 'programming' as const })),
-      ...testData.debugging.map(q => ({ ...q, type: 'debugging' as const })),
-    ];
-    setAllQuestions(combined.sort(() => Math.random() - 0.5));
+    // The questions are now pre-shuffled by the flow
+    setQuestions(testData.questions);
   }, [testData]);
 
   useEffect(() => {
-    if (allQuestions.length === 0) return;
+    if (questions.length === 0) return;
 
     const timer = setInterval(() => {
       setTimeLeft((prevTime) => {
@@ -56,14 +53,14 @@ export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onL
 
     return () => clearInterval(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allQuestions]);
+  }, [questions]);
 
   const handleAnswerChange = (questionId: string, answer: string) => {
     setUserAnswers((prev) => ({ ...prev, [questionId]: answer }));
   };
 
   const nextQuestion = () => {
-    if (currentQuestionIndex < allQuestions.length - 1) {
+    if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
     } else {
       finishTest();
@@ -74,27 +71,19 @@ export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onL
     onLoading();
     
     // Calculate scores locally
-    const sectionScores = { mcq: 0, logicalReasoning: 0, programming: 0, debugging: 0 };
+    const scores = { mcq: 0, logic: 0, programming: 0, debug: 0 };
+    const counts = { mcq: 0, logic: 0, programming: 0, debug: 0 };
     const incorrectAnswers: { question: string; yourAnswer: string; correctAnswer: string }[] = [];
-    
-    const mcqQuestions = allQuestions.filter(q => q.type === 'mcq');
-    const logicalQuestions = allQuestions.filter(q => q.type === 'logicalReasoning');
-    const programmingQuestions = allQuestions.filter(q => q.type === 'programming');
-    const debuggingQuestions = allQuestions.filter(q => q.type === 'debugging');
 
-    allQuestions.forEach(q => {
+    questions.forEach(q => {
+        counts[q.type]++;
         const isCorrect = userAnswers[q.id] === q.answer;
         if(isCorrect) {
-            switch(q.type) {
-                case 'mcq': sectionScores.mcq++; break;
-                case 'logicalReasoning': sectionScores.logicalReasoning++; break;
-                case 'programming': sectionScores.programming++; break;
-                case 'debugging': sectionScores.debugging++; break;
-            }
+            scores[q.type]++;
         } else {
             let yourAnswerText = userAnswers[q.id] || "No Answer";
             let correctAnswerText = q.answer;
-             if ((q.type === 'mcq' || q.type === 'logicalReasoning') && q.options) {
+             if ((q.type === 'mcq' || q.type === 'logic') && q.options) {
                  yourAnswerText = q.options?.[yourAnswerText] ? `${yourAnswerText}: ${q.options[yourAnswerText]}` : yourAnswerText;
                  correctAnswerText = q.options?.[correctAnswerText] ? `${correctAnswerText}: ${q.options[correctAnswerText]}` : correctAnswerText;
              }
@@ -104,10 +93,10 @@ export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onL
 
     const analysisInput: AnalyzeSkillTestResultsInput = {
         sectionScores: {
-            mcq: mcqQuestions.length > 0 ? (sectionScores.mcq / mcqQuestions.length) * 100 : 0,
-            logical: logicalQuestions.length > 0 ? (sectionScores.logicalReasoning / logicalQuestions.length) * 100 : 0,
-            programming: programmingQuestions.length > 0 ? (sectionScores.programming / programmingQuestions.length) * 100 : 0,
-            debugging: debuggingQuestions.length > 0 ? (sectionScores.debugging / debuggingQuestions.length) * 100 : 0,
+            mcq: counts.mcq > 0 ? (scores.mcq / counts.mcq) * 100 : 0,
+            logical: counts.logic > 0 ? (scores.logic / counts.logic) * 100 : 0,
+            programming: counts.programming > 0 ? (scores.programming / counts.programming) * 100 : 0,
+            debugging: counts.debug > 0 ? (scores.debug / counts.debug) * 100 : 0,
         },
         incorrectAnswers: incorrectAnswers.length > 0 ? incorrectAnswers : undefined,
     };
@@ -127,19 +116,19 @@ export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onL
     onTestComplete(data);
   };
 
-  if (allQuestions.length === 0) {
+  if (questions.length === 0) {
     return <VidyatejLoading text="Loading test..." />;
   }
 
-  const currentQuestion = allQuestions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / allQuestions.length) * 100;
+  const currentQuestion = questions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
   
   const QuestionContent = () => {
     switch (currentQuestion.type) {
       case 'mcq':
-      case 'logicalReasoning':
+      case 'logic':
         return (
           <RadioGroup
             value={userAnswers[currentQuestion.id] || ''}
@@ -156,7 +145,7 @@ export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onL
           </RadioGroup>
         );
       case 'programming':
-      case 'debugging':
+      case 'debug':
         return (
           <div className="space-y-4">
              {currentQuestion.code && (
@@ -191,7 +180,7 @@ export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onL
           </div>
           <Progress value={progress} />
           <CardDescription className="text-center pt-2">
-            Question {currentQuestionIndex + 1} of {allQuestions.length}
+            Question {currentQuestionIndex + 1} of {questions.length}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -213,7 +202,7 @@ export default function SkillFitQuiz({ testData, testInputs, onTestComplete, onL
           <div className="mt-8 flex justify-between items-center">
             <Button variant="outline" onClick={finishTest}>Finish Test</Button>
             <Button onClick={nextQuestion}>
-              {currentQuestionIndex < allQuestions.length - 1 ? 'Next Question' : 'Submit Answers'}
+              {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Submit Answers'}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>

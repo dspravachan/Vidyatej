@@ -26,24 +26,24 @@ const prompt = ai.definePrompt({
   - **Expected Salary:** {{{salaryExpectation}}}
 
   **Instructions:**
-  1.  **Generate Exactly 15 Questions** based on the specified skills.
-  2.  **Question Distribution:**
-      - 3 Multiple-Choice Questions (mcqs)
-      - 3 Logical Reasoning questions (logicalReasoning)
-      - 5 Programming questions (programming)
-      - 4 Debugging questions (debugging)
+  1.  **Generate Exactly 15 Questions** based on the specified skills. Return them in a single array named "questions".
+  2.  **Question Distribution:** Create a good mix of the following question 'type's:
+      - 3 'mcq' (Multiple-Choice Questions)
+      - 3 'logic' (Logical Reasoning questions)
+      - 5 'programming' (Programming challenges)
+      - 4 'debug' (Debugging problems)
   3.  **Adjust Difficulty:**
-      - For salary ranges '<10 LPA', generate 'Easy' to 'Medium' questions.
-      - For '10-20 LPA', generate 'Medium' questions.
-      - For '>20 LPA', generate 'Medium' to 'Hard' questions.
-  4.  **Content Relevance:** All questions must be relevant to the user's chosen **Skills**. For programming and debugging questions, use appropriate languages (e.g., Python for Data Science, JavaScript for Web Dev).
-  5.  **Format:**
-      - **MCQ/Logic:** Must include an 'options' map (e.g., {"A": "Option 1", "B": "Option 2"}) and a correct 'answer' key (e.g., "B").
-      - **Programming:** Provide a clear problem statement in 'question' and starter code in 'code'. The 'answer' should be the expected output or a reference solution.
-      - **Debug:** Provide a buggy code snippet in 'code'. The 'question' should ask the user to find and fix it. The 'answer' should be the corrected code.
-      - **ID:** Each question must have a unique 'id' (e.g., "mcq-1", "prog-3").
+      - For salary ranges '< ₹12 LPA', generate 'Easy' to 'Medium' questions.
+      - For '₹12-20 LPA', generate 'Medium' questions.
+      - For '₹20+ LPA', generate 'Medium' to 'Hard' questions.
+  4.  **Content Relevance:** All questions must be relevant to the user's chosen **Skills**. For programming and debugging questions, use appropriate languages (e.g., Python for Data Science, JavaScript for Web Dev) and specify the 'language'.
+  5.  **Format Rules (Very Important):**
+      - Each question MUST have a unique 'id' (e.g., "mcq-1", "prog-3"), a 'question' text, a correct 'answer', and a 'type'.
+      - For 'mcq' and 'logic' types, you MUST include an 'options' object with keys "A", "B", "C", "D".
+      - For 'programming' and 'debug' types, you MUST include a 'code' snippet and a 'language' string. Do NOT include an 'options' field for these types.
+      - The 'answer' for 'debug' questions should be the complete, corrected code snippet.
 
-  Return ONLY the specified JSON object.`,
+  Return ONLY the specified JSON object containing the "questions" array.`,
 });
 
 const generateSkillTestFlow = ai.defineFlow(
@@ -54,6 +54,17 @@ const generateSkillTestFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error("Failed to generate skill test from the AI model.");
+    }
+
+    // Shuffle the questions for a better user experience
+    const allQuestions = output.questions;
+    for (let i = allQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [allQuestions[i], allQuestions[j]] = [allQuestions[j], allQuestions[i]];
+    }
+
+    return { questions: allQuestions };
   }
 );
