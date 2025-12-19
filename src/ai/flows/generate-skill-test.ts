@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -18,11 +17,9 @@ export async function generateSkillTest(input: GenerateSkillTestInput): Promise<
 const prompt = ai.definePrompt({
   name: 'generateSkillTestPrompt',
   input: {schema: GenerateSkillTestInputSchema},
-  output: {schema: GenerateSkillTestOutputSchema},
-  config: {
-    response: {
-      format: 'json',
-    },
+  output: {
+    schema: GenerateSkillTestOutputSchema,
+    format: 'json',
   },
   prompt: `You are an expert exam question generator for technical roles. Your task is to create a 15-question skill assessment test tailored to the user's profile. You must use the user's full context to generate the most relevant and appropriately difficult questions.
 
