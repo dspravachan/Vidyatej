@@ -24,7 +24,7 @@ const prompt = ai.definePrompt({
 
   **Instructions:**
   1.  **Evaluate Each Answer:**
-      - Compare each `userAnswer` to the correct `answer` for each question. Be mindful of minor variations in code formatting for programming/debugging questions, but strict for MCQs.
+      - Compare each \`userAnswer\` to the correct \`answer\` for each question. Be mindful of minor variations in code formatting for programming/debugging questions, but strict for MCQs.
       - For every **incorrect** answer, provide a concise but clear **explanation** of why the user's answer was wrong and what the correct concept is.
 
   2.  **Calculate Scores:**
@@ -36,8 +36,8 @@ const prompt = ai.definePrompt({
       - **Improvement Areas:** Identify the top 2-3 specific topics or concepts where the user struggled the most, based on their incorrect answers. This should be actionable (e.g., "Focus on array manipulation in JavaScript," "Review Big-O notation for algorithms").
 
   4.  **Structure the Output:**
-      - Separate the analyzed questions into `correctAnswers` and `incorrectAnswers` arrays.
-      - For `incorrectAnswers`, you MUST include the `explanation`.
+      - Separate the analyzed questions into \`correctAnswers\` and \`incorrectAnswers\` arrays.
+      - For \`incorrectAnswers\`, you MUST include the \`explanation\`.
       - Fill all fields in the output schema accurately.
 
   Return ONLY the specified JSON object.`,
