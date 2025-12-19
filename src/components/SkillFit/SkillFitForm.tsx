@@ -106,15 +106,17 @@ export default function SkillFitForm({
       toast({ title: "Please select at least one skill.", variant: "destructive" });
       return;
     }
-    if (!formData.salaryExpectation) {
-        toast({ title: "Please select a salary expectation.", variant: "destructive" });
+    if (!formData.salaryExpectation || !formData.careerGoal || !formData.yearOfStudy) {
+        toast({ title: "Please complete all previous steps.", variant: "destructive" });
         return;
     }
     onLoading();
 
     const input: GenerateSkillTestInput = {
       skills: formData.skills,
-      salaryExpectation: formData.salaryExpectation
+      salaryExpectation: formData.salaryExpectation,
+      careerGoal: formData.careerGoal,
+      yearOfStudy: formData.yearOfStudy
     }
 
     const { data, error } = await generateSkillTestAction(input);

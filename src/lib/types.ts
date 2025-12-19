@@ -116,8 +116,10 @@ export type ResumeImprovementSuggestionsOutput = z.infer<
 
 // Generate Skill Test
 export const GenerateSkillTestInputSchema = z.object({
-  skills: z.array(z.string()).describe("The list of skills the user wants to be tested on."),
-  salaryExpectation: z.string().describe("The user's expected salary range, which dictates difficulty."),
+  careerGoal: z.string().describe("The user's target job role, which provides context for the test questions."),
+  yearOfStudy: z.string().describe("The user's current year of study, used to calibrate question difficulty."),
+  skills: z.array(z.string()).describe("The list of specific skills the user wants to be tested on."),
+  salaryExpectation: z.string().describe("The user's expected salary range, which also influences question difficulty."),
 });
 export type GenerateSkillTestInput = z.infer<typeof GenerateSkillTestInputSchema>;
 
@@ -126,6 +128,7 @@ const McqQuestionSchema = z.object({
   question: z.string(),
   options: z.record(z.string()),
   answer: z.string(),
+  type: z.literal('mcq'),
 });
 
 const LogicalReasoningQuestionSchema = z.object({
@@ -133,6 +136,7 @@ const LogicalReasoningQuestionSchema = z.object({
   question: z.string(),
   options: z.record(z.string()),
   answer: z.string(),
+  type: z.literal('logicalReasoning'),
 });
 
 const ProgrammingQuestionSchema = z.object({
@@ -141,6 +145,7 @@ const ProgrammingQuestionSchema = z.object({
   code: z.string().optional(),
   language: z.string().optional(),
   answer: z.string(),
+  type: z.literal('programming'),
 });
 
 const DebuggingQuestionSchema = z.object({
@@ -149,6 +154,7 @@ const DebuggingQuestionSchema = z.object({
   code: z.string(),
   language: z.string().optional(),
   answer: z.string(),
+  type: z.literal('debugging'),
 });
 
 export const GenerateSkillTestOutputSchema = z.object({
@@ -161,10 +167,10 @@ export type GenerateSkillTestOutput = z.infer<typeof GenerateSkillTestOutputSche
 
 // A generic question type for the UI
 const BaseQuestionSchema = z.union([
-    McqQuestionSchema.extend({ type: z.literal('mcq') }),
-    LogicalReasoningQuestionSchema.extend({ type: z.literal('logicalReasoning') }),
-    ProgrammingQuestionSchema.extend({ type: z.literal('programming') }),
-    DebuggingQuestionSchema.extend({ type: z.literal('debugging') })
+    McqQuestionSchema,
+    LogicalReasoningQuestionSchema,
+    ProgrammingQuestionSchema,
+    DebuggingQuestionSchema
 ]);
 export type Question = z.infer<typeof BaseQuestionSchema>;
 
