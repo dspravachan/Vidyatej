@@ -115,16 +115,30 @@ export type ResumeImprovementSuggestionsOutput = z.infer<
 >;
 
 
-// Generate Skill Test
+// #################################################################
+// SKILL FIT TEST - TYPES
+// #################################################################
+
+// Base input for all test generation prompts
+export const BaseTestGenerationInputSchema = z.object({
+    careerGoal: z.string().describe("The user's target job role, which provides context for the test questions."),
+    yearOfStudy: z.string().describe("The user's current year of study, used to calibrate question difficulty."),
+    skills: z.string().describe("A comma-separated list of specific skills the user wants to be tested on."),
+    salaryExpectation: z.string().describe("The user's expected salary range, which also influences question difficulty."),
+});
+
+// Main input schema for the orchestrator flow
 export const GenerateSkillTestInputSchema = z.object({
-  careerGoal: z.string().describe("The user's target job role, which provides context for the test questions."),
-  yearOfStudy: z.string().describe("The user's current year of study, used to calibrate question difficulty."),
-  skills: z.array(z.string()).describe("The list of specific skills the user wants to be tested on."),
-  salaryExpectation: z.string().describe("The user's expected salary range, which also influences question difficulty."),
+  careerGoal: z.string(),
+  yearOfStudy: z.string(),
+  skills: z.array(z.string()),
+  salaryExpectation: z.string(),
 });
 export type GenerateSkillTestInput = z.infer<typeof GenerateSkillTestInputSchema>;
 
-const McqQuestionSchema = z.object({
+
+// Individual Question Schemas
+export const McqQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   options: z.record(z.string()),
@@ -132,7 +146,7 @@ const McqQuestionSchema = z.object({
   type: z.literal('mcq'),
 });
 
-const LogicalReasoningQuestionSchema = z.object({
+export const LogicalReasoningQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   options: z.record(z.string()),
@@ -140,7 +154,7 @@ const LogicalReasoningQuestionSchema = z.object({
   type: z.literal('logicalReasoning'),
 });
 
-const ProgrammingQuestionSchema = z.object({
+export const ProgrammingQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   code: z.string().optional(),
@@ -149,7 +163,7 @@ const ProgrammingQuestionSchema = z.object({
   type: z.literal('programming'),
 });
 
-const DebuggingQuestionSchema = z.object({
+export const DebuggingQuestionSchema = z.object({
   id: z.string(),
   question: z.string(),
   code: z.string(),
@@ -158,6 +172,7 @@ const DebuggingQuestionSchema = z.object({
   type: z.literal('debugging'),
 });
 
+// Output schema for the orchestrator flow
 export const GenerateSkillTestOutputSchema = z.object({
   mcqs: z.array(McqQuestionSchema),
   logicalReasoning: z.array(LogicalReasoningQuestionSchema),
