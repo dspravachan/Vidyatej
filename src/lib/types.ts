@@ -1,4 +1,5 @@
 
+
 import type {
   GeneratePersonalizedCareerRoadmapOutput,
   GeneratePersonalizedCareerRoadmapInput,
@@ -136,7 +137,7 @@ export const McqQuestionSchema = z.object({
     D: z.string(),
   }),
   answer: z.string(),
-  type: z.literal('mcq'),
+  type: z.string(), // Changed from z.literal
 });
 
 export const LogicQuestionSchema = z.object({
@@ -149,7 +150,7 @@ export const LogicQuestionSchema = z.object({
     D: z.string(),
   }),
   answer: z.string(),
-  type: z.literal('logic'),
+  type: z.string(), // Changed from z.literal
 });
 
 export const ProgrammingQuestionSchema = z.object({
@@ -158,7 +159,7 @@ export const ProgrammingQuestionSchema = z.object({
   code: z.string().optional(),
   language: z.string().optional(),
   answer: z.string(),
-  type: z.literal('programming'),
+  type: z.string(), // Changed from z.literal
 });
 
 export const DebugQuestionSchema = z.object({
@@ -167,11 +168,11 @@ export const DebugQuestionSchema = z.object({
   code: z.string(),
   language: z.string().optional(),
   answer: z.string(),
-  type: z.literal('debug'),
+  type: z.string(), // Changed from z.literal
 });
 
 // A generic question type for the UI using a union of the specific schemas
-const QuestionSchema = z.discriminatedUnion("type", [
+const QuestionSchema = z.union([
     McqQuestionSchema,
     LogicQuestionSchema,
     ProgrammingQuestionSchema,
