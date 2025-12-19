@@ -9,11 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import {
-  streams,
-  branches,
-  yearsOfStudy,
   salaryRanges,
-  type Stream,
 } from "@/lib/constants";
 import { generateSkillTestAction } from "@/lib/actions";
 import type { GenerateSkillTestOutput, GenerateSkillTestInput } from "@/lib/types";
@@ -149,7 +145,7 @@ export default function SkillFitForm({
                     </div>
                      <div className="text-center pt-8">
                         <Button size="lg" disabled={!formData.skills || formData.skills.length < 2} onClick={() => setStep(step + 1)}>
-                            Continue <ArrowLeft className="ml-2 h-5 w-5 rotate-180" />
+                            Continue
                         </Button>
                     </div>
                 </motion.div>
@@ -221,4 +217,3 @@ export default function SkillFitForm({
     </div>
   );
 }
-
