@@ -87,7 +87,7 @@ const AppFooter = () => (
            <ul className="space-y-2 text-sm">
             <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">Roadmap Generator</Link></li>
             <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">SkillFit Test</Link></li>
-            <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">Resume Analyzer</Link></li>
+            <li><Link href="/resume-analyzer" className="text-muted-foreground hover:text-primary transition-colors">Resume Analyzer</Link></li>
           </ul>
         </div>
         <div className="footer-section">
@@ -178,16 +178,19 @@ export default function App() {
                 icon={<Map />}
                 title="Roadmap Generator"
                 description="Generate a personalized career plan with skills, projects, and a timeline tailored to your goals."
+                href="/roadmap"
               />
               <FeatureCard 
                 icon={<FlaskConical />}
                 title="SkillFit Test"
                 description="Take AI-generated tests to assess your skills, identify gaps, and get targeted feedback."
+                href="/roadmap"
               />
               <FeatureCard 
                 icon={<FileText />}
                 title="Resume Analyzer"
                 description="Get instant AI feedback on your resume to improve its ATS score and overall impact."
+                href="/resume-analyzer"
               />
             </div>
           </div>
@@ -259,14 +262,14 @@ export default function App() {
 
 // --- Subcomponents ---
 
-const FeatureCard = ({ icon, title, description }: { icon: React.ReactElement; title: string; description: string; }) => (
+const FeatureCard = ({ icon, title, description, href }: { icon: React.ReactElement; title: string; description: string; href: string; }) => (
     <Card className="text-center p-8 flex flex-col items-center group hover:border-primary transition-all duration-300 transform hover:-translate-y-2">
         <div className="mb-6 bg-primary/10 p-4 rounded-full group-hover:bg-primary transition-all duration-300">
             {React.cloneElement(icon, { size: 32, className: "text-primary group-hover:text-primary-foreground" })}
         </div>
         <h3 className="text-xl font-bold font-headline mb-3">{title}</h3>
         <p className="text-muted-foreground flex-grow mb-6">{description}</p>
-        <Link href="/roadmap" className="text-sm font-semibold text-primary hover:underline flex items-center">
+        <Link href={href} className="text-sm font-semibold text-primary hover:underline flex items-center">
             Get Started <ChevronRight size={16} className="ml-1"/>
         </Link>
     </Card>
@@ -284,3 +287,5 @@ const HelpCard = ({ number, icon, title, description }: { number: string; icon: 
       <p className="text-sm text-muted-foreground">{description}</p>
     </Card>
 );
+
+    
