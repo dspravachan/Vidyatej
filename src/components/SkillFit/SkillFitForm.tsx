@@ -122,12 +122,19 @@ export default function SkillFitForm({
     const { data, error } = await generateSkillTestAction(input);
     
     if (error || !data) {
+        let description = "Something went wrong while generating your test. Please try again.";
+        if (error?.includes("429")) {
+          description = "You've made too many requests. Please wait a minute before trying again.";
+        } else if (error?.includes("503")) {
+          description = "The AI model is currently overloaded. Please wait a moment and try again.";
+        }
         toast({
             title: "Test Generation Failed",
-            description: error || "Something went wrong while creating your test. Please try again.",
+            description,
             variant: "destructive"
         });
-        onTestStart(input, null as any); // Or handle error state appropriately
+        // Call onTestStart with null to stop the loading spinner on the parent page
+        onTestStart(input, null as any);
         return;
     }
 
