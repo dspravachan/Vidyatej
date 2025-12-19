@@ -3,14 +3,10 @@ import type {
   GeneratePersonalizedCareerRoadmapOutput,
   GeneratePersonalizedCareerRoadmapInput,
 } from '@/ai/flows/generate-personalized-career-roadmap';
-import type {
-  AIJobMatchingOutput,
-} from '@/ai/flows/generate-ai-job-matching';
 import type { FormData } from './constants';
 import { z } from 'zod';
 
 export type Roadmap = GeneratePersonalizedCareerRoadmapOutput;
-export type JobMatches = AIJobMatchingOutput;
 export type RoadmapRequest = GeneratePersonalizedCareerRoadmapInput;
 
 export type ServerActionResponse<T> = {
@@ -218,8 +214,8 @@ const AnswerAnalysisSchema = z.object({
 });
 
 export const AnalyzeSkillTestResultsOutputSchema = z.object({
-    score: z.number().describe('The final score as a percentage (0-100), calculated as a weighted average: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).'),
-    percentileRank: z.number().describe('A soft estimation of the user\'s percentile rank compared to other test-takers (0-100), based on the overall score.'),
+    score: z.number().describe('The final score as a percentage (0-100).'),
+    percentileRank: z.number().describe('A soft estimation of the user\'s percentile rank compared to other test-takers (0-100).'),
     overallFeedback: z.string().describe('A 1-2 sentence, encouraging summary of the user\'s performance.'),
     mcqScore: z.number().describe('The score for the Multiple-Choice Questions section as a percentage (0-100).'),
     logicScore: z.number().describe('The score for the Logical Reasoning section as a percentage (0-100).'),
