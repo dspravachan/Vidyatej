@@ -119,6 +119,8 @@ export type ResumeImprovementSuggestionsOutput = z.infer<
 export const GenerateSkillTestInputSchema = z.object({
   skills: z.array(z.string()),
   salaryExpectation: z.string(),
+  careerGoal: z.string(),
+  yearOfStudy: z.string(),
 });
 export type GenerateSkillTestInput = z.infer<typeof GenerateSkillTestInputSchema>;
 
@@ -246,3 +248,5 @@ export const DynamicJobRecommendationsOutputSchema = z.object({
   jobPostings: z.array(JobPostingSchema),
 });
 export type DynamicJobRecommendationsOutput = z.infer<typeof DynamicJobRecommendationsOutputSchema>;
+
+    
