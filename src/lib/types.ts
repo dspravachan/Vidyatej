@@ -117,10 +117,10 @@ export type ResumeImprovementSuggestionsOutput = z.infer<
 
 // Main input schema for the orchestrator flow
 export const GenerateSkillTestInputSchema = z.object({
-  careerGoal: z.string(),
-  yearOfStudy: z.string(),
   skills: z.array(z.string()),
   salaryExpectation: z.string(),
+  careerGoal: z.string().optional(),
+  yearOfStudy: z.string().optional(),
 });
 export type GenerateSkillTestInput = z.infer<typeof GenerateSkillTestInputSchema>;
 
