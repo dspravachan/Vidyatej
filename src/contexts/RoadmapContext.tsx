@@ -1,9 +1,9 @@
 "use client";
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import type { FormData } from '@/lib/form-data';
+import type { FormData } from '@/lib/constants';
 import type { AnalyzeSkillGapsOutput, GenerateCareerRoadmapOutput } from '@/lib/types';
-import { initialFormData } from '@/lib/form-data';
+import { initialFormData } from '@/lib/constants';
 
 export type RoadmapFormData = FormData;
 
