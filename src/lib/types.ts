@@ -1,7 +1,4 @@
 import type {
-  AnalyzeResumeAndSuggestImprovementsOutput,
-} from '@/ai/flows/analyze-resume-and-suggest-improvements';
-import type {
   SkillTestOutput,
 } from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
 import type {
@@ -16,7 +13,6 @@ import { z } from 'zod';
 
 export type Roadmap = GeneratePersonalizedCareerRoadmapOutput;
 export type SkillTest = SkillTestOutput;
-export type ResumeAnalysis = AnalyzeResumeAndSuggestImprovementsOutput;
 export type JobMatches = AIJobMatchingOutput;
 export type RoadmapRequest = GeneratePersonalizedCareerRoadmapInput;
 
@@ -90,3 +86,28 @@ export const GenerateCareerRoadmapOutputSchema = z.object({
   jobMarketInsights: z.string(),
 });
 export type GenerateCareerRoadmapOutput = z.infer<typeof GenerateCareerRoadmapOutputSchema>;
+
+// Resume Improvement Suggestions
+export const ResumeImprovementSuggestionsInputSchema = z.object({
+  fileDataUri: z
+    .string()
+    .describe(
+      "A resume file, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+export type ResumeImprovementSuggestionsInput = z.infer<
+  typeof ResumeImprovementSuggestionsInputSchema
+>;
+
+export const ResumeImprovementSuggestionsOutputSchema = z.object({
+  score: z.number().describe('The total score out of 10.0 based on the Vidyatej Standard rubric.'),
+  rank: z.string().describe("The student's rank based on the score (e.g., 'Top 10% (IIT/NIT Caliber)')."),
+  ats_friendly: z.enum(['Yes', 'No']).describe('Whether the resume is considered ATS-friendly.'),
+  whats_good: z.array(z.string()).describe('A list of the highest-scoring categories or strengths of the resume.'),
+  to_improve: z.array(z.string()).describe('A list of the lowest-scoring categories or areas for improvement.'),
+  actionable_suggestions: z.array(z.string()).describe('A list of concrete, actionable suggestions for the user to improve their resume.'),
+  final_summary: z.string().describe('A final, concise summary with an encouraging message.'),
+});
+export type ResumeImprovementSuggestionsOutput = z.infer<
+  typeof ResumeImprovementSuggestionsOutputSchema
+>;

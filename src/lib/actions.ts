@@ -1,12 +1,12 @@
 
 'use server';
 
-import { analyzeResumeAndSuggestImprovements } from '@/ai/flows/analyze-resume-and-suggest-improvements';
 import { generateSkillTestAndProvideAnalysis } from '@/ai/flows/generate-ai-skill-test-and-provide-analysis';
 import { analyzeSkillGaps } from '@/ai/flows/skill-gap-analysis';
 import { generatePersonalizedCareerRoadmap } from '@/ai/flows/generate-personalized-career-roadmap';
 import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
 import { generateAIJobMatching } from '@/ai/flows/generate-ai-job-matching';
+import { resumeImprovementSuggestions } from '@/ai/flows/resume-improvement-suggestions';
 import type {
   ServerActionResponse,
   AnalyzeSkillGapsInput,
@@ -15,10 +15,10 @@ import type {
   GenerateCareerRoadmapOutput,
   SkillTestInput,
   SkillTestOutput,
-  AnalyzeResumeAndSuggestImprovementsInput,
-  AnalyzeResumeAndSuggestImprovementsOutput,
   AIJobMatchingInput,
   AIJobMatchingOutput,
+  ResumeImprovementSuggestionsInput,
+  ResumeImprovementSuggestionsOutput,
 } from './types';
 
 export async function analyzeSkillGapsAction(
@@ -66,11 +66,11 @@ export async function generateSkillTestAction(
   }
 }
 
-export async function analyzeResumeAction(
-  input: AnalyzeResumeAndSuggestImprovementsInput
-): Promise<ServerActionResponse<AnalyzeResumeAndSuggestImprovementsOutput>> {
+export async function resumeImprovementSuggestionsAction(
+  input: ResumeImprovementSuggestionsInput
+): Promise<ServerActionResponse<ResumeImprovementSuggestionsOutput>> {
   try {
-    const data = await analyzeResumeAndSuggestImprovements(input);
+    const data = await resumeImprovementSuggestions(input);
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
