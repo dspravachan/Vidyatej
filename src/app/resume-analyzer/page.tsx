@@ -1,27 +1,28 @@
 'use client';
 import Link from 'next/link';
 import ResumeAnalyzer from '@/components/Resume/ResumeAnalyzer';
-import VidyatejLogo from '@/components/VidyatejLogo';
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import PageHeader from '@/components/shared/PageHeader';
 
 export default function ResumeAnalyzerPage() {
   return (
-    <>
-      <header className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 py-3 bg-background/80 backdrop-blur-sm border-b">
-        <Link href="/" className="flex items-center gap-2">
-          <VidyatejLogo className="h-10" />
-        </Link>
-        <nav>
-          <Link
-            href="/#features"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground"
-          >
-            Features
-          </Link>
-        </nav>
-      </header>
-      <main className="container mx-auto px-4 pt-24 pb-12">
-        <ResumeAnalyzer />
-      </main>
-    </>
+    <div className="container mx-auto px-4 py-12">
+        <div className="flex justify-start mb-4">
+            <Button variant="outline" asChild>
+            <Link href="/">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Return to Home
+            </Link>
+            </Button>
+        </div>
+        <PageHeader
+            title="AI Resume Analyzer"
+            description="Upload your resume (PDF, DOCX, or image) to get instant, AI-powered feedback."
+        />
+        <div className="max-w-2xl mx-auto mt-8">
+            <ResumeAnalyzer />
+        </div>
+    </div>
   );
 }
