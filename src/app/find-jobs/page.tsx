@@ -7,23 +7,8 @@ import { Loader2, ArrowLeft } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 
-function JobSearchPage() {
-  return (
-    <div className="container mx-auto px-4 py-12">
-      <Suspense fallback={
-        <div className="text-center">
-            <Loader2 className="mx-auto h-8 w-8 animate-spin" />
-            <p>Loading jobs...</p>
-        </div>
-      }>
-        <JobResultsWrapper />
-      </Suspense>
-    </div>
-  );
-}
-
-// Wrapper to safely use useSearchParams
-function JobResultsWrapper() {
+// Wrapper to safely use useSearchParams inside Suspense
+function JobSearchContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const careerGoal = searchParams.get('careerGoal') || 'Software Engineer';
@@ -48,5 +33,17 @@ function JobResultsWrapper() {
   );
 }
 
-
-export default JobSearchPage;
+export default function JobSearchPage() {
+  return (
+    <div className="container mx-auto px-4 py-12">
+      <Suspense fallback={
+        <div className="flex flex-col items-center justify-center min-h-[50vh]">
+            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+            <p className="mt-4 text-muted-foreground">Loading job matches...</p>
+        </div>
+      }>
+        <JobSearchContent />
+      </Suspense>
+    </div>
+  );
+}
