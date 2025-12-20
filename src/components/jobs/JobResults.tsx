@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import { getDynamicJobRecommendationsAction } from '@/lib/actions';
 import type { DynamicJobRecommendationsOutput } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent } from '../ui/card';
@@ -65,6 +64,7 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
 
   useEffect(() => {
     fetchRecommendations();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [careerGoal, resumeSummary]);
 
   if (isLoading) {
@@ -88,12 +88,15 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
             <CardContent className="p-4 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
               <div className="col-span-1">
                  <Image
-                    src={PlaceHolderImages[index % PlaceHolderImages.length].imageUrl}
-                    alt={job.title}
+                    src={job.companyLogoUrl || `https://picsum.photos/seed/${job.company}/200/150`}
+                    alt={`${job.company} logo`}
                     width={200}
                     height={150}
-                    className="rounded-lg object-cover w-full h-auto"
-                    data-ai-hint={PlaceHolderImages[index % PlaceHolderImages.length].imageHint}
+                    className="rounded-lg object-contain w-full h-auto aspect-[4/3]"
+                    data-ai-hint={`${job.company} logo`}
+                    onError={(e) => {
+                      e.currentTarget.src = `https://picsum.photos/seed/${job.company}/200/150`;
+                    }}
                 />
               </div>
               <div className="col-span-1 md:col-span-3 space-y-3">

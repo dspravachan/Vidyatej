@@ -120,6 +120,7 @@ const JobPostingSchema = z.object({
   salary: z.string().describe("The estimated salary or stipend (e.g., '₹50,000/month', '₹12-15 LPA')."),
   description: z.string().describe("A brief, one-sentence summary of the role."),
   applicationUrl: z.string().url().describe("A direct URL to the job application page."),
+  companyLogoUrl: z.string().url().optional().nullable().describe("A URL to the company's logo. Can be null if not found."),
 });
 
 export const DynamicJobRecommendationsOutputSchema = z.object({

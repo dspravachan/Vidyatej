@@ -22,6 +22,7 @@ const prompt = ai.definePrompt({
   Instructions:
   - Show only jobs related to the detected or specified career goal.
   - Each job card must contain all the fields specified in the output schema.
+  - For the 'companyLogoUrl', try to find a URL for the company's logo. You can use a service like Clearbit (e.g., 'https://logo.clearbit.com/google.com') if you can infer the domain. If not available, leave it null.
   - Sort the output by relevance (best match for skill + branch + goal).
   - Include only active or realistic companies for this domain (e.g., for 'Robotics Intern', suggest companies like NVIDIA, Bosch, Ola Electric, etc.).
   - Ensure the company roles are diverse (hardware, software, vision, embedded) but all aligned to the career goal.
