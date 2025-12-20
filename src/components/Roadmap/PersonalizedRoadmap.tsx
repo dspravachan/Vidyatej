@@ -23,7 +23,6 @@ import {
   BookMarked,
   Info,
   Download,
-  CheckCircle,
 } from "lucide-react";
 import type { GenerateCareerRoadmapOutput } from "@/lib/types";
 import {
@@ -57,7 +56,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import VidyatejLogo from "../VidyatejLogo";
 import VidyatejLoading from "../VidyatejLoading";
-import SkillVerificationQuiz from "./SkillVerificationQuiz";
 
 const roadmapSections = [
   { id: "motivationalNudge", title: "Motivational Nudge", icon: Lightbulb },
@@ -375,37 +373,9 @@ export default function PersonalizedRoadmap() {
                 </motion.div>
               );
             })}
-             <motion.div
-                key="skill-verification"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: roadmapSections.length * 0.05 }}
-                className="flex md:col-span-2 lg:col-span-3"
-            >
-                <Card className="w-full printable-card">
-                    <CardHeader>
-                        <CardTitle className="flex items-center text-xl font-headline">
-                            <CheckCircle className="mr-3 h-6 w-6 text-primary" />
-                            Skill Verification
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="space-y-3">
-                            <CardDescription>Test your understanding of the core skills you’re learning!</CardDescription>
-                            <div className="flex flex-wrap gap-2">
-                                {personalizedRoadmap.skillsToMaster.map(skill => (
-                                    <SkillVerificationQuiz key={skill} skill={skill} />
-                                ))}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </motion.div>
           </div>
         </div>
       </motion.div>
     </>
   );
 }
-
-    
