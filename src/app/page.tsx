@@ -86,7 +86,6 @@ const AppFooter = () => (
           <h4 className="font-headline text-lg font-semibold mb-4">Resources</h4>
            <ul className="space-y-2 text-sm">
             <li><Link href="/roadmap" className="text-muted-foreground hover:text-primary transition-colors">Roadmap Generator</Link></li>
-            <li><Link href="/skill-fit-test" className="text-muted-foreground hover:text-primary transition-colors">SkillFit Test</Link></li>
             <li><Link href="/resume-analyzer" className="text-muted-foreground hover:text-primary transition-colors">Resume Analyzer</Link></li>
           </ul>
         </div>
@@ -173,18 +172,12 @@ export default function App() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <FeatureCard 
                 icon={<Map />}
                 title="Roadmap Generator"
                 description="Generate a personalized career plan with skills, projects, and a timeline tailored to your goals."
                 href="/roadmap"
-              />
-              <FeatureCard 
-                icon={<FlaskConical />}
-                title="SkillFit Test"
-                description="Take AI-generated tests to assess your skills, identify gaps, and get targeted feedback."
-                href="/skill-fit-test"
               />
               <FeatureCard 
                 icon={<FileText />}

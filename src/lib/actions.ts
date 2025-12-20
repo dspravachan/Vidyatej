@@ -5,8 +5,6 @@ import { analyzeSkillGaps } from '@/ai/flows/skill-gap-analysis';
 import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
 import { getDynamicJobRecommendations } from '@/ai/flows/dynamic-job-recommendations';
 import { resumeImprovementSuggestions } from '@/ai/flows/resume-improvement-suggestions';
-import { generateSkillTest } from '@/ai/flows/generate-skill-test';
-import { analyzeSkillTestResults } from '@/ai/flows/analyze-skill-test-results';
 import { extractTextFromResume } from '@/ai/flows/extract-text-from-resume';
 
 import type {
@@ -15,14 +13,10 @@ import type {
   AnalyzeSkillGapsOutput,
   GenerateCareerRoadmapInput,
   GenerateCareerRoadmapOutput,
-  GenerateSkillTestInput,
-  GenerateSkillTestOutput,
   DynamicJobRecommendationsInput,
   DynamicJobRecommendationsOutput,
   ResumeImprovementSuggestionsInput,
   ResumeImprovementSuggestionsOutput,
-  AnalyzeSkillTestResultsInput,
-  AnalyzeSkillTestResultsOutput,
   ExtractTextFromResumeInput,
 } from './types';
 
@@ -47,17 +41,6 @@ export async function generateCareerRoadmapAction(
     } catch (error) {
         return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
     }
-}
-
-export async function generateSkillTestAction(
-  input: GenerateSkillTestInput
-): Promise<ServerActionResponse<GenerateSkillTestOutput>> {
-  try {
-    const data = await generateSkillTest(input);
-    return { data };
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
-  }
 }
 
 export async function resumeImprovementSuggestionsAction(
@@ -87,17 +70,6 @@ export async function getDynamicJobRecommendationsAction(
 ): Promise<ServerActionResponse<DynamicJobRecommendationsOutput>> {
   try {
     const data = await getDynamicJobRecommendations(input);
-    return { data };
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
-  }
-}
-
-export async function analyzeSkillTestResultsAction(
-  input: AnalyzeSkillTestResultsInput
-): Promise<ServerActionResponse<AnalyzeSkillTestResultsOutput>> {
-  try {
-    const data = await analyzeSkillTestResults(input);
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
