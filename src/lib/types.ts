@@ -94,17 +94,8 @@ export type ResumeImprovementSuggestionsInput = z.infer<
 >;
 
 export const ResumeImprovementSuggestionsOutputSchema = z.object({
-  detected_role: z.string().describe("The specific job role inferred from the resume."),
-  score: z.number().describe('The total score out of 10.0 based on the Vidyatej Standard rubric.'),
-  rank_percentile: z.string().describe("The student's rank percentile based on the score (e.g., 'Top 20%')."),
-  originality_score: z.string().describe("A qualitative score for originality (e.g., 'Generic', 'Highly Tailored')."),
-  whats_good: z.array(z.string()).describe('A list of 2-3 specific strengths of the resume.'),
-  to_improve: z.array(z.string()).describe('A list of 2-3 critical areas for improvement.'),
-  ats_friendly: z.enum(['Yes', 'No']).describe("Whether the resume is considered ATS-friendly based on structure."),
-  ats_notes: z.string().describe("A brief explanation for the ATS-friendly rating."),
-  actionable_suggestions: z.array(z.string()).describe('A list of 3-4 concrete, actionable steps to improve the resume.'),
-  role_specific_tips: z.array(z.string()).describe("A list of 2-3 tips specifically for the detected role."),
-  final_summary: z.string().describe('A final, concise, and encouraging summary of the analysis.'),
+  analysisMarkdown: z.string().describe("The full resume analysis formatted as a single markdown string."),
+  detectedRole: z.string().describe("The specific job role inferred from the resume."),
 });
 
 export type ResumeImprovementSuggestionsOutput = z.infer<
