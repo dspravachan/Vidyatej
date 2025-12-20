@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -42,7 +42,16 @@ export default function ResumeAnalyzer() {
   const [analysisResult, setAnalysisResult] = useState<ResumeImprovementSuggestionsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [fileName, setFileName] = useState('');
+  const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -67,6 +76,7 @@ export default function ResumeAnalyzer() {
         let description = "Something went wrong while analyzing your resume. Please try again.";
         if (error?.includes("429")) {
           description = "You've made too many requests. Please wait a minute before trying again.";
+          setCooldown(60); // Start 60-second cooldown
         } else if (error?.includes("503")) {
           description = "The AI model is currently overloaded. Please wait a moment and try again.";
         }
@@ -101,6 +111,14 @@ export default function ResumeAnalyzer() {
     }} />;
   }
 
+  const isButtonDisabled = isLoading || !form.formState.isValid || cooldown > 0;
+
+  const getButtonText = () => {
+    if (isLoading) return <> <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing... </>;
+    if (cooldown > 0) return `Please wait ${cooldown}s`;
+    return 'Analyze My Resume';
+  }
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -123,6 +141,7 @@ export default function ResumeAnalyzer() {
                             setFileName(e.target.files[0].name);
                         }
                     }}
+                    disabled={isButtonDisabled}
                   />
                   <div className="flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer bg-card hover:bg-muted/50 transition-colors">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
@@ -144,15 +163,8 @@ export default function ResumeAnalyzer() {
           )}
         />
         <div className="text-center">
-          <Button type="submit" size="lg" disabled={isLoading || !form.formState.isValid}>
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Analyzing...
-              </>
-            ) : (
-              'Analyze My Resume'
-            )}
+          <Button type="submit" size="lg" disabled={isButtonDisabled}>
+            {getButtonText()}
           </Button>
         </div>
       </form>
