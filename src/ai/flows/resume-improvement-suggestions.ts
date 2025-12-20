@@ -1,9 +1,8 @@
 'use server';
 
 /**
- * @fileOverview This file defines the resume analysis flow, which takes a resume as input and provides feedback and suggestions for improvement.
- *
- * @exports resumeImprovementSuggestions - The main function to call for resume analysis.
+ * @fileOverview This file defines the resume analysis flow. It takes extracted resume text
+ * as input and provides feedback and suggestions for improvement.
  */
 
 import {ai} from '@/ai/genkit';
@@ -20,12 +19,13 @@ const resumeAnalysisPrompt = ai.definePrompt({
   name: 'resumeAnalysisPrompt',
   input: {schema: ResumeImprovementSuggestionsInputSchema},
   output: {schema: ResumeImprovementSuggestionsOutputSchema},
-  prompt: `You are an expert career assistant and resume analyst for a platform called "Vidyatej". Your task is to analyze a student's resume and provide a structured, detailed feedback report.
+  prompt: `You are an expert career assistant and resume analyst for a platform called "Vidyatej". Your task is to analyze the following extracted resume text and provide a structured, detailed feedback report.
 
-  **Resume File:** {{media url=fileDataUri}}
+  **Extracted Resume Text:**
+  {{{resumeText}}}
 
   **Analysis & Output Instructions:**
-  1.  **Infer the Target Role**: Analyze the entire resume to infer the most likely target job role (e.g., "Full Stack Developer Intern").
+  1.  **Infer the Target Role**: Analyze the text to infer the most likely target job role (e.g., "Full Stack Developer Intern").
   2.  **Generate Feedback as Markdown**: Based on the "Vidyatej Standard" rubric below, generate a comprehensive analysis. Format the entire output as a single markdown string.
   3.  **Return JSON**: Your final output must be a JSON object with two keys:
       - \`detectedRole\`: The role you inferred in step 1.

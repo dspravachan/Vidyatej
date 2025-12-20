@@ -81,26 +81,29 @@ export const GenerateCareerRoadmapOutputSchema = z.object({
 });
 export type GenerateCareerRoadmapOutput = z.infer<typeof GenerateCareerRoadmapOutputSchema>;
 
-// Resume Improvement Suggestions
-export const ResumeImprovementSuggestionsInputSchema = z.object({
-  fileDataUri: z
-    .string()
-    .describe(
-      "A resume file, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
-    ),
+// Resume Improvement Suggestions - Step 1: Extract Text
+export const ExtractTextFromResumeInputSchema = z.object({
+  fileDataUri: z.string().describe("A resume file as a data URI."),
 });
-export type ResumeImprovementSuggestionsInput = z.infer<
-  typeof ResumeImprovementSuggestionsInputSchema
->;
+export type ExtractTextFromResumeInput = z.infer<typeof ExtractTextFromResumeInputSchema>;
+
+export const ExtractTextFromResumeOutputSchema = z.object({
+  resumeText: z.string().describe("The full text extracted from the resume document."),
+});
+export type ExtractTextFromResumeOutput = z.infer<typeof ExtractTextFromResumeOutputSchema>;
+
+
+// Resume Improvement Suggestions - Step 2: Analyze Text
+export const ResumeImprovementSuggestionsInputSchema = z.object({
+  resumeText: z.string().describe("The full text of the resume to be analyzed."),
+});
+export type ResumeImprovementSuggestionsInput = z.infer<typeof ResumeImprovementSuggestionsInputSchema>;
 
 export const ResumeImprovementSuggestionsOutputSchema = z.object({
   analysisMarkdown: z.string().describe("The full resume analysis formatted as a single markdown string."),
   detectedRole: z.string().describe("The specific job role inferred from the resume."),
 });
-
-export type ResumeImprovementSuggestionsOutput = z.infer<
-  typeof ResumeImprovementSuggestionsOutputSchema
->;
+export type ResumeImprovementSuggestionsOutput = z.infer<typeof ResumeImprovementSuggestionsOutputSchema>;
 
 
 // #################################################################
@@ -128,7 +131,7 @@ export const McqQuestionSchema = z.object({
     D: z.string(),
   }),
   answer: z.string(),
-  type: z.string(), // Changed from z.literal
+  type: z.string(),
 });
 
 export const LogicQuestionSchema = z.object({
@@ -141,7 +144,7 @@ export const LogicQuestionSchema = z.object({
     D: z.string(),
   }),
   answer: z.string(),
-  type: z.string(), // Changed from z.literal
+  type: z.string(),
 });
 
 export const ProgrammingQuestionSchema = z.object({
@@ -150,7 +153,7 @@ export const ProgrammingQuestionSchema = z.object({
   code: z.string().optional(),
   language: z.string().optional(),
   answer: z.string(),
-  type: z.string(), // Changed from z.literal
+  type: z.string(),
 });
 
 export const DebugQuestionSchema = z.object({
@@ -159,7 +162,7 @@ export const DebugQuestionSchema = z.object({
   code: z.string(),
   language: z.string().optional(),
   answer: z.string(),
-  type: z.string(), // Changed from z.literal
+  type: z.string(),
 });
 
 // A generic question type for the UI using a union of the specific schemas
@@ -240,5 +243,3 @@ export const DynamicJobRecommendationsOutputSchema = z.object({
   jobPostings: z.array(JobPostingSchema),
 });
 export type DynamicJobRecommendationsOutput = z.infer<typeof DynamicJobRecommendationsOutputSchema>;
-
-    

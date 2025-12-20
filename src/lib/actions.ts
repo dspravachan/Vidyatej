@@ -7,6 +7,7 @@ import { getDynamicJobRecommendations } from '@/ai/flows/dynamic-job-recommendat
 import { resumeImprovementSuggestions } from '@/ai/flows/resume-improvement-suggestions';
 import { generateSkillTest } from '@/ai/flows/generate-skill-test';
 import { analyzeSkillTestResults } from '@/ai/flows/analyze-skill-test-results';
+import { extractTextFromResume } from '@/ai/flows/extract-text-from-resume';
 
 import type {
   ServerActionResponse,
@@ -22,6 +23,7 @@ import type {
   ResumeImprovementSuggestionsOutput,
   AnalyzeSkillTestResultsInput,
   AnalyzeSkillTestResultsOutput,
+  ExtractTextFromResumeInput,
 } from './types';
 
 export async function analyzeSkillGapsAction(
@@ -59,10 +61,21 @@ export async function generateSkillTestAction(
 }
 
 export async function resumeImprovementSuggestionsAction(
-  input: ResumeImprovementSuggestionsInput
+  input: ExtractTextFromResumeInput
 ): Promise<ServerActionResponse<ResumeImprovementSuggestionsOutput>> {
   try {
-    const data = await resumeImprovementSuggestions(input);
+    // Step 1: Extract text from the resume file
+    const textExtractionOutput = await extractTextFromResume(input);
+    if (!textExtractionOutput.resumeText) {
+        throw new Error('Failed to extract text from resume.');
+    }
+    
+    // Step 2: Get improvement suggestions based on the extracted text
+    const analysisInput: ResumeImprovementSuggestionsInput = {
+        resumeText: textExtractionOutput.resumeText
+    };
+    const data = await resumeImprovementSuggestions(analysisInput);
+    
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };

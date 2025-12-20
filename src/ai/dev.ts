@@ -7,3 +7,4 @@ import '@/ai/flows/generate-career-roadmap.ts';
 import '@/ai/flows/dynamic-job-recommendations.ts';
 import '@/ai/flows/generate-skill-test.ts';
 import '@/ai/flows/analyze-skill-test-results.ts';
+import '@/ai/flows/extract-text-from-resume.ts';
