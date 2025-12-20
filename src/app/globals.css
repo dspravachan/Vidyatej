@@ -84,33 +84,6 @@
   }
 }
 
-/* SkillFit Test Layout */
-.test-grid-layout {
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  grid-template-rows: 1fr 1fr;
-  grid-template-areas:
-    "sidebar problem"
-    "sidebar answer";
-  gap: 1rem;
-  height: 100%;
-}
-
-.sidebar-questions { grid-area: sidebar; }
-.problem-area { grid-area: problem; }
-.answer-area { grid-area: answer; }
-
-@media (max-width: 768px) {
-  .test-grid-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      "problem"
-      "answer"
-      "sidebar";
-  }
-}
-
 /* Loading Animation */
 .pencil {
 	display: block;
