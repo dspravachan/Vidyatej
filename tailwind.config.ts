@@ -48,46 +48,16 @@ export default {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
+        'accent-custom': 'hsl(var(--accent-custom))',
+        'accent-cyan': 'hsl(var(--accent-cyan))',
+        'accent-pink': 'hsl(var(--accent-pink))',
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
-          subtle: 'hsl(var(--destructive-subtle))',
-        },
-        success: {
-          DEFAULT: 'hsl(var(--success))',
-          foreground: 'hsl(var(--success-foreground))',
-          subtle: 'hsl(var(--success-subtle))',
-        },
-        warning: {
-            DEFAULT: 'hsl(var(--warning))',
-            foreground: 'hsl(var(--warning-foreground))',
-            subtle: 'hsl(var(--warning-subtle))',
-        },
-        info: {
-            DEFAULT: 'hsl(var(--info))',
-            foreground: 'hsl(var(--info-foreground))',
-            subtle: 'hsl(var(--info-subtle))',
         },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
-        chart: {
-          '1': 'hsl(var(--chart-1))',
-          '2': 'hsl(var(--chart-2))',
-          '3': 'hsl(var(--chart-3))',
-          '4': 'hsl(var(--chart-4))',
-          '5': 'hsl(var(--chart-5))',
-        },
-        sidebar: {
-          DEFAULT: 'hsl(var(--sidebar-background))',
-          foreground: 'hsl(var(--sidebar-foreground))',
-          primary: 'hsl(var(--sidebar-primary))',
-          'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-          accent: 'hsl(var(--sidebar-accent))',
-          'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-          border: 'hsl(var(--sidebar-border))',
-          ring: 'hsl(var(--sidebar-ring))',
-        },
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -96,25 +66,53 @@ export default {
       },
       keyframes: {
         'accordion-down': {
-          from: {
-            height: '0',
-          },
-          to: {
-            height: 'var(--radix-accordion-content-height)',
-          },
+          from: { height: '0' },
+          to: { height: 'var(--radix-accordion-content-height)' },
         },
         'accordion-up': {
-          from: {
-            height: 'var(--radix-accordion-content-height)',
-          },
-          to: {
-            height: '0',
-          },
+          from: { height: 'var(--radix-accordion-content-height)' },
+          to: { height: '0' },
         },
+        float: {
+            '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
+            '33%': { transform: 'translate(50px, -50px) scale(1.1)' },
+            '66%': { transform: 'translate(-30px, 30px) scale(0.9)' },
+        },
+        pulse: {
+            '0%, 100%': { opacity: '0.8', transform: 'scale(1)' },
+            '50%': { opacity: '1', transform: 'scale(1.05)' },
+        },
+        'badge-float': {
+            '0%, 100%': { transform: 'translateY(0)' },
+            '50%': { transform: 'translateY(-5px)' },
+        },
+        'logo-glow': {
+            '0%, 100%': { filter: 'drop-shadow(0 0 5px hsl(var(--primary) / 0.5))' },
+            '50%': { filter: 'drop-shadow(0 0 15px hsl(var(--primary) / 0.8))' },
+        },
+        'gradient-shift': {
+            '0%, 100%': { backgroundPosition: '0% 50%' },
+            '50%': { backgroundPosition: '100% 50%' },
+        },
+        'grid-move': {
+            '0%': { transform: 'translate(0, 0)' },
+            '100%': { transform: 'translate(14px, 24px)' },
+        },
+        shimmer: {
+            '0%': { transform: 'translateX(-100%) translateY(-100%) rotate(45deg)' },
+            '100%': { transform: 'translateX(100%) translateY(100%) rotate(45deg)' },
+        }
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'float': 'float 20s infinite ease-in-out',
+        'pulse': 'pulse 8s ease-in-out infinite',
+        'badge-float': 'badgeFloat 3s ease-in-out infinite',
+        'logo-glow': 'logoGlow 3s infinite ease-in-out',
+        'gradient-shift': 'gradientShift 5s ease infinite',
+        'grid-move': 'gridMove 20s linear infinite',
+        'shimmer': 'shimmer 3s infinite',
       },
     },
   },

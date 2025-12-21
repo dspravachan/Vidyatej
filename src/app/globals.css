@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -27,46 +27,31 @@
     --ring: 262 83% 58%;
     --radius: 0.75rem;
 
-    /* Custom Semantic Colors */
-    --success: 142 76% 36%;
-    --success-foreground: 142 90% 96%;
-    --success-subtle: 142 20% 12%;
-    --warning: 45 93% 47%;
-    --warning-foreground: 45 90% 96%;
-    --warning-subtle: 45 20% 12%;
-    --info: 210 93% 59%;
-    --info-foreground: 210 90% 96%;
-    --info-subtle: 210 20% 12%;
-
-    /* Custom variables */
-    --primary-custom: 262 83% 58%;
-    --accent-custom: 188 84% 42%;
-    --bg-dark: 224 71% 4%;
-    --bg-card: 224 60% 9%;
-    --text-primary: 0 0% 98%;
-    --text-secondary: 240 5% 64.9%;
-    --border-custom: 240 3.7% 15.9%;
+    /* Custom Semantic Colors from new design */
+    --accent-custom: 300 81% 60%;
+    --accent-cyan: 188 95% 42%;
+    --accent-pink: 330 84% 60%;
   }
 
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 0 0% 98%;
-    --card: 224 60% 9%;
+    --background: 240 6% 6%; /* #0f0f18 */
+    --foreground: 0 0% 98%; /* #f8f8f8 */
+    --card: 240 14% 12%; /* #1a1a24 */
     --card-foreground: 0 0% 98%;
-    --popover: 224 71% 4%;
+    --popover: 240 6% 6%;
     --popover-foreground: 0 0% 98%;
-    --primary: 262 83% 58%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 3.7% 15.9%;
+    --primary: 262 83% 58%; /* #6366f1 */
+    --primary-foreground: 0 0% 100%; /* #ffffff */
+    --secondary: 240 14% 20%; /* #2a2a3a */
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
+    --muted: 240 14% 20%;
+    --muted-foreground: 240 4% 69%; /* #a0a0b0 */
+    --accent: 240 14% 20%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
+    --border: 240 14% 20%;
+    --input: 240 14% 20%;
     --ring: 262 83% 58%;
   }
 }
@@ -80,11 +65,32 @@
     font-family: 'Inter', sans-serif;
   }
   h1, h2, h3, h4, h5, h6, .font-headline {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+  html {
+    scroll-behavior: smooth;
   }
 }
 
-/* Custom styles for printing */
+.gradient-text {
+  @apply bg-gradient-to-r from-primary via-accent-custom to-accent-cyan;
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 5s ease infinite;
+}
+
+#dotCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
 @media print {
   body {
     background-color: white;
@@ -92,36 +98,5 @@
   }
   .no-print {
     display: none !important;
-  }
-  #printable-area {
-    display: block;
-    padding: 2rem;
-    font-size: 10pt;
-  }
-  .printable-card {
-    border: 1px solid #ddd !important;
-    page-break-inside: avoid;
-    box-shadow: none !important;
-    background-color: white !important;
-  }
-  .printable-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-  }
-  .print-header {
-    display: block !important;
-    margin-bottom: 2rem;
-    text-align: center;
-  }
-  .prose {
-    font-size: 10pt;
-    color: black;
-  }
-  .prose li {
-    margin: 0.25em 0;
-  }
-  .text-muted-foreground {
-    color: #4a4a4a !important;
   }
 }
