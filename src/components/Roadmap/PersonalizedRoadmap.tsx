@@ -207,7 +207,7 @@ export default function PersonalizedRoadmap() {
             {personalizedRoadmap.estimatedTimeline.map((phase, i) => (
               <AccordionItem value={`item-${i}`} key={i}>
                 <AccordionTrigger className="font-semibold text-left text-base">
-                  {phase.phase} ({phase.startDate} - {phase.endDate})
+                  {phase.phase} ({phase.duration})
                 </AccordionTrigger>
                 <AccordionContent className="pl-2">
                   <ul className="list-disc list-inside space-y-2 pl-4 text-foreground/80">

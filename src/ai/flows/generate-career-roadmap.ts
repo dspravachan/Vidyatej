@@ -33,7 +33,7 @@ const prompt = ai.definePrompt({
 
   - **Motivational Nudge:** A short, encouraging message to inspire the user.
   - **Skills & Tools to Master:** A list of essential skills and tools for their chosen career.
-  - **Estimated Timeline:** A phase-by-phase timeline with estimated start and end dates for each phase, and specific tasks to complete in each phase. Calculate dates dynamically from the current date.
+  - **Estimated Timeline:** A phase-by-phase timeline. For each phase, provide a relative 'duration' (e.g., "Months 1-3", "Months 4-6") and a list of specific tasks to complete. Do not use calendar dates.
   - **Weekly Planner:** A list of tasks for the user to include in their weekly planner.
   - **Certification Bank:** A list of relevant certifications that would boost their profile.
   - **Project Ideas:** Project ideas tailored to their career goal and salary expectation. The difficulty of projects should align to the user's skill level.
