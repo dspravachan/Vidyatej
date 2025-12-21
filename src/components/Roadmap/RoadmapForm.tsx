@@ -20,6 +20,7 @@ import {
 import { analyzeSkillGapsAction } from "@/lib/actions";
 import { Card, CardContent } from "@/components/ui/card";
 import { useRoadmap } from "@/contexts/RoadmapContext";
+import VidyatejLoading from "../VidyatejLoading";
 
 const skillQuestions = [
   { id: "communicationSkills", icon: "🗣️", label: "Communication & Presentation Skills", question: "How comfortable are you presenting ideas or speaking in groups?" },
@@ -159,6 +160,10 @@ export default function RoadmapForm() {
                          step === 'salary' ? 4 :
                          step === 'skills' ? 5 + currentSkillIndex : 
                          step === 'summary' ? totalSteps : 0;
+
+  if (isLoading) {
+    return <VidyatejLoading text="Analyzing your skills to find the gaps..." />;
+  }
 
   const renderContent = () => {
     switch (step) {
