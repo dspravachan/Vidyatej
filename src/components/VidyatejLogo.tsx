@@ -12,19 +12,25 @@ export default function VidyatejLogo({ className, iconOnly = false }: { classNam
         aria-hidden="true"
       >
         <g transform="translate(100,100) rotate(225)">
-          <g fill="none" stroke="hsl(223,90%,50%)" strokeWidth="15">
+          {/* Pencil Body - uses currentColor */}
+          <g fill="none" stroke="currentColor" strokeWidth="15">
             <circle r="64" strokeDasharray="402.12" strokeDashoffset="402" transform="rotate(-90)" />
           </g>
+          {/* Eraser part */}
           <g transform="rotate(-90) translate(49,0)">
-              <g>
-                  <rect height="30" width="30" ry="5" rx="5" fill="hsl(223,90%,70%)"></rect>
+              <g fill="currentColor">
+                  {/* The main eraser body part that should take the theme color */}
+                  <rect height="30" width="30" ry="5" rx="5" fill="currentColor" opacity="0.75"></rect>
+                  {/* Metal part - stays a neutral gray */}
                   <rect height="20" width="30" fill="hsl(223,10%,90%)"></rect>
                   <rect height="20" width="15" fill="hsl(223,10%,70%)"></rect>
               </g>
           </g>
-          <g transform="rotate(-90) translate(49,-30)" fill="hsl(33,90%,70%)">
-              <polygon points="15 0,30 30,0 30"></polygon>
-              <polygon points="15 0,6 30,0 30" fill="hsl(33,90%,50%)"></polygon>
+          {/* Pencil Point */}
+          <g transform="rotate(-90) translate(49,-30)">
+              {/* Wooden part - can be a lighter shade of the theme color */}
+              <polygon points="15 0,30 30,0 30" fill="currentColor" opacity="0.5"></polygon>
+              {/* Graphite tip - stays black */}
               <polygon points="15 0,20 10,10 10" fill="hsl(223,10%,10%)"></polygon>
           </g>
         </g>
