@@ -9,6 +9,8 @@ import SkillFitResults from '@/components/SkillFit/SkillFitResults';
 import VidyatejLoading from '@/components/VidyatejLoading';
 import type { GenerateSkillTestOutput, AnalyzeSkillTestResultsOutput, GenerateSkillTestInput } from '@/lib/types';
 import VidyatejLogo from '@/components/VidyatejLogo';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 
 
 export default function SkillFitTestPage() {
@@ -79,12 +81,12 @@ export default function SkillFitTestPage() {
             <VidyatejLogo className="h-10" />
         </Link>
         <nav>
-          <Link
-            href="/#features"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground"
-          >
-            Features
-          </Link>
+          <Button variant="outline" asChild>
+            <Link href="/">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Return to Home
+            </Link>
+          </Button>
         </nav>
       </header>
     <main className="container mx-auto px-4 pt-24 pb-12">
