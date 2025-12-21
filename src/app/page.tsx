@@ -1,442 +1,504 @@
 'use client';
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import {
-  ChevronsRight,
-  ArrowUpRight,
-  Menu,
-  X,
-  Mail,
-  Linkedin,
-  Github,
-  MoveUpRight,
-  Send,
-  FlaskConical,
-  FileText,
-} from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '@/lib/utils';
-import VidyatejLogo from '@/components/VidyatejLogo';
+import './home.css';
 
-// --- Main Page Component ---
 export default function HomePage() {
-  const [scrolled, setScrolled] = useState(false);
+  const dotCanvasRef = useRef<HTMLCanvasElement>(null);
+  const navbarRef = useRef<HTMLElement>(null);
   const scrollProgressRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-      
-      const progressEl = scrollProgressRef.current;
-      if (progressEl) {
-        const totalHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const progress = (window.scrollY / totalHeight) * 100;
-        progressEl.style.transform = `scaleX(${progress / 100})`;
+    // Scroll Progress Bar
+    const scrollProgress = scrollProgressRef.current;
+    if (!scrollProgress) return;
+
+    const updateScrollProgress = () => {
+      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrollPercent = (scrollTop / scrollHeight) * 100;
+      scrollProgress.style.transform = `scaleX(${scrollPercent / 100})`;
+    };
+
+    window.addEventListener('scroll', updateScrollProgress);
+
+    // Interactive Dot Background
+    const canvas = dotCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    interface DotType {
+        x: number;
+        y: number;
+        baseX: number;
+        baseY: number;
+        vx: number;
+        vy: number;
+        radius: number;
+        draw: () => void;
+        update: () => void;
+    }
+
+    const dots: DotType[] = [];
+    const dotCount = 100;
+    const maxDistance = 150;
+    const mouseRadius = 150;
+    let mouse = { x: null as number | null, y: null as number | null };
+
+    class Dot implements DotType {
+      x: number;
+      y: number;
+      baseX: number;
+      baseY: number;
+      vx: number;
+      vy: number;
+      radius: number;
+
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.baseX = this.x;
+        this.baseY = this.y;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.radius = 2;
+      }
+
+      draw() {
+        if (!ctx) return;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.5)';
+        ctx.fill();
+      }
+
+      update() {
+        if (!ctx) return;
+        const dx = (mouse.x ?? this.x) - this.x;
+        const dy = (mouse.y ?? this.y) - this.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < mouseRadius && mouse.x !== null) {
+          const force = (mouseRadius - distance) / mouseRadius;
+          const angle = Math.atan2(dy, dx);
+          this.x -= Math.cos(angle) * force * 4;
+          this.y -= Math.sin(angle) * force * 4;
+        } else {
+          this.x += (this.baseX - this.x) * 0.05;
+          this.y += (this.baseY - this.y) * 0.05;
+        }
+
+        this.baseX += this.vx;
+        this.baseY += this.vy;
+
+        if (this.baseX < 0 || this.baseX > width) this.vx *= -1;
+        if (this.baseY < 0 || this.baseY > height) this.vy *= -1;
+
+        this.draw();
+      }
+    }
+
+    const init = () => {
+      dots.length = 0;
+      for (let i = 0; i < dotCount; i++) {
+        dots.push(new Dot());
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    const connectDots = () => {
+        if (!ctx) return;
+        for (let i = 0; i < dots.length; i++) {
+            for (let j = i + 1; j < dots.length; j++) {
+                const dx = dots[i].x - dots[j].x;
+                const dy = dots[i].y - dots[j].y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry, index) => {
-          if (entry.isIntersecting) {
-            setTimeout(() => {
-              entry.target.classList.add('visible');
-            }, index * 100);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -100px 0px' }
-    );
+                if (distance < maxDistance) {
+                    const opacity = (1 - distance / maxDistance) * 0.4;
+                    ctx.beginPath();
+                    ctx.strokeStyle = `rgba(99, 102, 241, ${opacity})`;
+                    ctx.lineWidth = 1;
+                    ctx.moveTo(dots[i].x, dots[i].y);
+                    ctx.lineTo(dots[j].x, dots[j].y);
+                    ctx.stroke();
+                }
+            }
+        }
+    };
     
-    document.querySelectorAll('.card, .section-header, .special-card').forEach(el => {
-        observer.observe(el);
+    let animationFrameId: number;
+    const animate = () => {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, width, height);
+      dots.forEach((dot) => dot.update());
+      connectDots();
+      animationFrameId = requestAnimationFrame(animate);
+    };
+    
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      init();
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+    };
+    const handleMouseLeave = () => {
+        mouse.x = null;
+        mouse.y = null;
+    };
+
+    init();
+    animate();
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseleave', handleMouseLeave);
+
+    // Navbar scroll effect
+    const navbar = navbarRef.current;
+    if (!navbar) return;
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    };
+    window.addEventListener('scroll', handleScroll);
+
+    // Intersection Observer
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -100px 0px',
+    };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, index * 100);
+        }
+      });
+    }, observerOptions);
+    document.querySelectorAll('.card, .section-header, .special-card').forEach((el) => {
+      observer.observe(el);
     });
 
+    // Set current year
+    const yearElement = document.getElementById('currentYear');
+    if(yearElement) {
+        yearElement.textContent = new Date().getFullYear().toString();
+    }
+
     return () => {
-        window.removeEventListener('scroll', handleScroll);
-        observer.disconnect();
+      window.removeEventListener('scroll', updateScrollProgress);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseleave', handleMouseLeave);
+      cancelAnimationFrame(animationFrameId);
+      observer.disconnect();
     };
   }, []);
 
   return (
     <>
-      <div ref={scrollProgressRef} className="fixed top-0 left-0 h-1 bg-gradient-to-r from-primary via-accent-custom to-accent-cyan z-[100] transform-origin-left transition-transform duration-100 ease-linear"></div>
-      <GradientOrbs />
-      <DotBackground />
+      <div className="scroll-progress" ref={scrollProgressRef}></div>
+      <div className="gradient-orbs">
+        <div className="orb orb-1"></div>
+        <div className="orb orb-2"></div>
+        <div className="orb orb-3"></div>
+      </div>
+      <canvas id="dotCanvas" ref={dotCanvasRef}></canvas>
 
-      <div className="relative z-10 flex flex-col min-h-screen">
-        <Navigation scrolled={scrolled} />
-        <main className="flex-grow">
-          <HeroSection />
-          <FeaturesSection />
-          <HowItHelpsSection />
+      <div className="content-wrapper">
+        <nav id="navbar" ref={navbarRef}>
+          <div className="nav-container">
+            <div className="nav-content">
+              <Link href="/" className="logo">
+                  <svg className="logo-svg" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                          <radialGradient id="outer-glow" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                              <stop offset="70%" stopColor="#6366f1" stopOpacity="0" />
+                              <stop offset="85%" stopColor="#6366f1" stopOpacity="0.3" />
+                              <stop offset="95%" stopColor="#43D5FF" stopOpacity="0.8" />
+                              <stop offset="100%" stopColor="#6366f1" stopOpacity="0" />
+                          </radialGradient>
+                          <linearGradient id="flame-gradient" x1="0.5" y1="0" x2="0.5" y2="1">
+                              <stop stopColor="#43D5FF" />
+                              <stop offset="1" stopColor="#6366f1" />
+                          </linearGradient>
+                          <linearGradient id="cap-gradient" x1="0.5" y1="0" x2="0.5" y2="1">
+                              <stop stopColor="#B0B5C0" />
+                              <stop offset="1" stopColor="#8D97A5" />
+                          </linearGradient>
+                          <linearGradient id="book-gradient" x1="0.5" y1="0" x2="0.5" y2="1">
+                              <stop stopColor="#CFD8DC" />
+                              <stop offset="1" stopColor="#B0BEC5" />
+                          </linearGradient>
+                      </defs>
+                      <circle cx="20" cy="20" r="19.5" fill="url(#outer-glow)" />
+                      <circle cx="20" cy="20" r="18" stroke="#6366f1" strokeWidth="1.5" />
+                      <circle cx="20" cy="20" r="16" stroke="rgba(99, 102, 241, 0.5)" strokeWidth="0.5" />
+                      <path d="M7 29C11 25 14 24 20 24C26 24 29 25 33 29L20 32L7 29Z" fill="url(#book-gradient)" />
+                      <path d="M7 29C11 25 14 24 20 24C26 24 29 25 33 29" stroke="#90A4AE" strokeWidth="0.5" fill="none" />
+                      <path d="M20 24V32" stroke="#90A4AE" strokeWidth="0.5" />
+                      <path d="M13 24C10 22 8 18 9.5 14C11 10 15 11 15 11" stroke="#6366f1" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M27 24C30 22 32 18 30.5 14C29 10 25 11 25 11" stroke="#6366f1" strokeWidth="1.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M10 18L20 15L30 18L20 21L10 18Z" fill="url(#cap-gradient)" stroke="#78909C" strokeWidth="0.5" />
+                      <g stroke="#43D5FF" strokeWidth="0.8" fill="none">
+                          <path d="M20 16.5C17.5 16.5 16 18 16 20C16 22 17 23 18.5 23H21.5C23 23 24 22 24 20C24 18 22.5 16.5 20 16.5Z" />
+                          <path d="M20 16.5V23" />
+                          <path d="M18 18.5C18.5 19 18.5 20 18 20.5" />
+                          <path d="M22 18.5C21.5 19 21.5 20 22 20.5" />
+                          <path d="M17 21.5C18 22 19 22 20 21.5" />
+                      </g>
+                      <path d="M20 9C21.5 10.5 21.5 12.5 20 14C18.5 12.5 18.5 10.5 20 9Z" fill="url(#flame-gradient)" />
+                      <path d="M20 9L19 7" stroke="#43D5FF" strokeWidth="1" strokeLinecap="round" />
+                      <path d="M20 9L21 7" stroke="#43D5FF" strokeWidth="1" strokeLinecap="round" />
+                      <path d="M20 9L18 8" stroke="#43D5FF" strokeWidth="1" strokeLinecap="round" />
+                      <path d="M20 9L22 8" stroke="#43D5FF" strokeWidth="1" strokeLinecap="round" />
+                  </svg>
+                  <span>Vidyatej</span>
+              </Link>
+            </div>
+          </div>
+        </nav>
+
+        <main>
+          <section className="hero">
+            <div className="hero-bg-grid"></div>
+            <div className="hero-bg-radial"></div>
+            <div className="container">
+              <span className="hero-badge">🚀 The Future of Career Planning is Here</span>
+              <h1 className="hero-title">
+                Your AI Career Guide <br />
+                <span className="gradient-text">Igniting Bright Futures</span>
+              </h1>
+              <p className="hero-description">
+                From personalized roadmaps to AI-powered skill assessments and resume analysis, Vidyatej is your all-in-one platform for landing your dream job in tech.
+              </p>
+            </div>
+          </section>
+
+          <section id="features">
+            <div className="container">
+              <div className="section-header">
+                <h2 className="section-title">Our Core Features</h2>
+                <p className="section-description">
+                  Powerful tools designed to accelerate your career journey from student to professional.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md-grid-cols-2" style={{maxWidth: '40rem', margin: '0 auto'}}>
+                <div className="card feature-card">
+                    <div className="feature-icon">
+                        <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                        </svg>
+                    </div>
+                    <h3 className="feature-title">Roadmap Generator</h3>
+                    <p className="feature-description">Generate a personalized career plan with skills, projects, and a timeline tailored to your goals.</p>
+                    <Link href="/roadmap" className="feature-link">
+                        Get Started
+                        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </Link>
+                </div>
+
+                <div className="card feature-card">
+                   <div className="feature-icon">
+                    <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                        <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <line x1="10" y1="9" x2="8" y2="9"></line>
+                    </svg>
+                  </div>
+                  <h3 className="feature-title">Resume Analyzer</h3>
+                  <p className="feature-description">Get instant AI feedback on your resume to improve its ATS score and overall impact.</p>
+                  <Link href="/resume-analyzer" className="feature-link">
+                    Get Started
+                    <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="how-it-helps" className="bg-card">
+            <div className="container">
+              <div className="section-header">
+                <h2 className="section-title">How VidyaTej Helps Students</h2>
+                <p className="section-description">
+                  VidyaTej empowers students to take control of their learning journey and career growth through intelligent, personalized guidance.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md-grid-cols-2 lg-grid-cols-3">
+                 <div className="card help-card">
+                    <div className="help-card-header">
+                        <div className="help-icon">
+                            <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                            </svg>
+                        </div>
+                        <span className="help-number">01</span>
+                    </div>
+                    <h3 className="help-title">Personalized Skill Roadmap</h3>
+                    <p className="help-description">VidyaTej analyzes your stream, year of study, and career goal to create a custom learning roadmap just for you.</p>
+                </div>
+
+                <div className="card help-card">
+                    <div className="help-card-header">
+                        <div className="help-icon">
+                            <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                                <path d="M9 11l3 3L22 4"></path>
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                            </svg>
+                        </div>
+                        <span className="help-number">02</span>
+                    </div>
+                    <h3 className="help-title">Identify and Fill Skill Gaps</h3>
+                    <p className="help-description">Our AI engine compares your current skills with market expectations for your dream role and highlights what&apos;s missing.</p>
+                </div>
+
+                <div className="card help-card">
+                    <div className="help-card-header">
+                        <div className="help-icon">
+                            <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                                <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"></path>
+                                <path d="M8.5 2h7"></path>
+                                <path d="M7 16h10"></path>
+                            </svg>
+                        </div>
+                        <span className="help-number">03</span>
+                    </div>
+                    <h3 className="help-title">Project-Based Learning</h3>
+                    <p className="help-description">VidyaTej helps you build real-world projects. Each roadmap includes project ideas to build a strong portfolio.</p>
+                </div>
+
+                <div className="card help-card">
+                    <div className="help-card-header">
+                        <div className="help-icon">
+                            <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                            </svg>
+                        </div>
+                        <span className="help-number">04</span>
+                    </div>
+                    <h3 className="help-title">Skill Verification</h3>
+                    <p className="help-description">Take quizzes, submit projects, or upload proof of work to verify your skills and build credibility.</p>
+                </div>
+
+                <div className="card help-card">
+                    <div className="help-card-header">
+                        <div className="help-icon">
+                            <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </div>
+                        <span className="help-number">05</span>
+                    </div>
+                    <h3 className="help-title">Find My Job</h3>
+                    <p className="help-description">Connect to real job and internship opportunities that match your verified skills and salary goals.</p>
+                </div>
+
+                <div className="card help-card">
+                    <div className="help-card-header">
+                        <div className="help-icon">
+                            <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                            </svg>
+                        </div>
+                        <span className="help-number">06</span>
+                    </div>
+                    <h3 className="help-title">Continuous Guidance</h3>
+                    <p className="help-description">Receive motivational nudges, weekly learning goals, and personalized feedback throughout your journey.</p>
+                </div>
+              </div>
+
+              <div className="card special-card">
+                <p>
+                  <strong>In short:</strong> VidyaTej is not just a platform — it&apos;s a mentor, career planner, and skill coach that walks with you from learning your first language to landing your first job.
+                </p>
+              </div>
+            </div>
+          </section>
         </main>
-        <Footer />
+
+        <footer>
+          <div className="container footer-container">
+            <div className="footer-grid">
+              <div className="footer-section">
+                <h4>VidyaTej</h4>
+                <p>Empowering students to achieve their career dreams through AI-powered guidance.</p>
+              </div>
+              <div className="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                  <li><Link href="/roadmap">Roadmap Generator</Link></li>
+                  <li><Link href="/resume-analyzer">Resume Analyzer</Link></li>
+                </ul>
+              </div>
+              <div className="footer-section">
+                <h4>Resources</h4>
+                <ul>
+                  <li><Link href="/roadmap">Roadmap Generator</Link></li>
+                  <li><Link href="/resume-analyzer">Resume Analyzer</Link></li>
+                </ul>
+              </div>
+              <div className="footer-section">
+                <h4>Connect</h4>
+                <ul>
+                  <li>
+                    <a href="mailto:pravachan47@gmail.com">
+                      <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                      </svg>
+                      pravachan47@gmail.com
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.linkedin.com/in/pravachan-d-s-0a615136a/" target="_blank" rel="noopener noreferrer">
+                      <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                        <rect x="2" y="9" width="4" height="12"></rect>
+                        <circle cx="4" cy="4" r="2"></circle>
+                      </svg>
+                      LinkedIn
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/Pravachan-D-S" target="_blank" rel="noopener noreferrer">
+                      <svg fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
+                        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                      </svg>
+                      GitHub
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="footer-bottom">
+              <p>&copy; <span id="currentYear"></span> VidyaTej. All rights reserved.</p>
+            </div>
+          </div>
+        </footer>
       </div>
     </>
   );
-}
-
-// --- Page Sections ---
-
-const Navigation = ({ scrolled }: { scrolled: boolean }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    return(
-        <nav className={cn("fixed top-0 left-0 right-0 z-50 transition-all duration-300", scrolled ? "bg-background/95 backdrop-blur-2xl border-b border-primary/20 shadow-lg shadow-black/30" : "")}>
-            <div className="max-w-7xl mx-auto px-4">
-                <div className="flex items-center justify-between h-20">
-                    <Link href="/" className="flex items-center gap-3 text-xl font-bold font-headline tracking-wide transition-transform hover:-translate-y-0.5">
-                       <VidyatejLogo className="h-10 w-10 flex-shrink-0 animate-logo-glow" />
-                       <span>Vidyatej</span>
-                    </Link>
-                    <button className="md:hidden p-2 transition-transform hover:scale-110" onClick={() => setIsOpen(!isOpen)} aria-label="Toggle menu">
-                        {isOpen ? <X size={24} /> : <Menu size={24} />}
-                    </button>
-                </div>
-            </div>
-             <AnimatePresence>
-                {isOpen && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden bg-background border-b border-border"
-                    >
-                        <div className="p-4">
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </nav>
-    );
-}
-
-const HeroSection = () => (
-    <section className="relative pt-32 pb-20 text-center overflow-hidden">
-        <div className="absolute inset-0 -z-10 h-full w-full bg-[linear-gradient(to_right,rgba(128,128,128,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.04)_1px,transparent_1px)] bg-[size:14px_24px] animate-grid-move"></div>
-        <div className="absolute left-0 top-0 -z-10 h-2/3 w-full bg-[radial-gradient(circle_600px_at_50%_200px,hsl(var(--primary)/0.25),transparent)] animate-pulse"></div>
-
-        <div className="container mx-auto px-4">
-             <motion.span
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="inline-block mb-6 px-4 py-2 text-sm font-medium rounded-full border border-primary/30 bg-primary/10 text-primary animate-badge-float backdrop-blur-md">
-                🚀 The Future of Career Planning is Here
-            </motion.span>
-            
-            <motion.h1 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                className="text-4xl md:text-6xl font-extrabold font-headline mb-6 tracking-tighter leading-tight"
-            >
-                Your AI Career Guide <br />
-                <span className="gradient-text">Igniting Bright Futures</span>
-            </motion.h1>
-            
-            <motion.p 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, ease: "easeOut", delay: 0.3 }}
-                className="max-w-2xl mx-auto text-lg text-muted-foreground mb-10"
-            >
-                From personalized roadmaps to AI-powered skill assessments and resume analysis, 
-                Vidyatej is your all-in-one platform for landing your dream job in tech.
-            </motion.p>
-        </div>
-    </section>
-);
-
-const FeaturesSection = () => (
-    <section id="features" className="py-20">
-        <div className="container mx-auto px-4">
-            <div className="section-header text-center mb-12">
-                <h2 className="section-title text-3xl md:text-4xl font-extrabold font-headline mb-4 relative inline-block">
-                    Our Core Features
-                    <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 h-0.5 w-0 group-[.visible]:w-3/5 bg-gradient-to-r from-primary to-accent-custom transition-all duration-700"></span>
-                </h2>
-                <p className="max-w-2xl mx-auto mt-4 text-muted-foreground">
-                    Powerful tools designed to accelerate your career journey from student to professional.
-                </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <FeatureCard 
-                icon={<Send />}
-                title="Roadmap Generator"
-                description="Generate a personalized career plan with skills, projects, and a timeline tailored to your goals."
-                href="/roadmap"
-                delay={0.1}
-              />
-              <FeatureCard 
-                icon={<FlaskConical />}
-                title="SkillFit Test"
-                description="Take AI-generated tests to assess your skills, identify gaps, and get targeted feedback."
-                href="/skill-fit-test"
-                delay={0.2}
-              />
-              <FeatureCard 
-                icon={<FileText />}
-                title="Resume Analyzer"
-                description="Get instant AI feedback on your resume to improve its ATS score and overall impact."
-                href="/resume-analyzer"
-                delay={0.3}
-              />
-            </div>
-        </div>
-    </section>
-);
-
-
-const HowItHelpsSection = () => (
-  <section id="how-it-helps" className="py-20 bg-card border-y border-border relative">
-    <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,hsl(var(--primary)/0.05),transparent_50%),radial-gradient(circle_at_80%_50%,hsl(var(--accent-custom)/0.05),transparent_50%)] pointer-events-none"></div>
-    <div className="container mx-auto px-4 relative">
-      <div className="section-header text-center mb-12">
-        <h2 className="section-title text-3xl md:text-4xl font-extrabold font-headline mb-4 relative inline-block">
-          How VidyaTej Helps Students
-           <span className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 h-0.5 w-0 group-[.visible]:w-3/5 bg-gradient-to-r from-primary to-accent-custom transition-all duration-700"></span>
-        </h2>
-        <p className="max-w-3xl mx-auto mt-4 text-muted-foreground">
-          VidyaTej empowers students to take control of their learning journey and career growth through intelligent, personalized guidance.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        <HelpCard number="01" icon={<Send/>} title="Personalized Skill Roadmap" description="VidyaTej analyzes your stream, year of study, and career goal to create a custom learning roadmap just for you." delay={0.1}/>
-        <HelpCard number="02" icon={<MoveUpRight/>} title="Identify and Fill Skill Gaps" description="Our AI engine compares your current skills with market expectations for your dream role and highlights what's missing." delay={0.2}/>
-        <HelpCard number="03" icon={<FlaskConical/>} title="Project-Based Learning" description="VidyaTej helps you build real-world projects. Each roadmap includes project ideas to build a strong portfolio." delay={0.3}/>
-        <HelpCard number="04" icon={<ArrowUpRight/>} title="Skill Verification" description="Take quizzes, submit projects, or upload proof of work to verify your skills and build credibility." delay={0.4}/>
-        <HelpCard number="05" icon={<Github/>} title="Find My Job" description="Connect to real job and internship opportunities that match your verified skills and salary goals." delay={0.5}/>
-        <HelpCard number="06" icon={<Linkedin/>} title="Continuous Guidance" description="Receive motivational nudges, weekly learning goals, and personalized feedback throughout your journey." delay={0.6}/>
-      </div>
-      
-      <div className="card special-card mt-16 bg-gradient-to-br from-primary/15 to-accent-custom/15 border border-primary/30 p-8 text-center relative overflow-hidden">
-        <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-r from-transparent via-primary/10 to-transparent animate-shimmer"></div>
-        <p className="text-xl font-medium relative z-10">
-          <strong>In short:</strong> VidyaTej is not just a platform — it's a mentor, career planner, and skill coach that walks with you from learning your first language to landing your first job.
-        </p>
-      </div>
-    </div>
-  </section>
-);
-
-
-const Footer = () => (
-  <footer className="border-t border-border mt-20 relative">
-    <div className="container mx-auto px-4 py-12">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-        <div className="footer-section">
-          <h4 className="font-headline text-lg font-semibold mb-4 relative inline-block">VidyaTej<span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-primary"></span></h4>
-          <p className="text-sm text-muted-foreground">Empowering students to achieve their career dreams through AI-powered guidance.</p>
-        </div>
-        <div className="footer-section">
-          <h4 className="font-headline text-lg font-semibold mb-4 relative inline-block">Quick Links<span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-primary"></span></h4>
-          <ul className="space-y-2 text-sm">
-            <li><a href="#features" className="text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2">Features</a></li>
-            <li><a href="#how-it-helps" className="text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2">How It Helps</a></li>
-          </ul>
-        </div>
-        <div className="footer-section">
-          <h4 className="font-headline text-lg font-semibold mb-4 relative inline-block">Resources<span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-primary"></span></h4>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/roadmap" className="text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2">Roadmap Generator</Link></li>
-            <li><Link href="/skill-fit-test" className="text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2">SkillFit Test</Link></li>
-            <li><Link href="/resume-analyzer" className="text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2">Resume Analyzer</Link></li>
-          </ul>
-        </div>
-        <div className="footer-section">
-          <h4 className="font-headline text-lg font-semibold mb-4 relative inline-block">Connect<span className="absolute -bottom-1.5 left-0 w-8 h-0.5 bg-primary"></span></h4>
-          <ul className="space-y-2 text-sm">
-            <li><a href="mailto:pravachan47@gmail.com" className="text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2"><Mail size={16} className="transition-transform group-hover:scale-125" /> pravachan47@gmail.com</a></li>
-            <li><a href="https://www.linkedin.com/in/pravachan-d-s-0a615136a/" target="_blank" rel="noopener noreferrer" className="group text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2"><Linkedin size={16} className="transition-transform group-hover:scale-125" /> LinkedIn</a></li>
-            <li><a href="https://github.com/Pravachan-D-S" target="_blank" rel="noopener noreferrer" className="group text-muted-foreground transition-all hover:text-primary hover:translate-x-1.5 inline-flex items-center gap-2"><Github size={16} className="transition-transform group-hover:scale-125" /> GitHub</a></li>
-          </ul>
-        </div>
-      </div>
-      <div className="footer-bottom border-t border-border mt-8 pt-6 text-center">
-        <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} VidyaTej. All rights reserved.</p>
-      </div>
-    </div>
-  </footer>
-);
-
-// --- Subcomponents ---
-
-const FeatureCard = ({ icon, title, description, href, delay }: { icon: React.ReactElement; title: string; description: string; href: string; delay: number }) => (
-    <div className="card feature-card text-center p-8 flex flex-col items-center" style={{ transitionDelay: `${delay}s` }}>
-        <div className="feature-icon mb-6 bg-primary/10 p-4 rounded-full w-20 h-20 flex items-center justify-center relative z-10 transition-all duration-400 ease-in-out group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-accent-custom group-hover:scale-110 group-hover:rotate-6">
-            <div className="absolute -inset-1.5 rounded-full bg-gradient-to-r from-primary to-accent-custom opacity-0 group-hover:opacity-60 blur-lg transition-opacity duration-400 z-[-1]"></div>
-            {React.cloneElement(icon, { className: "w-8 h-8 text-primary transition-all duration-400 group-hover:text-primary-foreground group-hover:scale-110" })}
-        </div>
-        <h3 className="feature-title text-xl font-bold font-headline mb-3 transition-colors group-hover:text-primary">{title}</h3>
-        <p className="text-muted-foreground flex-grow mb-6">{description}</p>
-        <Link href={href} className="feature-link text-sm font-semibold text-primary inline-flex items-center gap-1 transition-all group-hover:gap-2 relative">
-            Get Started
-            <ChevronsRight size={16} className="transition-transform group-hover:translate-x-1" />
-            <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
-        </Link>
-    </div>
-);
-
-const HelpCard = ({ number, icon, title, description, delay }: { number: string; icon: React.ReactElement; title: string; description: string; delay: number }) => (
-    <div className="card help-card p-6 relative overflow-hidden" style={{ transitionDelay: `${delay}s` }}>
-      <div className="flex justify-between items-start mb-4">
-        <div className="p-3 bg-primary/10 border border-border rounded-lg transition-all group-hover:bg-primary/20 group-hover:scale-105">
-          {React.cloneElement(icon, { className: "w-7 h-7 text-primary" })}
-        </div>
-        <span className="help-number absolute -top-2 -right-2 text-7xl font-extrabold text-foreground/5 opacity-50 transition-all duration-400 group-hover:opacity-80 group-hover:text-primary/10 group-hover:scale-110">{number}</span>
-      </div>
-      <h3 className="help-title text-lg font-bold font-headline mb-2 transition-colors group-hover:text-primary">{title}</h3>
-      <p className="text-sm text-muted-foreground">{description}</p>
-    </div>
-);
-
-// --- Background Effects ---
-
-const GradientOrbs = () => (
-    <div className="fixed top-0 left-0 w-full h-full z-0 pointer-events-none overflow-hidden">
-        <div className="absolute w-[500px] h-[500px] bg-[radial-gradient(circle,hsl(var(--primary)/0.3),transparent)] -top-[250px] -left-[250px] rounded-full blur-3xl opacity-30 animate-float"></div>
-        <div className="absolute w-[400px] h-[400px] bg-[radial-gradient(circle,hsl(var(--accent-custom)/0.3),transparent)] top-1/2 -right-[200px] rounded-full blur-3xl opacity-30 animate-float animation-delay-5000"></div>
-        <div className="absolute w-[350px] h-[350px] bg-[radial-gradient(circle,hsl(var(--accent-cyan)/0.3),transparent)] bottom-[-175px] left-[30%] rounded-full blur-3xl opacity-30 animate-float animation-delay-10000"></div>
-    </div>
-);
-
-const DotBackground = () => {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
-        
-        const dots: any[] = [];
-        const dotCount = 100;
-        const maxDistance = 150;
-        const mouseRadius = 150;
-        let mouse = { x: null as number | null, y: null as number | null };
-
-        class Dot {
-            x: number; y: number; baseX: number; baseY: number; vx: number; vy: number; radius: number;
-            constructor() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.baseX = this.x;
-                this.baseY = this.y;
-                this.vx = (Math.random() - 0.5) * 0.4;
-                this.vy = (Math.random() - 0.5) * 0.4;
-                this.radius = 2;
-            }
-
-            draw() {
-                if(!ctx) return;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-                ctx.fillStyle = 'hsla(var(--primary), 0.5)';
-                ctx.fill();
-            }
-
-            update() {
-                const dx = (mouse.x ?? this.x) - this.x;
-                const dy = (mouse.y ?? this.y) - this.y;
-                const distance = Math.sqrt(dx * dx + dy * dy);
-
-                if (distance < mouseRadius && mouse.x !== null) {
-                    const force = (mouseRadius - distance) / mouseRadius;
-                    const angle = Math.atan2(dy, dx);
-                    this.x -= Math.cos(angle) * force * 4;
-                    this.y -= Math.sin(angle) * force * 4;
-                } else {
-                    this.x += (this.baseX - this.x) * 0.05;
-                    this.y += (this.baseY - this.y) * 0.05;
-                }
-
-                this.baseX += this.vx;
-                this.baseY += this.vy;
-
-                if (this.baseX < 0 || this.baseX > width) this.vx *= -1;
-                if (this.baseY < 0 || this.baseY > height) this.vy *= -1;
-
-                this.draw();
-            }
-        }
-
-        function init() {
-            dots.length = 0;
-            for (let i = 0; i < dotCount; i++) {
-                dots.push(new Dot());
-            }
-        }
-
-        function connectDots() {
-            if(!ctx) return;
-            for (let i = 0; i < dots.length; i++) {
-                for (let j = i + 1; j < dots.length; j++) {
-                    const dx = dots[i].x - dots[j].x;
-                    const dy = dots[i].y - dots[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-
-                    if (distance < maxDistance) {
-                        const opacity = (1 - distance / maxDistance) * 0.4;
-                        ctx.beginPath();
-                        ctx.strokeStyle = `hsla(var(--primary), ${opacity})`;
-                        ctx.lineWidth = 1;
-                        ctx.moveTo(dots[i].x, dots[i].y);
-                        ctx.lineTo(dots[j].x, dots[j].y);
-                        ctx.stroke();
-                    }
-                }
-            }
-        }
-
-        let animationFrameId: number;
-        function animate() {
-            if (!ctx) return;
-            ctx.clearRect(0, 0, width, height);
-
-            dots.forEach(dot => dot.update());
-            connectDots();
-
-            animationFrameId = requestAnimationFrame(animate);
-        }
-
-        const handleResize = () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            init();
-        };
-
-        const handleMouseMove = (e: MouseEvent) => {
-            mouse.x = e.x;
-            mouse.y = e.y;
-        };
-
-        const handleMouseLeave = () => {
-            mouse.x = null;
-            mouse.y = null;
-        };
-
-        window.addEventListener('resize', handleResize);
-        window.addEventListener('mousemove', handleMouseMove);
-        window.addEventListener('mouseleave', handleMouseLeave);
-        
-        init();
-        animate();
-
-        return () => {
-            window.removeEventListener('resize', handleResize);
-            window.removeEventListener('mousemove', handleMouseMove);
-            window.removeEventListener('mouseleave', handleMouseLeave);
-            cancelAnimationFrame(animationFrameId);
-        };
-    }, []);
-
-    return <canvas ref={canvasRef} id="dotCanvas"></canvas>;
 }
