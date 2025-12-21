@@ -1,3 +1,4 @@
+
 export const streams = ["Engineering", "MCA", "MBA", "Diploma"] as const;
 export type Stream = typeof streams[number];
 
@@ -17,28 +18,28 @@ export const yearsOfStudy = {
 
 export const careerGoals = {
     Engineering: {
-        "Computer Science": ["Full Stack Developer", "AI/ML Engineer", "Data Scientist", "Cybersecurity Analyst", "Cloud Engineer", "DevOps Engineer", "Game Developer", "Blockchain Developer"],
-        "Information Science": ["Full Stack Developer", "Data Analyst", "IT Consultant", "Cloud Engineer", "Database Administrator", "Business Analyst", "Systems Analyst"],
-        "Electronics & Communication": ["Embedded Systems Engineer", "VLSI Design Engineer", "Telecommunication Engineer", "Hardware Engineer", "IoT Solutions Architect", "Signal Processing Engineer"],
-        "Mechanical": ["Design Engineer (CAD/CAM)", "Manufacturing Engineer", "Thermal Engineer", "Robotics Engineer", "Automotive Engineer", "Aerospace Engineer"],
-        "Civil": ["Structural Engineer", "Construction Manager", "Geotechnical Engineer", "Transportation Engineer", "Environmental Engineer", "Urban Planner"],
-        "Electrical": ["Power Systems Engineer", "Control Systems Engineer", "Electrical Design Engineer", "Renewable Energy Engineer", "Instrumentation Engineer"]
+        "Computer Science": ["Full Stack Developer", "AI/ML Engineer", "Data Scientist", "Cybersecurity Analyst", "Cloud Engineer", "DevOps Engineer", "Game Developer", "Blockchain Developer", "Software Development Engineer in Test (SDET)", "Mobile App Developer", "AR/VR Developer", "Quantum Computing Scientist"],
+        "Information Science": ["Full Stack Developer", "Data Analyst", "IT Consultant", "Cloud Engineer", "Database Administrator", "Business Analyst", "Systems Analyst", "UI/UX Designer", "Product Manager", "Network Architect"],
+        "Electronics & Communication": ["Embedded Systems Engineer", "VLSI Design Engineer", "Telecommunication Engineer", "Hardware Engineer", "IoT Solutions Architect", "Signal Processing Engineer", "Robotics and Automation Engineer", "5G Technologist", "Sensor Fusion Engineer"],
+        "Mechanical": ["Design Engineer (CAD/CAM)", "Manufacturing Engineer", "Thermal Engineer", "Robotics Engineer", "Automotive Engineer", "Aerospace Engineer", "HVAC Engineer", "Mechatronics Engineer", "Supply Chain Analyst"],
+        "Civil": ["Structural Engineer", "Construction Manager", "Geotechnical Engineer", "Transportation Engineer", "Environmental Engineer", "Urban Planner", "Water Resources Engineer", "BIM Specialist"],
+        "Electrical": ["Power Systems Engineer", "Control Systems Engineer", "Electrical Design Engineer", "Renewable Energy Engineer", "Instrumentation Engineer", "Electric Vehicle (EV) Engineer", "Smart Grid Engineer"]
     },
     MCA: {
-        "General": ["Software Developer", "Full Stack Developer", "Cloud Architect", "Data Scientist", "Mobile App Developer", "IT Project Manager", "Systems Analyst"]
+        "General": ["Software Developer", "Full Stack Developer", "Cloud Architect", "Data Scientist", "Mobile App Developer", "IT Project Manager", "Systems Analyst", "Cybersecurity Specialist", "E-commerce Specialist"]
     },
     MBA: {
-        "Finance": ["Financial Analyst", "Investment Banker", "Portfolio Manager", "Corporate Finance Manager", "Risk Analyst", "Wealth Manager"],
-        "Marketing": ["Marketing Manager", "Brand Manager", "Digital Marketing Head", "Market Research Analyst", "Product Manager", "SEO Specialist"],
-        "Human Resources": ["HR Manager", "Talent Acquisition Lead", "HR Business Partner", "Compensation and Benefits Manager", "Organizational Development Consultant"],
-        "Operations": ["Operations Manager", "Supply Chain Manager", "Logistics Manager", "Project Manager", "Quality Assurance Manager"],
-        "IT & Systems": ["IT Manager", "Systems Analyst", "IT Consultant", "Chief Technology Officer (CTO)", "Information Security Manager"]
+        "Finance": ["Financial Analyst", "Investment Banker", "Portfolio Manager", "Corporate Finance Manager", "Risk Analyst", "Wealth Manager", "Fintech Consultant", "Venture Capital Analyst"],
+        "Marketing": ["Marketing Manager", "Brand Manager", "Digital Marketing Head", "Market Research Analyst", "Product Manager", "SEO Specialist", "Content Strategist", "Customer Relationship Manager (CRM)"],
+        "Human Resources": ["HR Manager", "Talent Acquisition Lead", "HR Business Partner", "Compensation and Benefits Manager", "Organizational Development Consultant", "HR Tech Specialist", "Diversity and Inclusion Officer"],
+        "Operations": ["Operations Manager", "Supply Chain Manager", "Logistics Manager", "Project Manager", "Quality Assurance Manager", "Procurement Manager", "Business Process Improvement Consultant"],
+        "IT & Systems": ["IT Manager", "Systems Analyst", "IT Consultant", "Chief Technology Officer (CTO)", "Information Security Manager", "Cloud Strategist", "Digital Transformation Lead", "IT Governance Expert"]
     },
     Diploma: {
-        "Computer Science": ["Junior Software Developer", "Web Developer", "Network Administrator", "IT Support Specialist", "QA Tester"],
-        "Mechanical": ["CAD Technician", "Production Supervisor", "Maintenance Technician", "CNC Operator", "Quality Control Inspector"],
-        "Civil": ["Site Supervisor", "Draughtsman", "Surveyor", "Assistant Project Manager"],
-        "Electrical": ["Electrician", "Technician", "PLC Programmer", "Control Panel Wirer"]
+        "Computer Science": ["Junior Software Developer", "Web Developer", "Network Administrator", "IT Support Specialist", "QA Tester", "Cloud Operations Associate", "Junior DevOps Engineer"],
+        "Mechanical": ["CAD Technician", "Production Supervisor", "Maintenance Technician", "CNC Operator", "Quality Control Inspector", "Automotive Technician", "Industrial Automation Technician"],
+        "Civil": ["Site Supervisor", "Draughtsman", "Surveyor", "Assistant Project Manager", "Quality Testing Assistant", "Junior Urban Planner"],
+        "Electrical": ["Electrician", "Technician", "PLC Programmer", "Control Panel Wirer", "Solar Panel Installation Technician", "EV Charger Technician"]
     },
 };
 
