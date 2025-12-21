@@ -14,14 +14,8 @@ import {
   Target,
   BarChart,
   CalendarClock,
-  Video,
-  BookOpen,
-  BrainCircuit,
-  Building,
   GraduationCap,
   CalendarDays,
-  BookMarked,
-  Info,
   Download,
 } from "lucide-react";
 import type { GenerateCareerRoadmapOutput } from "@/lib/types";
@@ -56,6 +50,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import VidyatejLogo from "../VidyatejLogo";
 import VidyatejLoading from "../VidyatejLoading";
+import { cn } from "@/lib/utils";
 
 const roadmapSections = [
   { id: "motivationalNudge", title: "Motivational Nudge", icon: Lightbulb },
@@ -146,18 +141,30 @@ export default function PersonalizedRoadmap() {
         setIsLoading(false);
       }
     };
-    fetchRoadmap();
-  }, [formData, skillGapAnalysis, toast, setPersonalizedRoadmap]);
+    if (!personalizedRoadmap) {
+      fetchRoadmap();
+    } else {
+      setIsLoading(false);
+    }
+  }, [formData, skillGapAnalysis, toast, setPersonalizedRoadmap, personalizedRoadmap]);
 
   const handleFindJobs = () => {
-    if (!formData) return;
-    const skillsList = formData.skillLevels ? Object.keys(formData.skillLevels) : [];
-    const careerRoadmapSummary = personalizedRoadmap ? JSON.stringify(personalizedRoadmap) : '';
+    if (!formData || !skillGapAnalysis) return;
+
+    // Create a concise summary for the job search AI
+    const resumeSummary = `
+      Candidate Profile for Job Search:
+      - Career Goal: ${formData.careerGoal}
+      - Stream: ${formData.stream}, ${formData.branch}
+      - Year of Study: ${formData.yearOfStudy}
+      - Key Skills: ${Object.keys(formData.skillLevels || {}).join(', ')}
+      - Skill Gaps Identified: ${skillGapAnalysis.map(s => s.skill).join(', ')}
+      - Salary Expectation: ${formData.expectedSalaryRange}
+    `;
 
     const query = new URLSearchParams({
       careerGoal: formData.careerGoal!,
-      skills: skillsList.join(","),
-      resumeSummary: careerRoadmapSummary,
+      resumeSummary: resumeSummary,
     });
 
     router.push(`/find-jobs?${query.toString()}`);
@@ -166,39 +173,44 @@ export default function PersonalizedRoadmap() {
   const handleDownload = () => {
     window.print();
   };
+  
+  const scrollToSection = (sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
 
   const getSectionContent = (sectionId: keyof GenerateCareerRoadmapOutput) => {
     if (!personalizedRoadmap) return null;
 
     switch (sectionId) {
       case "motivationalNudge":
-        return <p className="italic">"{personalizedRoadmap.motivationalNudge}"</p>;
+        return <p className="italic text-lg text-foreground/90">"{personalizedRoadmap.motivationalNudge}"</p>;
       case "skillsToMaster":
         return (
-          <ul className="list-disc pl-5 space-y-1">
+          <div className="flex flex-wrap gap-2">
             {personalizedRoadmap.skillsToMaster.map((skill, i) => (
-              <li key={`skill-${i}`}>{skill}</li>
+              <span key={`skill-${i}`} className="bg-primary/10 text-primary-foreground/90 px-3 py-1 rounded-full text-sm font-medium">{skill}</span>
             ))}
-          </ul>
+          </div>
         );
       case "toolsToMaster":
-        return (
-          <ul className="list-disc pl-5 space-y-1">
+         return (
+          <div className="flex flex-wrap gap-2">
             {personalizedRoadmap.toolsToMaster.map((tool, i) => (
-              <li key={`tool-${i}`}>{tool}</li>
+              <span key={`tool-${i}`} className="bg-secondary text-secondary-foreground px-3 py-1 rounded-full text-sm font-medium">{tool}</span>
             ))}
-          </ul>
+          </div>
         );
       case "estimatedTimeline":
         return (
           <Accordion type="single" collapsible className="w-full">
             {personalizedRoadmap.estimatedTimeline.map((phase, i) => (
               <AccordionItem value={`item-${i}`} key={i}>
-                <AccordionTrigger className="font-semibold text-left">
+                <AccordionTrigger className="font-semibold text-left text-base">
                   {phase.phase} ({phase.startDate} - {phase.endDate})
                 </AccordionTrigger>
                 <AccordionContent className="pl-2">
-                  <ul className="list-disc list-inside space-y-1 pl-4">
+                  <ul className="list-disc list-inside space-y-2 pl-4 text-foreground/80">
                     {phase.tasks.map((task, j) => (
                       <li key={j}>{task}</li>
                     ))}
@@ -213,7 +225,7 @@ export default function PersonalizedRoadmap() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Task</TableHead>
+                <TableHead>Suggested Weekly Task</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -227,7 +239,7 @@ export default function PersonalizedRoadmap() {
         );
       case "certificationBank":
         return (
-          <ul className="list-disc pl-5 space-y-1">
+          <ul className="list-disc pl-5 space-y-2">
             {personalizedRoadmap.certificationBank.map((cert, i) => (
               <li key={`cert-${i}`}>{cert}</li>
             ))}
@@ -235,7 +247,7 @@ export default function PersonalizedRoadmap() {
         );
       case "projectIdeas":
         return (
-            <ul className="list-disc pl-5 space-y-1">
+            <ul className="list-disc pl-5 space-y-2">
                 {personalizedRoadmap.projectIdeas.map((project, i) => (
                     <li key={`project-${i}`}>{project}</li>
                 ))}
@@ -243,7 +255,7 @@ export default function PersonalizedRoadmap() {
         );
       case "resumeOutline":
         return (
-            <ul className="list-disc pl-5 space-y-1">
+            <ul className="list-disc pl-5 space-y-2">
                 {personalizedRoadmap.resumeOutline.map((item, i) => (
                     <li key={`resume-${i}`}>{item}</li>
                 ))}
@@ -251,22 +263,22 @@ export default function PersonalizedRoadmap() {
         );
       case "interviewQuestions":
         return (
-          <ul className="list-disc pl-5 space-y-1">
+          <ol className="list-decimal pl-5 space-y-2">
             {personalizedRoadmap.interviewQuestions.map((q, i) => (
               <li key={`q-${i}`}>{q}</li>
             ))}
-          </ul>
+          </ol>
         );
       case "careerGrowthPaths":
         return (
-          <ul className="list-disc pl-5 space-y-1">
+          <ul className="list-disc pl-5 space-y-2">
             {personalizedRoadmap.careerGrowthPaths.map((role, i) => (
               <li key={`role-${i}`}>{role}</li>
             ))}
           </ul>
         );
       case "jobMarketInsights":
-        return <p>{personalizedRoadmap.jobMarketInsights}</p>;
+        return <p className="leading-relaxed">{personalizedRoadmap.jobMarketInsights}</p>;
       default:
         return null;
     }
@@ -276,7 +288,7 @@ export default function PersonalizedRoadmap() {
     return <VidyatejLoading className="h-96" text="Crafting your personalized career roadmap... This may take a moment."/>;
   }
 
-  if (!personalizedRoadmap) {
+  if (!personalizedRoadmap || !formData) {
     return (
       <div className="flex flex-col items-center justify-center text-center p-8 h-96">
         <Card className="p-8">
@@ -296,86 +308,104 @@ export default function PersonalizedRoadmap() {
 
   return (
     <>
-      <div className="no-print space-y-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex flex-wrap items-center justify-center md:justify-between gap-4">
-              <div className="text-center md:text-left">
-                <h1 className="font-headline text-3xl font-bold">
-                  Your Career Roadmap
-                </h1>
-                <p className="text-muted-foreground">
-                  Personalized for: {formData.careerGoal}
-                </p>              </div>
-              <div className="flex flex-wrap gap-2 justify-center">
-                <Button onClick={() => setCurrentStep(0)} variant="outline">
-                  <RefreshCw className="mr-2 h-4 w-4" /> Start Over
-                </Button>
-                <Button onClick={handleFindJobs}>
-                  <Briefcase className="mr-2 h-4 w-4" /> Find Jobs
-                </Button>
-                <Button onClick={handleDownload} variant="secondary">
-                  <Download className="mr-2 h-4 w-4" /> Download PDF
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    <div className="text-center mb-8 no-print" id="page-header">
+         <h1 className="font-headline text-3xl font-bold">
+          Your Career Roadmap
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          Personalized for: {formData.careerGoal}
+        </p>
+    </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        id="printable-area-container"
-        className="mt-8"
-      >
-        <div id="printable-area" className="space-y-8">
-          <div className="print-header hidden">
-            <VidyatejLogo />
-            <p className="text-muted-foreground text-sm">
-              Igniting Bright Futures
-            </p>
-          </div>
-          
-          <div className="text-center mb-8 hidden print:block">
-            <h1 className="font-headline text-4xl font-bold">
-              Vidyatej Career Roadmap for {formData.careerGoal}
-            </h1>
-            <p className="text-xs text-muted-foreground">
-              Generated on: {generationDate}
-            </p>
-          </div>
+    <div className="flex flex-col md:flex-row gap-8">
+        {/* Sticky Sidebar */}
+        <aside className="w-full md:w-1/3 lg:w-1/4 md:sticky top-24 self-start no-print">
+             <Card className="p-4">
+                 <h3 className="font-headline text-lg mb-4">Roadmap Sections</h3>
+                 <nav className="space-y-1">
+                    {roadmapSections.map(section => (
+                        <Button
+                            key={section.id}
+                            variant="ghost"
+                            className="w-full justify-start"
+                            onClick={() => scrollToSection(section.id)}
+                        >
+                            <section.icon className="mr-3 h-4 w-4" />
+                            {section.title}
+                        </Button>
+                    ))}
+                </nav>
+                 <hr className="my-4"/>
+                 <div className="space-y-2">
+                    <Button onClick={handleFindJobs} className="w-full">
+                        <Briefcase className="mr-2 h-4 w-4" /> Find Jobs
+                    </Button>
+                     <Button onClick={handleDownload} variant="secondary" className="w-full">
+                        <Download className="mr-2 h-4 w-4" /> Download as PDF
+                    </Button>
+                     <Button onClick={() => setCurrentStep(1)} variant="outline" className="w-full">
+                        <RefreshCw className="mr-2 h-4 w-4" /> View Skill Gaps
+                    </Button>
+                 </div>
+             </Card>
+        </aside>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 printable-grid">
-            {roadmapSections.map((section, index) => {
-              const content = getSectionContent(section.id as keyof GenerateCareerRoadmapOutput);
-              if (!content) return null;
+        {/* Main Content */}
+        <main className="w-full md:w-2/3 lg:w-3/4">
+            <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                id="printable-area-container"
+            >
+                <div id="printable-area" className="space-y-8">
+                <div className="print-header hidden">
+                    <div className="flex items-center gap-4">
+                        <VidyatejLogo />
+                        <div className="border-l pl-4">
+                             <h1 className="font-headline text-2xl font-bold">
+                                Vidyatej Career Roadmap
+                            </h1>
+                            <p className="text-sm text-muted-foreground">
+                                For: {formData.careerGoal} | Generated on: {generationDate}
+                            </p>
+                        </div>
+                    </div>
+                    <hr className="my-4"/>
+                </div>
 
-              return (
-                <motion.div
-                  key={section.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  className="flex"
-                >
-                  <Card className="w-full printable-card">
-                    <CardHeader>
-                      <CardTitle className="flex items-center text-xl font-headline">
-                        <section.icon className="mr-3 h-6 w-6 text-primary" />
-                        {section.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="text-sm text-muted-foreground prose prose-sm max-w-none">
-                      {content}
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </motion.div>
+                {roadmapSections.map((section, index) => {
+                    const content = getSectionContent(section.id as keyof GenerateCareerRoadmapOutput);
+                    if (!content) return null;
+
+                    return (
+                        <motion.div
+                        key={section.id}
+                        id={section.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                        className="flex scroll-mt-24"
+                        >
+                        <Card className="w-full printable-card">
+                            <CardHeader>
+                            <CardTitle className="flex items-center text-xl font-headline">
+                                <section.icon className="mr-3 h-5 w-5 text-primary" />
+                                {section.title}
+                            </CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-muted-foreground prose prose-sm max-w-none dark:prose-invert">
+                            {content}
+                            </CardContent>
+                        </Card>
+                        </motion.div>
+                    );
+                })}
+                </div>
+            </motion.div>
+        </main>
+    </div>
     </>
   );
 }
+
+    
