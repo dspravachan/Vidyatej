@@ -17,7 +17,7 @@ function JobSearchContent() {
   return (
     <>
       <div className="flex justify-start mb-4">
-        <Button variant="outline" onClick={() => router.back()}>
+        <Button variant="outline" onClick={() => router.push('/resume-analyzer')}>
           <ArrowLeft className="mr-2 h-4 w-4" />
           Return to Results
         </Button>
