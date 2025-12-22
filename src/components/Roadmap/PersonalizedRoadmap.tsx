@@ -89,6 +89,14 @@ export default function PersonalizedRoadmap() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [generationDate, setGenerationDate] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
 
   useEffect(() => {
     const fetchRoadmap = async () => {
@@ -119,6 +127,7 @@ export default function PersonalizedRoadmap() {
                 description = "The AI model is currently overloaded. Please wait a moment and try again.";
             } else if (error.includes("429")) {
                 description = "You've made too many requests. Please wait a minute before trying again.";
+                setCooldown(60);
             }
 
             toast({
@@ -297,8 +306,9 @@ export default function PersonalizedRoadmap() {
           </CardHeader>
           <CardContent>
             <p>We couldn't generate your roadmap. Please try again.</p>
-            <Button onClick={reset} className="mt-4">
-              <RefreshCw className="mr-2 h-4 w-4" /> Start Over
+            <Button onClick={reset} className="mt-4" disabled={cooldown > 0}>
+              <RefreshCw className="mr-2 h-4 w-4" /> 
+              {cooldown > 0 ? `Try again in ${cooldown}s` : 'Start Over'}
             </Button>
           </CardContent>
         </Card>
@@ -407,5 +417,3 @@ export default function PersonalizedRoadmap() {
     </>
   );
 }
-
-    

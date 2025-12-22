@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -69,7 +69,15 @@ export default function RoadmapForm() {
   const [step, setStep] = useState<Step>("stream");
   const [localFormData, setLocalFormData] = useState<FormData>(initialFormData);
   const [currentSkillIndex, setCurrentSkillIndex] = useState(0);
+  const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
 
   const handleUpdate = (update: Partial<FormData>) => {
     setLocalFormData((prev) => ({ ...prev, ...update }));
@@ -124,6 +132,7 @@ export default function RoadmapForm() {
         let description = "Something went wrong while analyzing your skills. Please try again.";
         if (error.includes("429")) {
           description = "You've made too many requests. Please wait a minute before trying again.";
+          setCooldown(60);
         } else if (error.includes("503")) {
             description = "The AI model is currently overloaded. Please wait a moment and try again.";
         }
@@ -163,6 +172,13 @@ export default function RoadmapForm() {
 
   if (isLoading) {
     return <VidyatejLoading text="Analyzing your skills to find the gaps..." />;
+  }
+  
+  const isButtonDisabled = isLoading || cooldown > 0;
+  const getButtonText = () => {
+      if (isLoading) return <> <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Analyzing... </>;
+      if (cooldown > 0) return `Please wait ${cooldown}s`;
+      return <> Continue to Skill Gap Analysis <ArrowRight className="ml-2 h-5 w-5" /> </>;
   }
 
   const renderContent = () => {
@@ -218,17 +234,8 @@ export default function RoadmapForm() {
                     ))}
                 </ul>
                 <div className="flex justify-center mt-6">
-                    <Button size="lg" onClick={handleSubmit} disabled={isLoading} className="rounded-2xl shadow-lg">
-                        {isLoading ? (
-                            <>
-                                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                Analyzing...
-                            </>
-                        ) : (
-                            <>
-                                Continue to Skill Gap Analysis <ArrowRight className="ml-2 h-5 w-5" />
-                            </>
-                        )}
+                    <Button size="lg" onClick={handleSubmit} disabled={isButtonDisabled} className="rounded-2xl shadow-lg">
+                        {getButtonText()}
                     </Button>
                 </div>
             </CardContent>

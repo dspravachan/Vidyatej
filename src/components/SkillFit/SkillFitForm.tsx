@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from 'next/link';
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Sparkles } from "lucide-react";
@@ -59,7 +59,15 @@ export default function SkillFitForm({
 }: SkillFitFormProps) {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<SkillFitFormData>({});
+  const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+
+   useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
 
   const steps = [
     { title: "Which stream are you studying in?", key: "stream", options: streams },
@@ -133,6 +141,7 @@ export default function SkillFitForm({
         let description = "Something went wrong while generating your test. Please try again.";
         if (error?.includes("429")) {
           description = "You've made too many requests. Please wait a minute before trying again.";
+          setCooldown(60);
         } else if (error?.includes("503")) {
           description = "The AI model is currently overloaded. Please wait a moment and try again.";
         }
@@ -165,6 +174,11 @@ export default function SkillFitForm({
             return <StepSelection options={salaryRanges} onSelect={(opt) => handleSelect('salaryExpectation', opt)} />;
         case 'skills':
             const skillOptions = formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
+            const isButtonDisabled = cooldown > 0 || !formData.skills || formData.skills.length < 1;
+            const getButtonText = () => {
+                if (cooldown > 0) return `Try again in ${cooldown}s`;
+                return <>Generate My Test <Sparkles className="ml-2 h-5 w-5" /></>;
+            };
             return (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
                   <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
@@ -180,8 +194,8 @@ export default function SkillFitForm({
                       ))}
                   </div>
                    <div className="text-center pt-8">
-                      <Button size="lg" disabled={!formData.skills || formData.skills.length < 1} onClick={handleStartTest}>
-                          Generate My Test <Sparkles className="ml-2 h-5 w-5" />
+                      <Button size="lg" disabled={isButtonDisabled} onClick={handleStartTest}>
+                          {getButtonText()}
                       </Button>
                   </div>
               </motion.div>

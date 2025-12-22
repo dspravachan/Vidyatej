@@ -6,6 +6,9 @@ import { generateCareerRoadmap } from '@/ai/flows/generate-career-roadmap';
 import { getDynamicJobRecommendations } from '@/ai/flows/dynamic-job-recommendations';
 import { resumeImprovementSuggestions } from '@/ai/flows/resume-improvement-suggestions';
 import { extractTextFromResume } from '@/ai/flows/extract-text-from-resume';
+import { generateSkillTest } from '@/ai/flows/generate-skill-test';
+import { analyzeSkillTestResults } from '@/ai/flows/analyze-skill-test-results';
+
 
 import type {
   ServerActionResponse,
@@ -18,6 +21,10 @@ import type {
   ResumeImprovementSuggestionsInput,
   ResumeImprovementSuggestionsOutput,
   ExtractTextFromResumeInput,
+  GenerateSkillTestInput,
+  GenerateSkillTestOutput,
+  AnalyzeSkillTestResultsInput,
+  AnalyzeSkillTestResultsOutput,
 } from './types';
 
 export async function analyzeSkillGapsAction(
@@ -74,4 +81,26 @@ export async function getDynamicJobRecommendationsAction(
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
   }
+}
+
+export async function generateSkillTestAction(
+    input: GenerateSkillTestInput
+): Promise<ServerActionResponse<GenerateSkillTestOutput>> {
+    try {
+        const data = await generateSkillTest(input);
+        return { data };
+    } catch (error) {
+        return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
+    }
+}
+
+export async function analyzeSkillTestResultsAction(
+    input: AnalyzeSkillTestResultsInput
+): Promise<ServerActionResponse<AnalyzeSkillTestResultsOutput>> {
+    try {
+        const data = await analyzeSkillTestResults(input);
+        return { data };
+    } catch (error) {
+        return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
+    }
 }

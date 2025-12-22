@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -22,7 +23,15 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
   const [recommendations, setRecommendations] = useState<DynamicJobRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
 
   const fetchRecommendations = async () => {
     if (!careerGoal) {
@@ -48,6 +57,7 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
       let description = "Something went wrong while finding job matches. Please try again.";
       if (error?.includes("429")) {
         description = "You've made too many requests. Please wait a minute before trying again.";
+        setCooldown(60);
       } else if (error?.includes("503")) {
         description = "The AI model is currently overloaded. Please wait a moment and try again.";
       }
@@ -72,7 +82,7 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
   }
 
   if (error || !recommendations || recommendations.jobPostings.length === 0) {
-    return <JobSearchError onRetry={fetchRecommendations} />;
+    return <JobSearchError onRetry={fetchRecommendations} retryCooldown={cooldown} />;
   }
 
   return (

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -6,9 +7,17 @@ import { AlertTriangle } from 'lucide-react';
 
 interface JobSearchErrorProps {
   onRetry: () => void;
+  retryCooldown: number;
 }
 
-export default function JobSearchError({ onRetry }: JobSearchErrorProps) {
+export default function JobSearchError({ onRetry, retryCooldown }: JobSearchErrorProps) {
+  const isButtonDisabled = retryCooldown > 0;
+  
+  const getButtonText = () => {
+    if (isButtonDisabled) return `Try again in ${retryCooldown}s`;
+    return 'Try Again';
+  }
+
   return (
     <Card className="max-w-md mx-auto text-center">
       <CardHeader>
@@ -19,7 +28,9 @@ export default function JobSearchError({ onRetry }: JobSearchErrorProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Button onClick={onRetry}>Try Again</Button>
+        <Button onClick={onRetry} disabled={isButtonDisabled}>
+            {getButtonText()}
+        </Button>
       </CardContent>
     </Card>
   );

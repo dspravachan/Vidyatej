@@ -30,12 +30,20 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
+  const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
 
   useEffect(() => {
     // The questions are now pre-shuffled by the flow
     setQuestions(testData.questions);
   }, [testData]);
+  
+   useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
 
   useEffect(() => {
     if (questions.length === 0) return;
@@ -76,10 +84,10 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
     const incorrectAnswers: { question: string; yourAnswer: string; correctAnswer: string }[] = [];
 
     questions.forEach(q => {
-        counts[q.type]++;
+        (counts as any)[q.type]++;
         const isCorrect = userAnswers[q.id] === q.answer;
         if(isCorrect) {
-            scores[q.type]++;
+            (scores as any)[q.type]++;
         } else {
             let yourAnswerText = userAnswers[q.id] || "No Answer";
             let correctAnswerText = q.answer;
@@ -104,9 +112,17 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
     const { data, error } = await analyzeSkillTestResultsAction(analysisInput);
 
     if (error || !data) {
+        let description = "Something went wrong while analyzing your test. Please try again.";
+        if (error?.includes("429")) {
+            description = "You've made too many requests. Please wait a minute before trying again.";
+            setCooldown(60);
+        } else if (error?.includes("503")) {
+            description = "The AI model is currently overloaded. Please wait a moment and try again.";
+        }
+
         toast({
             title: 'Analysis Failed',
-            description: error || 'Could not analyze your test results. Please try again.',
+            description,
             variant: 'destructive',
         });
         onAnalysisError();
@@ -124,6 +140,12 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
+  
+  const isButtonDisabled = cooldown > 0;
+  const getButtonText = (baseText: string) => {
+      if (isButtonDisabled) return `Please wait ${cooldown}s`;
+      return baseText;
+  }
   
   const QuestionContent = () => {
     switch (currentQuestion.type) {
@@ -200,9 +222,11 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
           </AnimatePresence>
 
           <div className="mt-8 flex justify-between items-center">
-            <Button variant="outline" onClick={finishTest}>Finish Test</Button>
-            <Button onClick={nextQuestion}>
-              {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Submit Answers'}
+            <Button variant="outline" onClick={finishTest} disabled={isButtonDisabled}>
+                {getButtonText('Finish Test')}
+            </Button>
+            <Button onClick={nextQuestion} disabled={isButtonDisabled}>
+              {getButtonText(currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Submit Answers')}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
