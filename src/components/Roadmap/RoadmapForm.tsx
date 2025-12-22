@@ -287,11 +287,14 @@ export default function RoadmapForm() {
       
         <>
             <div className="flex items-center gap-4">
-                {step !== 'stream' && step !== 'summary' && (
+                {step !== 'stream' && (
                     <Button variant="ghost" size="icon" onClick={() => {
                         if (step === 'skills' && currentSkillIndex > 0) {
                             setCurrentSkillIndex(i => i-1);
-                        } else {
+                        } else if (step === 'summary') {
+                            setStep('skills');
+                        }
+                        else {
                             setStep(prevStepTransition());
                         }
                     }}>
@@ -325,5 +328,3 @@ export default function RoadmapForm() {
     </div>
   );
 }
-
-    
