@@ -87,7 +87,7 @@ export default function PersonalizedRoadmap() {
   const { toast } = useToast();
   const router = useRouter();
 
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!personalizedRoadmap);
   const [generationDate, setGenerationDate] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
 
@@ -150,12 +150,12 @@ export default function PersonalizedRoadmap() {
         setIsLoading(false);
       }
     };
+
     if (!personalizedRoadmap) {
       fetchRoadmap();
-    } else {
-      setIsLoading(false);
     }
-  }, [formData, skillGapAnalysis, toast, setPersonalizedRoadmap, personalizedRoadmap]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleFindJobs = () => {
     if (!formData || !skillGapAnalysis) return;
