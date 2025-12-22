@@ -47,7 +47,7 @@ const SelectionCard = ({ label, isSelected, onClick, className }: SelectionCardP
 );
 
 interface SkillFitFormProps {
-  onTestStart: (inputs: GenerateSkillTestInput, testData: GenerateSkillTestOutput) => void;
+  onTestStart: (inputs: GenerateSkillTestInput, testData: GenerateSkillTestOutput | null) => void;
   onLoading: () => void;
 }
 
@@ -141,7 +141,7 @@ export default function SkillFitForm({
             description,
             variant: "destructive"
         });
-        onTestStart(input, null as any);
+        onTestStart(input, null);
         return;
     }
 
@@ -210,15 +210,7 @@ export default function SkillFitForm({
 
   return (
     <div className="space-y-8">
-       <div className="flex justify-start mb-4">
-            <Button variant="outline" asChild>
-            <Link href="/">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Return to Home
-            </Link>
-            </Button>
-        </div>
-      <PageHeader
+       <PageHeader
         title="AI SkillFit Test"
         description="First, answer a few questions so we can generate a personalized assessment for you."
       />
