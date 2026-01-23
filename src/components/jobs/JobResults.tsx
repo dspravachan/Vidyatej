@@ -11,8 +11,8 @@ import Link from 'next/link';
 import { Card, CardContent } from '../ui/card';
 import { Building, MapPin, Wallet, ExternalLink } from 'lucide-react';
 import { Button } from '../ui/button';
-import VidyatejLoading from '../VidyatejLoading';
 import JobSearchError from './JobSearchError';
+import JobCardSkeleton from './JobCardSkeleton';
 
 interface JobResultsProps {
     careerGoal: string;
@@ -78,7 +78,11 @@ export default function JobResults({ careerGoal, resumeSummary }: JobResultsProp
   }, [careerGoal, resumeSummary]);
 
   if (isLoading) {
-    return <VidyatejLoading text="Finding the best job matches for you..." />;
+    return (
+      <div className="space-y-6">
+        {[...Array(4)].map((_, i) => <JobCardSkeleton key={i} />)}
+      </div>
+    );
   }
 
   if (error || !recommendations || recommendations.jobPostings.length === 0) {
