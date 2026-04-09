@@ -27,11 +27,29 @@ import type {
   AnalyzeSkillTestResultsOutput,
 } from './types';
 
+/**
+ * A helper function to retry AI flow calls in case of transient service errors (503, 429).
+ */
+async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 2000): Promise<T> {
+  try {
+    return await fn();
+  } catch (error: any) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const isTransient = errorMessage.includes('503') || errorMessage.includes('429') || errorMessage.toLowerCase().includes('overloaded');
+
+    if (isTransient && retries > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      return withRetry(fn, retries - 1, delay * 2);
+    }
+    throw error;
+  }
+}
+
 export async function analyzeSkillGapsAction(
   input: AnalyzeSkillGapsInput
 ): Promise<ServerActionResponse<AnalyzeSkillGapsOutput>> {
   try {
-    const data = await analyzeSkillGaps(input);
+    const data = await withRetry(() => analyzeSkillGaps(input));
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
@@ -43,7 +61,7 @@ export async function generateCareerRoadmapAction(
   input: GenerateCareerRoadmapInput
 ): Promise<ServerActionResponse<GenerateCareerRoadmapOutput>> {
     try {
-        const data = await generateCareerRoadmap(input);
+        const data = await withRetry(() => generateCareerRoadmap(input));
         return { data };
     } catch (error) {
         return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
@@ -55,7 +73,7 @@ export async function resumeImprovementSuggestionsAction(
 ): Promise<ServerActionResponse<ResumeImprovementSuggestionsOutput>> {
   try {
     // Step 1: Extract text from the resume file
-    const textExtractionOutput = await extractTextFromResume(input);
+    const textExtractionOutput = await withRetry(() => extractTextFromResume(input));
     if (!textExtractionOutput.resumeText) {
         throw new Error('Failed to extract text from resume.');
     }
@@ -64,7 +82,7 @@ export async function resumeImprovementSuggestionsAction(
     const analysisInput: ResumeImprovementSuggestionsInput = {
         resumeText: textExtractionOutput.resumeText
     };
-    const data = await resumeImprovementSuggestions(analysisInput);
+    const data = await withRetry(() => resumeImprovementSuggestions(analysisInput));
     
     return { data };
   } catch (error) {
@@ -76,7 +94,7 @@ export async function getDynamicJobRecommendationsAction(
   input: DynamicJobRecommendationsInput
 ): Promise<ServerActionResponse<DynamicJobRecommendationsOutput>> {
   try {
-    const data = await getDynamicJobRecommendations(input);
+    const data = await withRetry(() => getDynamicJobRecommendations(input));
     return { data };
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
@@ -87,7 +105,7 @@ export async function generateSkillTestAction(
     input: GenerateSkillTestInput
 ): Promise<ServerActionResponse<GenerateSkillTestOutput>> {
     try {
-        const data = await generateSkillTest(input);
+        const data = await withRetry(() => generateSkillTest(input));
         return { data };
     } catch (error) {
         return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
@@ -98,7 +116,7 @@ export async function analyzeSkillTestResultsAction(
     input: AnalyzeSkillTestResultsInput
 ): Promise<ServerActionResponse<AnalyzeSkillTestResultsOutput>> {
     try {
-        const data = await analyzeSkillTestResults(input);
+        const data = await withRetry(() => analyzeSkillTestResults(input));
         return { data };
     } catch (error) {
         return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
