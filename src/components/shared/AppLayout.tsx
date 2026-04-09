@@ -2,19 +2,19 @@
 
 import { usePathname } from 'next/navigation';
 import AppHeader from './AppHeader';
+import { cn } from '@/lib/utils';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const isHomePage = pathname === '/';
 
-    if (isHomePage) {
-        return <>{children}</>;
-    }
-
     return (
         <div className="flex flex-col min-h-screen">
-            <AppHeader />
-            <main className="flex-1">{children}</main>
+            {/* Maintain consistent structure to prevent hydration issues during soft navigation */}
+            {!isHomePage && <AppHeader />}
+            <main className={cn("flex-1", isHomePage && "p-0")}>
+                {children}
+            </main>
         </div>
     );
 }

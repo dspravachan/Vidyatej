@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import './home.css';
 
@@ -7,8 +7,12 @@ export default function HomePage() {
   const dotCanvasRef = useRef<HTMLCanvasElement>(null);
   const navbarRef = useRef<HTMLElement>(null);
   const scrollProgressRef = useRef<HTMLDivElement>(null);
+  const [currentYear, setCurrentYear] = useState<string>('');
 
   useEffect(() => {
+    // Set current year via state to avoid direct DOM manipulation and hydration errors
+    setCurrentYear(new Date().getFullYear().toString());
+
     // Scroll Progress Bar
     const scrollProgress = scrollProgressRef.current;
     if (!scrollProgress) return;
@@ -190,12 +194,6 @@ export default function HomePage() {
       observer.observe(el);
     });
 
-    // Set current year
-    const yearElement = document.getElementById('currentYear');
-    if(yearElement) {
-        yearElement.textContent = new Date().getFullYear().toString();
-    }
-
     return () => {
       window.removeEventListener('scroll', updateScrollProgress);
       window.removeEventListener('resize', handleResize);
@@ -208,7 +206,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <>
+    <div className="home-root">
       <div className="scroll-progress" ref={scrollProgressRef}></div>
       <div className="gradient-orbs">
         <div className="orb orb-1"></div>
@@ -494,11 +492,11 @@ export default function HomePage() {
               </div>
             </div>
             <div className="footer-bottom">
-              <p>&copy; <span id="currentYear"></span> VidyaTej. All rights reserved.</p>
+              <p>&copy; {currentYear || '2025'} VidyaTej. All rights reserved.</p>
             </div>
           </div>
         </footer>
       </div>
-    </>
+    </div>
   );
 }
