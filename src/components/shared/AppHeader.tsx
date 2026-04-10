@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Button } from '../ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '../ui/sheet';
 import { Menu, Rocket, FileText, Briefcase, Target } from 'lucide-react';
 import VidyatejLogo from '../VidyatejLogo';
 import DynamicBreadcrumb from './DynamicBreadcrumb';
@@ -26,6 +26,12 @@ export default function AppHeader() {
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="w-[300px]">
+                        <SheetHeader className="sr-only">
+                            <SheetTitle>Navigation Menu</SheetTitle>
+                            <SheetDescription>
+                                Access the core features of Vidyatej AI Career Compass.
+                            </SheetDescription>
+                        </SheetHeader>
                         <nav className="flex flex-col gap-4 p-4">
                             <Link href="/" className="mb-4">
                                 <VidyatejLogo />
