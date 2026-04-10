@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Clock, ArrowRight, Loader2 } from 'lucide-react';
+import { Clock, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import type { GenerateSkillTestOutput, Question, AnalyzeSkillTestResultsInput, AnalyzeSkillTestResultsOutput, GenerateSkillTestInput } from '@/lib/types';
+import type { GenerateSkillTestOutput, Question, AnalyzeSkillTestResultsInput, AnalyzeSkillTestResultsOutput } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -29,21 +29,13 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [timeLeft, setTimeLeft] = useState(TOTAL_TIME);
-  const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+  const isSubmitting = useRef(false);
 
   useEffect(() => {
-    // The questions are now pre-shuffled by the flow
     setQuestions(testData.questions);
   }, [testData]);
   
-   useEffect(() => {
-    if (cooldown > 0) {
-      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [cooldown]);
-
   useEffect(() => {
     if (questions.length === 0) return;
 
@@ -75,7 +67,10 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
   };
 
   const finishTest = async () => {
+    if (isSubmitting.current) return;
+    
     onLoading();
+    isSubmitting.current = true;
     
     // Calculate scores locally
     const scores = { mcq: 0, logic: 0, programming: 0, debug: 0 };
@@ -84,7 +79,7 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
 
     questions.forEach(q => {
         (counts as any)[q.type]++;
-        const isCorrect = userAnswers[q.id] === q.answer;
+        const isCorrect = userAnswers[q.id]?.trim().toLowerCase() === q.answer.trim().toLowerCase();
         if(isCorrect) {
             (scores as any)[q.type]++;
         } else {
@@ -110,18 +105,12 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
     
     const { data, error } = await analyzeSkillTestResultsAction(analysisInput);
 
-    if (error || !data) {
-        let description = "Something went wrong while analyzing your test. Please try again.";
-        if (error?.includes("429") || error?.toLowerCase().includes("rate limit") || error?.toLowerCase().includes("too many requests")) {
-            description = "You've made too many requests. Please wait a minute before trying again.";
-            setCooldown(60);
-        } else if (error?.includes("503") || error?.toLowerCase().includes("overloaded")) {
-            description = "The AI model is currently overloaded. Please wait a moment and try again.";
-        }
+    isSubmitting.current = false;
 
+    if (error || !data) {
         toast({
-            title: 'Analysis Failed',
-            description,
+            title: 'Processing Error',
+            description: "Could not finalize your test results. Please try again.",
             variant: 'destructive',
         });
         onAnalysisError();
@@ -132,19 +121,13 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
   };
 
   if (questions.length === 0) {
-    return <VidyatejLoading text="Loading test..." />;
+    return <VidyatejLoading text="Initializing test environment..." />;
   }
 
   const currentQuestion = questions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
-  
-  const isButtonDisabled = cooldown > 0;
-  const getButtonText = (baseText: string) => {
-      if (isButtonDisabled) return `Please wait ${cooldown}s`;
-      return baseText;
-  }
   
   const QuestionContent = () => {
     switch (currentQuestion.type) {
@@ -193,7 +176,7 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
       <Card className="max-w-4xl mx-auto">
         <CardHeader>
           <div className="flex justify-between items-center mb-4">
-            <CardTitle>SkillFit Test</CardTitle>
+            <CardTitle>Practice Assessment</CardTitle>
             <div className={`flex items-center gap-2 font-semibold px-3 py-1 rounded-full text-sm ${timeLeft < 300 ? 'text-destructive-foreground bg-destructive' : 'bg-muted'}`}>
               <Clock size={16} />
               {String(minutes).padStart(2, '0')}:{String(seconds).padStart(2, '0')}
@@ -221,11 +204,11 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
           </AnimatePresence>
 
           <div className="mt-8 flex justify-between items-center">
-            <Button variant="outline" onClick={finishTest} disabled={isButtonDisabled}>
-                {getButtonText('Finish Test')}
+            <Button variant="outline" onClick={finishTest}>
+                Finish Now
             </Button>
-            <Button onClick={nextQuestion} disabled={isButtonDisabled}>
-              {getButtonText(currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Submit Answers')}
+            <Button onClick={nextQuestion}>
+              {currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Complete Test'}
               <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>

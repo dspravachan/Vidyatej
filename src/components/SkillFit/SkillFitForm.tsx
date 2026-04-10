@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef } from "react";
-import Link from 'next/link';
+import { useState, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Sparkles } from "lucide-react";
+import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
@@ -58,16 +57,8 @@ export default function SkillFitForm({
 }: SkillFitFormProps) {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<SkillFitFormData>({});
-  const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
   const isSubmitting = useRef(false);
-
-   useEffect(() => {
-    if (cooldown > 0) {
-      const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
-      return () => clearTimeout(timer);
-    }
-  }, [cooldown]);
 
   const steps = [
     { title: "Which stream are you studying in?", key: "stream", options: streams },
@@ -126,8 +117,9 @@ export default function SkillFitForm({
         toast({ title: "Please complete all previous steps.", variant: "destructive" });
         return;
     }
-    if (isSubmitting.current || cooldown > 0) return;
-
+    
+    if (isSubmitting.current) return;
+    
     onLoading();
     isSubmitting.current = true;
 
@@ -143,16 +135,9 @@ export default function SkillFitForm({
     isSubmitting.current = false;
 
     if (error || !data) {
-        let description = "Something went wrong while generating your test. Please try again.";
-        if (error?.includes("429") || error?.toLowerCase().includes("rate limit") || error?.toLowerCase().includes("too many requests")) {
-          description = "You've made too many requests. Please wait a minute before trying again.";
-          setCooldown(60);
-        } else if (error?.includes("503") || error?.toLowerCase().includes("overloaded")) {
-          description = "The AI model is currently overloaded. Please wait a moment and try again.";
-        }
         toast({
             title: "Test Generation Failed",
-            description,
+            description: "Could not initialize the practice test. Please try again.",
             variant: "destructive"
         });
         onTestStart(input, null);
@@ -179,15 +164,12 @@ export default function SkillFitForm({
             return <StepSelection options={salaryRanges} onSelect={(opt) => handleSelect('salaryExpectation', opt)} />;
         case 'skills':
             const skillOptions = formData.careerGoal ? relevantSkillsByGoal[formData.careerGoal] || [] : [];
-            const isButtonDisabled = cooldown > 0 || !formData.skills || formData.skills.length < 1;
-            const getButtonText = () => {
-                if (cooldown > 0) return `Try again in ${cooldown}s`;
-                return <>Generate My Test <Sparkles className="ml-2 h-5 w-5" /></>;
-            };
+            const isButtonDisabled = !formData.skills || formData.skills.length < 1;
+            
             return (
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full">
                   <h2 className="font-headline text-3xl mb-6 text-center">{currentStepData.title}</h2>
-                  <p className="text-center text-muted-foreground mb-4">We've suggested some skills based on your career goal. Select one or more to test.</p>
+                  <p className="text-center text-muted-foreground mb-4">Select the skills you want to practice in this assessment.</p>
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
                       {skillOptions.map(skill => (
                       <SelectionCard
@@ -200,7 +182,7 @@ export default function SkillFitForm({
                   </div>
                    <div className="text-center pt-8">
                       <Button size="lg" disabled={isButtonDisabled} onClick={handleStartTest}>
-                          {getButtonText()}
+                          Start Practice Test <Sparkles className="ml-2 h-5 w-5" />
                       </Button>
                   </div>
               </motion.div>
@@ -230,8 +212,8 @@ export default function SkillFitForm({
   return (
     <div className="space-y-8">
        <PageHeader
-        title="AI SkillFit Test"
-        description="First, answer a few questions so we can generate a personalized assessment for you."
+        title="Vidyatej Practice Assessment"
+        description="Strengthen your fundamentals with our practice skill tests. Answer a few questions to begin."
       />
 
        <div className="flex items-center gap-4">
