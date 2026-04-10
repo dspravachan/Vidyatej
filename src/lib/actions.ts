@@ -29,7 +29,7 @@ import type {
 /**
  * A helper function to retry AI flow calls in case of transient service errors (503, 429).
  */
-async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 2000): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 3000): Promise<T> {
   try {
     return await fn();
   } catch (error: any) {
@@ -39,8 +39,10 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 2000): Pr
     const isTransient = errorMessage.includes('503') || errorMessage.includes('429') || errorMessage.toLowerCase().includes('overloaded');
 
     if (isTransient && retries > 0) {
-      console.log(`Retrying AI flow... (${retries} retries left)`);
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      // If it's a rate limit error, wait longer
+      const actualDelay = errorMessage.includes('429') ? delay * 2 : delay;
+      console.log(`Retrying AI flow due to transient error... (${retries} retries left). Waiting ${actualDelay}ms`);
+      await new Promise((resolve) => setTimeout(resolve, actualDelay));
       return withRetry(fn, retries - 1, delay * 2);
     }
     throw error;

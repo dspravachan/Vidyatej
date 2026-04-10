@@ -1,7 +1,6 @@
-
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   Lightbulb,
@@ -90,6 +89,7 @@ export default function PersonalizedRoadmap() {
   const [isLoading, setIsLoading] = useState(!personalizedRoadmap);
   const [generationDate, setGenerationDate] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const hasStartedFetch = useRef(false);
 
   useEffect(() => {
     if (cooldown > 0) {
@@ -106,9 +106,16 @@ export default function PersonalizedRoadmap() {
         return;
       };
 
+      if (hasStartedFetch.current) return;
+      hasStartedFetch.current = true;
+
       setIsLoading(true);
       const generatedDate = new Date();
       setGenerationDate(generatedDate.toLocaleDateString("en-GB"));
+
+      // Add a small delay to avoid hitting rate limits immediately after skill gap analysis
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
       try {
         const input: GenerateCareerRoadmapInput = {
           stream: formData.stream!,
@@ -123,7 +130,7 @@ export default function PersonalizedRoadmap() {
 
         if (error || !result) {
             let description = "An error occurred while generating your personalized roadmap. Please try again.";
-            if (error.includes("503")) {
+            if (error.includes("503") || error.toLowerCase().includes("overloaded")) {
                 description = "The AI model is currently overloaded. Please wait a moment and try again.";
             } else if (error.includes("429")) {
                 description = "You've made too many requests. Please wait a minute before trying again.";
@@ -135,6 +142,7 @@ export default function PersonalizedRoadmap() {
               description: description,
               variant: "destructive",
             });
+            hasStartedFetch.current = false;
             setIsLoading(false);
             return;
         }
@@ -146,6 +154,7 @@ export default function PersonalizedRoadmap() {
           description: "Something went wrong while generating the roadmap. Please try again.",
           variant: "destructive",
         });
+        hasStartedFetch.current = false;
       } finally {
         setIsLoading(false);
       }
