@@ -24,13 +24,14 @@ import {
 
 /**
  * A helper function to retry AI flow calls in case of transient service errors (503, 429).
+ * Optimized for Next.js 15 timeout windows.
  */
-async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 10000): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, retries = 2, delay = 5000): Promise<T> {
   try {
     return await fn();
   } catch (error: any) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`AI Flow Attempt Failed. Error Detail:`, error);
+    console.error(`AI Action Attempt Failed:`, errorMessage);
     
     const isRateLimit = errorMessage.includes('429') || errorMessage.toLowerCase().includes('too many requests');
     const isOverloaded = errorMessage.includes('503') || errorMessage.toLowerCase().includes('overloaded');
@@ -38,8 +39,9 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 10000): P
     const isTransient = isRateLimit || isOverloaded;
 
     if (isTransient && retries > 0) {
+      // Longer delay for rate limits
       const actualDelay = isRateLimit ? delay * 2 : delay;
-      console.warn(`Retrying AI flow due to ${isRateLimit ? 'Rate Limit' : 'Overload'}... (${retries} retries left). Waiting ${actualDelay}ms`);
+      console.warn(`Retrying action... (${retries} left). Waiting ${actualDelay}ms`);
       await new Promise((resolve) => setTimeout(resolve, actualDelay));
       return withRetry(fn, retries - 1, actualDelay);
     }
@@ -47,7 +49,14 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 10000): P
   }
 }
 
-// --- PRIORITY AI FEATURES (API ENABLED) ---
+/**
+ * Cleans an object for serialization, removing undefined values.
+ */
+function serialize<T>(data: T): T {
+  return JSON.parse(JSON.stringify(data));
+}
+
+// --- CORE AI ACTIONS ---
 
 export async function analyzeSkillGapsAction(
   input: AnalyzeSkillGapsInput
@@ -55,10 +64,10 @@ export async function analyzeSkillGapsAction(
   try {
     console.log('Action: analyzeSkillGaps starting...');
     const data = await withRetry(() => analyzeSkillGaps(input));
-    return { data };
+    return serialize({ data });
   } catch (error) {
     console.error('analyzeSkillGapsAction Error:', error);
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred during skill gap analysis.' };
+    return serialize({ error: error instanceof Error ? error.message : 'An unknown error occurred during skill gap analysis.' });
   }
 }
 
@@ -68,10 +77,10 @@ export async function generateCareerRoadmapAction(
     try {
         console.log('Action: generateCareerRoadmap starting...');
         const data = await withRetry(() => generateCareerRoadmap(input));
-        return { data };
+        return serialize({ data });
     } catch (error) {
         console.error('generateCareerRoadmapAction Error:', error);
-        return { error: error instanceof Error ? error.message: 'An unknown error occurred during roadmap generation.' };
+        return serialize({ error: error instanceof Error ? error.message: 'An unknown error occurred during roadmap generation.' });
     }
 }
 
@@ -91,10 +100,10 @@ export async function resumeImprovementSuggestionsAction(
     };
     const data = await withRetry(() => resumeImprovementSuggestions(analysisInput));
     
-    return { data };
+    return serialize({ data });
   } catch (error) {
     console.error('resumeImprovementSuggestionsAction Error:', error);
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred during resume analysis.' };
+    return serialize({ error: error instanceof Error ? error.message : 'An unknown error occurred during resume analysis.' });
   }
 }
 
@@ -104,18 +113,15 @@ export async function getDynamicJobRecommendationsAction(
   try {
     console.log('Action: getDynamicJobRecommendations starting...');
     const data = await withRetry(() => getDynamicJobRecommendations(input));
-    return { data };
+    return serialize({ data });
   } catch (error) {
     console.error('getDynamicJobRecommendationsAction Error:', error);
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred while finding job matches.' };
+    return serialize({ error: error instanceof Error ? error.message : 'An unknown error occurred while finding job matches.' });
   }
 }
 
-// --- STATIC UTILITY FEATURES (NO API USED - SAVING QUOTA) ---
+// --- STATIC UTILITY ACTIONS (Quota-Saving) ---
 
-/**
- * Returns a static set of practice questions to save AI API quota.
- */
 export async function generateSkillTestAction(
     input: GenerateSkillTestInput
 ): Promise<ServerActionResponse<GenerateSkillTestOutput>> {
@@ -131,12 +137,9 @@ export async function generateSkillTestAction(
         { id: "debug-2", type: "debug", question: "Correct the infinite loop.", code: "let i = 0;\nwhile(i < 10) {\n    console.log(i);\n}", language: "javascript", answer: "i++" }
     ];
 
-    return { data: { questions: questions.sort(() => Math.random() - 0.5) as any } };
+    return serialize({ data: { questions: questions.sort(() => Math.random() - 0.5) as any } });
 }
 
-/**
- * Calculates a quantitative result locally without calling the AI API.
- */
 export async function analyzeSkillTestResultsAction(
     input: AnalyzeSkillTestResultsInput
 ): Promise<ServerActionResponse<AnalyzeSkillTestResultsOutput>> {
@@ -145,24 +148,24 @@ export async function analyzeSkillTestResultsAction(
     
     let percentile = 0;
     let feedback = "";
-    if (avgScore > 90) { percentile = 95; feedback = "Excellent work! You have a strong grasp of the fundamentals and logical reasoning."; }
-    else if (avgScore > 75) { percentile = 82; feedback = "Great performance. You are well on your way to becoming job-ready."; }
-    else if (avgScore > 50) { percentile = 65; feedback = "Good effort. Focusing on your weak areas will significantly boost your profile."; }
-    else { percentile = 30; feedback = "Keep practicing. Focus on strengthening your core programming concepts."; }
+    if (avgScore > 90) { percentile = 95; feedback = "Excellent work! You have a strong grasp of the fundamentals."; }
+    else if (avgScore > 75) { percentile = 82; feedback = "Great performance. You are well on your way."; }
+    else if (avgScore > 50) { percentile = 65; feedback = "Good effort. Focus on weak areas."; }
+    else { percentile = 30; feedback = "Keep practicing core concepts."; }
 
-    return {
+    return serialize({
         data: {
             score: avgScore,
             percentileRank: percentile,
             overallFeedback: feedback,
-            strengths: sectionScores.programming > sectionScores.mcq ? "Programming & Problem Solving" : "Theoretical Knowledge",
-            areasToImprove: sectionScores.debugging < 50 ? "Debugging & Logic" : "Technical Depth",
-            improvementSuggestions: "Practice more on platform-specific challenges and review common data structures.",
+            strengths: sectionScores.programming > sectionScores.mcq ? "Problem Solving" : "Theoretical Knowledge",
+            areasToImprove: sectionScores.debugging < 50 ? "Debugging" : "Technical Depth",
+            improvementSuggestions: "Practice more on platform-specific challenges.",
             mcqScore: sectionScores.mcq,
             logicScore: sectionScores.logical,
             codeScore: sectionScores.programming,
             debugScore: sectionScores.debugging,
             answeredQuestions: []
         }
-    };
+    });
 }

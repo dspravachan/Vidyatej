@@ -1,9 +1,7 @@
 'use server';
 
 /**
- * @fileOverview This file defines the skill gap analysis flow.
- *
- * - analyzeSkillGaps - A function that handles the skill gap analysis.
+ * @fileOverview This file defines the skill gap analysis flow using the Google GenAI instance.
  */
 
 import { aiGoogle as ai } from '@/ai/genkit';
@@ -32,13 +30,6 @@ const analyzeSkillGapsPrompt = ai.definePrompt({
 
 Analyze each skill provided by the user against the requirements for their stated career goal. For each skill, determine the target proficiency level required for an entry-to-intermediate level position.
 
-For each skill, you must provide:
-1.  **skill**: The name of the skill.
-2.  **currentLevel**: The user's provided level ('Beginner', 'Intermediate', 'Advanced').
-3.  **targetLevel**: The proficiency level industry expects for the user's career goal.
-4.  **gapDescription**: A concise, one-sentence explanation of the skill's importance for the role and whether the user is on track, needs improvement, or has a significant gap.
-5.  **recommendedActions**: Provide 2-3 specific, actionable recommendations for how to bridge the gap (or advance further if already proficient). Format this as a markdown bulleted list.
-
 **User Profile:**
 - **Career Goal:** {{{careerGoal}}}
 - **User Skills:**
@@ -46,8 +37,14 @@ For each skill, you must provide:
 - **{{@key}}**: {{this}}
 {{/each}}
 
-Return the full analysis as an array of objects.
-`,
+For each skill listed above, you must provide:
+1.  **skill**: The name of the skill.
+2.  **currentLevel**: The user's provided level ('Beginner', 'Intermediate', 'Advanced').
+3.  **targetLevel**: The proficiency level industry expects for the user's career goal.
+4.  **gapDescription**: A concise, one-sentence explanation of the skill's importance for the role and whether the user is on track, needs improvement, or has a significant gap.
+5.  **recommendedActions**: Provide 2-3 specific, actionable recommendations for how to bridge the gap (or advance further if already proficient). Format this as a markdown bulleted list.
+
+Return the full analysis as an array of objects.`,
 });
 
 const analyzeSkillGapsFlow = ai.defineFlow(

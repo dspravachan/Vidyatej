@@ -2,24 +2,24 @@ import {genkit} from 'genkit';
 import {googleAI} from '@genkit-ai/google-genai';
 
 /**
- * AI Instance 1: Uses GEMINI_API_KEY
- * Purpose: Resume Analysis and Job Recommendations
+ * AI Instance for Resume Analysis and Job Recommendations
+ * Uses GEMINI_API_KEY
  */
+const geminiKey = process.env.GEMINI_API_KEY;
 export const aiGemini = genkit({
-  plugins: [googleAI({ apiKey: process.env.GEMINI_API_KEY })],
-  model: 'googleai/gemini-2.5-flash',
+  plugins: [googleAI({ apiKey: geminiKey })],
+  model: googleAI.model('gemini-2.5-flash'),
 });
 
 /**
- * AI Instance 2: Uses GOOGLE_GENAI_API_KEY
- * Purpose: Skill Gap Analysis and Roadmap Generation
+ * AI Instance for Skill Gap Analysis and Roadmap Generation
+ * Uses GOOGLE_GENAI_API_KEY (supports G00GLE typo)
  */
 const googleKey = process.env.GOOGLE_GENAI_API_KEY || process.env.G00GLE_GENAI_API_KEY;
-
 export const aiGoogle = genkit({
   plugins: [googleAI({ apiKey: googleKey })],
-  model: 'googleai/gemini-2.5-flash',
+  model: googleAI.model('gemini-2.5-flash'),
 });
 
-// Default instance (backward compatibility)
+// Default instance for general use
 export const ai = aiGoogle;
