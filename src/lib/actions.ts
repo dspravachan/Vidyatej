@@ -1,3 +1,4 @@
+
 'use server';
 
 import { analyzeSkillGaps } from '@/ai/flows/skill-gap-analysis';
@@ -26,22 +27,26 @@ import {
  * A helper function to retry AI flow calls in case of transient service errors (503, 429).
  * Optimized for Next.js 15 timeout windows.
  */
-async function withRetry<T>(fn: () => Promise<T>, retries = 2, delay = 10000): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 12000): Promise<T> {
   try {
     return await fn();
   } catch (error: any) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(`AI Action Attempt Failed:`, errorMessage);
     
+    // Detect rate limits (429) or temporary overloads (503)
     const isRateLimit = errorMessage.includes('429') || errorMessage.toLowerCase().includes('too many requests');
-    const isOverloaded = errorMessage.includes('503') || errorMessage.toLowerCase().includes('overloaded');
+    const isOverloaded = errorMessage.includes('503') || 
+                         errorMessage.toLowerCase().includes('overloaded') || 
+                         errorMessage.toLowerCase().includes('high demand') ||
+                         errorMessage.toLowerCase().includes('service unavailable');
     
     const isTransient = isRateLimit || isOverloaded;
 
     if (isTransient && retries > 0) {
-      // Longer delay for rate limits to allow quota window to reset
-      const actualDelay = isRateLimit ? delay * 1.5 : delay;
-      console.warn(`Retrying action... (${retries} left). Waiting ${actualDelay}ms`);
+      // Longer delay for 503/high-demand to allow the model to breathe
+      const actualDelay = isOverloaded ? delay * 1.5 : delay;
+      console.warn(`Retrying action due to transient error... (${retries} left). Waiting ${actualDelay}ms`);
       await new Promise((resolve) => setTimeout(resolve, actualDelay));
       return withRetry(fn, retries - 1, actualDelay);
     }
@@ -125,6 +130,7 @@ export async function getDynamicJobRecommendationsAction(
 export async function generateSkillTestAction(
     input: GenerateSkillTestInput
 ): Promise<ServerActionResponse<GenerateSkillTestOutput>> {
+    // Static practice questions to save API quota
     const questions = [
         { id: "mcq-1", type: "mcq", question: "Which data structure follows the Last-In-First-Out (LIFO) principle?", options: { A: "Queue", B: "Stack", C: "Linked List", D: "Tree" }, answer: "B" },
         { id: "mcq-2", type: "mcq", question: "What does HTML stand for?", options: { A: "Hyperlinks and Text Markup Language", B: "Hyper Text Markup Language", C: "Home Tool Markup Language", D: "Hyper Tool Multi Language" }, answer: "B" },

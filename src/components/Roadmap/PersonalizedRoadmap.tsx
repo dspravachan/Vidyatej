@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -114,8 +115,8 @@ export default function PersonalizedRoadmap() {
       const generatedDate = new Date();
       setGenerationDate(generatedDate.toLocaleDateString("en-GB"));
 
-      // Add a intentional delay to avoid hitting per-second rate limits
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Initial delay to avoid hitting RPM limits when transitioning from skill analysis
+      await new Promise(resolve => setTimeout(resolve, 3000));
 
       try {
         const input: GenerateCareerRoadmapInput = {
@@ -130,13 +131,22 @@ export default function PersonalizedRoadmap() {
         const {data: result, error} = await generateCareerRoadmapAction(input);
 
         if (error || !result) {
-            setErrorMessage(error || "Could not generate roadmap.");
+            let title = "Failed to Generate Roadmap";
+            let description = error || "Something went wrong.";
+            
             if (error?.includes("429") || error?.toLowerCase().includes("too many requests")) {
+              description = "You've made too many requests. Please wait a minute.";
               setCooldown(60);
+            } else if (error?.includes("503") || error?.toLowerCase().includes("overloaded") || error?.toLowerCase().includes("high demand")) {
+              title = "Model Under High Demand";
+              description = "The AI model is currently busy. We'll wait a few seconds before you can retry.";
+              setCooldown(15);
             }
+            
+            setErrorMessage(description);
             toast({
-              title: "Failed to Generate Roadmap",
-              description: error || "Something went wrong.",
+              title,
+              description,
               variant: "destructive",
             });
             hasStartedFetch.current = false;
@@ -293,7 +303,7 @@ export default function PersonalizedRoadmap() {
   };
 
   if (isLoading) {
-    return <VidyatejLoading className="h-96" text="Crafting your personalized career roadmap... This may take a moment."/>;
+    return <VidyatejLoading className="h-96" text="Crafting your personalized career roadmap... If the model is under high demand, this may take up to a minute."/>;
   }
 
   if (errorMessage || !personalizedRoadmap) {
