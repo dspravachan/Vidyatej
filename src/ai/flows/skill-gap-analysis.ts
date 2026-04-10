@@ -20,6 +20,14 @@ const analyzeSkillGapsPrompt = ai.definePrompt({
   name: 'skillGapAnalysisPrompt',
   input: { schema: AnalyzeSkillGapsInputSchema },
   output: { schema: AnalyzeSkillGapsOutputSchema },
+  config: {
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' },
+    ],
+  },
   prompt: `You are an expert career coach AI. Your task is to perform a detailed skill gap analysis for a user based on their career goal and self-assessed skill levels.
 
 Analyze each skill provided by the user against the requirements for their stated career goal. For each skill, determine the target proficiency level required for an entry-to-intermediate level position.

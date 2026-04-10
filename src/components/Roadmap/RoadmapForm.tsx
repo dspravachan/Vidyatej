@@ -132,12 +132,9 @@ export default function RoadmapForm() {
       });
 
       if (error || !analysisResult) {
-        let description = "Something went wrong while analyzing your skills. Please try again.";
-        if (error?.includes("429") || error?.toLowerCase().includes("rate limit") || error?.toLowerCase().includes("too many requests")) {
-          description = "You've made too many requests. Please wait a minute before trying again.";
+        let description = error || "Something went wrong during analysis.";
+        if (error?.includes("429") || error?.toLowerCase().includes("too many requests")) {
           setCooldown(60);
-        } else if (error?.includes("503") || error?.toLowerCase().includes("overloaded")) {
-            description = "The AI model is currently overloaded. Please wait a moment and try again.";
         }
         
         toast({
@@ -145,7 +142,7 @@ export default function RoadmapForm() {
           description: description,
           variant: "destructive",
         });
-        setError("Failed to analyze skills. Please try again.");
+        setError(description);
         return;
       }
       
@@ -153,12 +150,13 @@ export default function RoadmapForm() {
       setCurrentStep(1);
 
     } catch (e: any) {
+        const msg = e instanceof Error ? e.message : "An unexpected error occurred.";
         toast({
-            title: "An Unexpected Error Occurred",
-            description: "Something went wrong. Please check the console for details and try again.",
+            title: "Analysis Error",
+            description: msg,
             variant: "destructive",
         });
-        setError("An unexpected error occurred.");
+        setError(msg);
     } finally {
         setIsLoading(false);
         isSubmitting.current = false;

@@ -25,12 +25,12 @@ import {
 /**
  * A helper function to retry AI flow calls in case of transient service errors (503, 429).
  */
-async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 5000): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 10000): Promise<T> {
   try {
     return await fn();
   } catch (error: any) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error(`AI Flow Attempt Failed: ${errorMessage}`);
+    console.error(`AI Flow Attempt Failed. Error Detail:`, error);
     
     const isRateLimit = errorMessage.includes('429') || errorMessage.toLowerCase().includes('too many requests');
     const isOverloaded = errorMessage.includes('503') || errorMessage.toLowerCase().includes('overloaded');
@@ -38,8 +38,8 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 5000): Pr
     const isTransient = isRateLimit || isOverloaded;
 
     if (isTransient && retries > 0) {
-      const actualDelay = isRateLimit ? delay * 2.5 : delay;
-      console.log(`Retrying AI flow due to ${isRateLimit ? 'Rate Limit' : 'Overload'}... (${retries} retries left). Waiting ${actualDelay}ms`);
+      const actualDelay = isRateLimit ? delay * 2 : delay;
+      console.warn(`Retrying AI flow due to ${isRateLimit ? 'Rate Limit' : 'Overload'}... (${retries} retries left). Waiting ${actualDelay}ms`);
       await new Promise((resolve) => setTimeout(resolve, actualDelay));
       return withRetry(fn, retries - 1, actualDelay);
     }
@@ -58,7 +58,7 @@ export async function analyzeSkillGapsAction(
     return { data };
   } catch (error) {
     console.error('analyzeSkillGapsAction Error:', error);
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
+    return { error: error instanceof Error ? error.message : 'An unknown error occurred during skill gap analysis.' };
   }
 }
 
@@ -71,7 +71,7 @@ export async function generateCareerRoadmapAction(
         return { data };
     } catch (error) {
         console.error('generateCareerRoadmapAction Error:', error);
-        return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
+        return { error: error instanceof Error ? error.message: 'An unknown error occurred during roadmap generation.' };
     }
 }
 
@@ -82,7 +82,7 @@ export async function resumeImprovementSuggestionsAction(
     console.log('Action: resumeAnalysis starting (Step 1: OCR)...');
     const textExtractionOutput = await withRetry(() => extractTextFromResume(input));
     if (!textExtractionOutput.resumeText) {
-        throw new Error('Failed to extract text from resume.');
+        throw new Error('Failed to extract text from resume document.');
     }
     
     console.log('Action: resumeAnalysis starting (Step 2: AI Feedback)...');
@@ -94,7 +94,7 @@ export async function resumeImprovementSuggestionsAction(
     return { data };
   } catch (error) {
     console.error('resumeImprovementSuggestionsAction Error:', error);
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
+    return { error: error instanceof Error ? error.message : 'An unknown error occurred during resume analysis.' };
   }
 }
 
@@ -107,19 +107,18 @@ export async function getDynamicJobRecommendationsAction(
     return { data };
   } catch (error) {
     console.error('getDynamicJobRecommendationsAction Error:', error);
-    return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
+    return { error: error instanceof Error ? error.message : 'An unknown error occurred while finding job matches.' };
   }
 }
 
-// --- STATIC UTILITY FEATURES (NO API USED) ---
+// --- STATIC UTILITY FEATURES (NO API USED - SAVING QUOTA) ---
 
 /**
- * Returns a static set of practice questions to save API quota.
+ * Returns a static set of practice questions to save AI API quota.
  */
 export async function generateSkillTestAction(
     input: GenerateSkillTestInput
 ): Promise<ServerActionResponse<GenerateSkillTestOutput>> {
-    // Return a static list of questions to save API quota for Vidyatej core features
     const questions = [
         { id: "mcq-1", type: "mcq", question: "Which data structure follows the Last-In-First-Out (LIFO) principle?", options: { A: "Queue", B: "Stack", C: "Linked List", D: "Tree" }, answer: "B" },
         { id: "mcq-2", type: "mcq", question: "What does HTML stand for?", options: { A: "Hyperlinks and Text Markup Language", B: "Hyper Text Markup Language", C: "Home Tool Markup Language", D: "Hyper Tool Multi Language" }, answer: "B" },
@@ -136,7 +135,7 @@ export async function generateSkillTestAction(
 }
 
 /**
- * Calculates a quantitative result locally without calling the AI.
+ * Calculates a quantitative result locally without calling the AI API.
  */
 export async function analyzeSkillTestResultsAction(
     input: AnalyzeSkillTestResultsInput

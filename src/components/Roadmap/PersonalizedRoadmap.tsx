@@ -49,7 +49,6 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import VidyatejLogo from "../VidyatejLogo";
 import VidyatejLoading from "../VidyatejLoading";
-import { cn } from "@/lib/utils";
 
 const roadmapSections = [
   { id: "motivationalNudge", title: "Motivational Nudge", icon: Lightbulb },
@@ -89,6 +88,7 @@ export default function PersonalizedRoadmap() {
   const [isLoading, setIsLoading] = useState(!personalizedRoadmap);
   const [generationDate, setGenerationDate] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const hasStartedFetch = useRef(false);
 
   useEffect(() => {
@@ -110,11 +110,12 @@ export default function PersonalizedRoadmap() {
       hasStartedFetch.current = true;
 
       setIsLoading(true);
+      setErrorMessage(null);
       const generatedDate = new Date();
       setGenerationDate(generatedDate.toLocaleDateString("en-GB"));
 
-      // Add a small delay to avoid hitting rate limits immediately after skill gap analysis
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Add a intentional delay to avoid hitting per-second rate limits
+      await new Promise(resolve => setTimeout(resolve, 2000));
 
       try {
         const input: GenerateCareerRoadmapInput = {
@@ -129,17 +130,13 @@ export default function PersonalizedRoadmap() {
         const {data: result, error} = await generateCareerRoadmapAction(input);
 
         if (error || !result) {
-            let description = "An error occurred while generating your personalized roadmap. Please try again.";
-            if (error.includes("503") || error.toLowerCase().includes("overloaded")) {
-                description = "The AI model is currently overloaded. Please wait a moment and try again.";
-            } else if (error.includes("429") || error.toLowerCase().includes("rate limit") || error.toLowerCase().includes("too many requests")) {
-                description = "You've made too many requests. Please wait a minute before trying again.";
-                setCooldown(60);
+            setErrorMessage(error || "Could not generate roadmap.");
+            if (error?.includes("429") || error?.toLowerCase().includes("too many requests")) {
+              setCooldown(60);
             }
-
             toast({
               title: "Failed to Generate Roadmap",
-              description: description,
+              description: error || "Something went wrong.",
               variant: "destructive",
             });
             hasStartedFetch.current = false;
@@ -149,9 +146,11 @@ export default function PersonalizedRoadmap() {
 
         setPersonalizedRoadmap(result);
       } catch (e: any) {
+        const msg = e instanceof Error ? e.message : "An unexpected error occurred.";
+        setErrorMessage(msg);
         toast({
           title: "An Unexpected Error Occurred",
-          description: "Something went wrong while generating the roadmap. Please try again.",
+          description: msg,
           variant: "destructive",
         });
         hasStartedFetch.current = false;
@@ -169,16 +168,7 @@ export default function PersonalizedRoadmap() {
   const handleFindJobs = () => {
     if (!formData || !skillGapAnalysis) return;
 
-    // Create a concise summary for the job search AI
-    const resumeSummary = `
-      Candidate Profile for Job Search:
-      - Career Goal: ${formData.careerGoal}
-      - Stream: ${formData.stream}, ${formData.branch}
-      - Year of Study: ${formData.yearOfStudy}
-      - Key Skills: ${Object.keys(formData.skillLevels || {}).join(', ')}
-      - Skill Gaps Identified: ${skillGapAnalysis.map(s => s.skill).join(', ')}
-      - Salary Expectation: ${formData.expectedSalaryRange}
-    `;
+    const resumeSummary = `Candidate Profile: Goal: ${formData.careerGoal}, Stream: ${formData.stream}, Branch: ${formData.branch}, Year: ${formData.yearOfStudy}. Skills: ${Object.keys(formData.skillLevels || {}).join(', ')}.`;
 
     const query = new URLSearchParams({
       careerGoal: formData.careerGoal!,
@@ -306,18 +296,18 @@ export default function PersonalizedRoadmap() {
     return <VidyatejLoading className="h-96" text="Crafting your personalized career roadmap... This may take a moment."/>;
   }
 
-  if (!personalizedRoadmap || !formData) {
+  if (errorMessage || !personalizedRoadmap) {
     return (
       <div className="flex flex-col items-center justify-center text-center p-8 h-96">
-        <Card className="p-8">
+        <Card className="p-8 max-w-md">
           <CardHeader>
-            <CardTitle>Oops! Something went wrong.</CardTitle>
+            <CardTitle className="text-destructive">Roadmap Generation Failed</CardTitle>
           </CardHeader>
           <CardContent>
-            <p>We couldn't generate your roadmap. Please try again.</p>
-            <Button onClick={reset} className="mt-4" disabled={cooldown > 0}>
-              <RefreshCw className="mr-2 h-4 w-4" /> 
-              {cooldown > 0 ? `Try again in ${cooldown}s` : 'Start Over'}
+            <p className="text-muted-foreground">{errorMessage || "Something went wrong while generating the roadmap."}</p>
+            <Button onClick={reset} className="mt-6 w-full" disabled={cooldown > 0}>
+              <RefreshCw className={`mr-2 h-4 w-4 ${cooldown > 0 ? '' : ''}`} /> 
+              {cooldown > 0 ? `Retry in ${cooldown}s` : 'Start Over'}
             </Button>
           </CardContent>
         </Card>
@@ -337,7 +327,6 @@ export default function PersonalizedRoadmap() {
     </div>
 
     <div className="flex flex-col md:flex-row gap-8">
-        {/* Sticky Sidebar */}
         <aside className="w-full md:w-1/3 lg:w-1/4 md:sticky top-24 self-start no-print">
              <Card className="p-4">
                  <h3 className="font-headline text-lg mb-4">Roadmap Sections</h3>
@@ -369,7 +358,6 @@ export default function PersonalizedRoadmap() {
              </Card>
         </aside>
 
-        {/* Main Content */}
         <main className="w-full md:w-2/3 lg:w-3/4">
             <motion.div
                 initial={{ opacity: 0 }}

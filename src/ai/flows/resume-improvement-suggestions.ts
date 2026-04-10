@@ -19,6 +19,14 @@ const resumeAnalysisPrompt = ai.definePrompt({
   name: 'resumeAnalysisPrompt',
   input: {schema: ResumeImprovementSuggestionsInputSchema},
   output: {schema: ResumeImprovementSuggestionsOutputSchema},
+  config: {
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' },
+    ],
+  },
   prompt: `You are an expert career assistant and resume analyst for a platform called "Vidyatej". Your task is to analyze the following extracted resume text and provide a structured, detailed feedback report.
 
   **Extracted Resume Text:**
