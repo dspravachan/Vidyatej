@@ -37,11 +37,11 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  experimental: {
-    allowedDevOrigins: [
-      '6000-firebase-studio-1765990701685.cluster-yylgzpipxrar4v4a72liastuqy.cloudworkstations.dev'
-    ]
-  }
+  // allowedDevOrigins is now recognized as a top-level or specific experimental flag depending on version
+  // If the server logs complained about it being in experimental, we move it to the top level
+  allowedDevOrigins: [
+    '6000-firebase-studio-1765990701685.cluster-yylgzpipxrar4v4a72liastuqy.cloudworkstations.dev'
+  ]
 };
 
 export default nextConfig;
