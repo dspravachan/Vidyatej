@@ -3,7 +3,7 @@
  * @fileOverview This file defines a Genkit flow for generating a comprehensive career roadmap.
  */
 
-import { ai } from "@/ai/genkit";
+import { aiGoogle as ai } from "@/ai/genkit";
 import { GenerateCareerRoadmapInputSchema, GenerateCareerRoadmapOutputSchema, type GenerateCareerRoadmapInput, type GenerateCareerRoadmapOutput } from "@/lib/types";
 
 
@@ -19,10 +19,10 @@ const prompt = ai.definePrompt({
   output: { schema: GenerateCareerRoadmapOutputSchema },
   config: {
     safetySettings: [
-      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
     ],
   },
   prompt: `You are an expert career coach, providing personalized career roadmaps for students.

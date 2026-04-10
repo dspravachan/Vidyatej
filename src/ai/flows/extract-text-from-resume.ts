@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -6,7 +5,7 @@
  * This is the first step in the two-step resume analysis process.
  */
 
-import {ai} from '@/ai/genkit';
+import {aiGemini as ai} from '@/ai/genkit';
 import { ExtractTextFromResumeInputSchema, ExtractTextFromResumeOutputSchema, type ExtractTextFromResumeInput, type ExtractTextFromResumeOutput } from '@/lib/types';
 
 export async function extractTextFromResume(

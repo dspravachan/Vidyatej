@@ -5,7 +5,7 @@
  * - getDynamicJobRecommendations - A function that recommends relevant job postings.
  */
 
-import {ai} from '@/ai/genkit';
+import {aiGemini as ai} from '@/ai/genkit';
 import { DynamicJobRecommendationsInputSchema, DynamicJobRecommendationsOutputSchema, type DynamicJobRecommendationsInput, type DynamicJobRecommendationsOutput } from '@/lib/types';
 
 
@@ -17,6 +17,14 @@ const prompt = ai.definePrompt({
   name: 'dynamicJobRecommendationsPrompt',
   input: {schema: DynamicJobRecommendationsInputSchema},
   output: {schema: DynamicJobRecommendationsOutputSchema},
+  config: {
+    safetySettings: [
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+    ],
+  },
   prompt: `You are Vidyatej AI — a personalized job match assistant. Based on the following career goal and resume content, generate a list of 6–8 internship or full-time job listings that match the candidate’s skills, branch, and experience level.
 
   Instructions:

@@ -5,7 +5,7 @@
  * as input and provides feedback and suggestions for improvement.
  */
 
-import {ai} from '@/ai/genkit';
+import {aiGemini as ai} from '@/ai/genkit';
 import { ResumeImprovementSuggestionsInputSchema, ResumeImprovementSuggestionsOutputSchema, type ResumeImprovementSuggestionsInput, type ResumeImprovementSuggestionsOutput } from '@/lib/types';
 
 
@@ -21,10 +21,10 @@ const resumeAnalysisPrompt = ai.definePrompt({
   output: {schema: ResumeImprovementSuggestionsOutputSchema},
   config: {
     safetySettings: [
-      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
     ],
   },
   prompt: `You are an expert career assistant and resume analyst for a platform called "Vidyatej". Your task is to analyze the following extracted resume text and provide a structured, detailed feedback report.

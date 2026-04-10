@@ -6,7 +6,7 @@
  * - analyzeSkillGaps - A function that handles the skill gap analysis.
  */
 
-import { ai } from '@/ai/genkit';
+import { aiGoogle as ai } from '@/ai/genkit';
 import { AnalyzeSkillGapsInputSchema, AnalyzeSkillGapsOutputSchema, type AnalyzeSkillGapsInput, type AnalyzeSkillGapsOutput } from '@/lib/types';
 
 
@@ -22,10 +22,10 @@ const analyzeSkillGapsPrompt = ai.definePrompt({
   output: { schema: AnalyzeSkillGapsOutputSchema },
   config: {
     safetySettings: [
-      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
-      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' },
+      { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+      { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
     ],
   },
   prompt: `You are an expert career coach AI. Your task is to perform a detailed skill gap analysis for a user based on their career goal and self-assessed skill levels.
