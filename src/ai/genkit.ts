@@ -14,8 +14,10 @@ export const aiGemini = genkit({
  * AI Instance 2: Uses GOOGLE_GENAI_API_KEY
  * Purpose: Skill Gap Analysis and Roadmap Generation
  */
+const googleKey = process.env.GOOGLE_GENAI_API_KEY || process.env.G00GLE_GENAI_API_KEY;
+
 export const aiGoogle = genkit({
-  plugins: [googleAI({ apiKey: process.env.GOOGLE_GENAI_API_KEY })],
+  plugins: [googleAI({ apiKey: googleKey })],
   model: 'googleai/gemini-2.5-flash',
 });
 

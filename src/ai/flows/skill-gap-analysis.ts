@@ -39,13 +39,6 @@ For each skill, you must provide:
 4.  **gapDescription**: A concise, one-sentence explanation of the skill's importance for the role and whether the user is on track, needs improvement, or has a significant gap.
 5.  **recommendedActions**: Provide 2-3 specific, actionable recommendations for how to bridge the gap (or advance further if already proficient). Format this as a markdown bulleted list.
 
-Example for a 'Beginner' in Python aiming to be a 'Data Scientist':
-- **gapDescription**: "Foundational Python skills are crucial for data manipulation; you have a significant gap to close to be job-ready."
-- **recommendedActions**: 
-  - Complete a foundational Python course on platforms like Coursera or freeCodeCamp.
-  - Practice daily coding challenges on sites like HackerRank or LeetCode, focusing on data structures.
-  - Build a small project, like a web scraper or a simple data analysis script, to apply your learning.
-
 **User Profile:**
 - **Career Goal:** {{{careerGoal}}}
 - **User Skills:**
@@ -65,6 +58,9 @@ const analyzeSkillGapsFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await analyzeSkillGapsPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('AI analysis failed to produce an output.');
+    }
+    return output;
   }
 );

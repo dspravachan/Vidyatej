@@ -38,19 +38,18 @@ const prompt = ai.definePrompt({
   Skill Gap Analysis: {{#if skillGapAnalysis}} {{{skillGapAnalysis}}} {{else}} No skill gap analysis provided. {{/if}}
 
   The roadmap should include the following sections:
+  - Motivational Nudge
+  - Skills & Tools to Master
+  - Estimated Timeline (Phase-by-phase)
+  - Weekly Planner
+  - Certification Bank
+  - Project Ideas
+  - Resume Outline
+  - Interview Questions
+  - Career Growth Paths
+  - Job Market Insights
 
-  - **Motivational Nudge:** A short, encouraging message to inspire the user.
-  - **Skills & Tools to Master:** A list of essential skills and tools for their chosen career.
-  - **Estimated Timeline:** A phase-by-phase timeline. For each phase, provide a relative 'duration' (e.g., "Months 1-3", "Months 4-6") and a list of specific tasks to complete. Do not use calendar dates.
-  - **Weekly Planner:** A list of tasks for the user to include in their weekly planner.
-  - **Certification Bank:** A list of relevant certifications that would boost their profile.
-  - **Project Ideas:** Project ideas tailored to their career goal and salary expectation. The difficulty of projects should align to the user's skill level.
-  - **Resume Outline:** An outline of the key sections to include in their resume.
-  - **Interview Questions:** Common interview questions for the specified career goal.
-  - **Career Growth Paths:** Potential career growth paths after achieving their initial career goal.
-  - **Job Market Insights:** Insights into the current job market, including demand and salary trends.
-
-  Ensure the roadmap is detailed, actionable, and tailored to the user's specific situation.  The goal is to provide a clear path for them to achieve their career aspirations.
+  Ensure the roadmap is detailed, actionable, and tailored to the user's specific situation.
   `,
 });
 
@@ -62,6 +61,9 @@ const generateCareerRoadmapFlow = ai.defineFlow(
   },
   async (input) => {
     const { output } = await prompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('AI failed to generate the career roadmap.');
+    }
+    return output;
   }
 );
