@@ -26,7 +26,7 @@ import {
  * A helper function to retry AI flow calls in case of transient service errors (503, 429).
  * Optimized for Next.js 15 timeout windows.
  */
-async function withRetry<T>(fn: () => Promise<T>, retries = 2, delay = 5000): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, retries = 2, delay = 10000): Promise<T> {
   try {
     return await fn();
   } catch (error: any) {
@@ -39,8 +39,8 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 2, delay = 5000): Pr
     const isTransient = isRateLimit || isOverloaded;
 
     if (isTransient && retries > 0) {
-      // Longer delay for rate limits
-      const actualDelay = isRateLimit ? delay * 2 : delay;
+      // Longer delay for rate limits to allow quota window to reset
+      const actualDelay = isRateLimit ? delay * 1.5 : delay;
       console.warn(`Retrying action... (${retries} left). Waiting ${actualDelay}ms`);
       await new Promise((resolve) => setTimeout(resolve, actualDelay));
       return withRetry(fn, retries - 1, actualDelay);
