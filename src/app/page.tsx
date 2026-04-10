@@ -1,4 +1,3 @@
-
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -6,26 +5,27 @@ import './home.css';
 
 export default function HomePage() {
   const dotCanvasRef = useRef<HTMLCanvasElement>(null);
-  const navbarRef = useRef<HTMLElement>(null);
-  const scrollProgressRef = useRef<HTMLDivElement>(null);
   const [currentYear, setCurrentYear] = useState<string>('2025');
+  const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    // Only access browser APIs after mount
     setCurrentYear(new Date().getFullYear().toString());
 
-    // Scroll Progress Bar
-    const scrollProgress = scrollProgressRef.current;
-    
-    const updateScrollProgress = () => {
-      if (!scrollProgress) return;
-      const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const scrollPercent = (scrollTop / scrollHeight) * 100;
-      scrollProgress.style.transform = `scaleX(${scrollPercent / 100})`;
+    // Scroll Logic using React State
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+      
+      // Update progress bar scale directly if it exists
+      const scrollProgress = document.querySelector('.scroll-progress') as HTMLDivElement;
+      if (scrollProgress) {
+        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrollPercent = (scrollTop / scrollHeight) * 100;
+        scrollProgress.style.transform = `scaleX(${scrollPercent / 100})`;
+      }
     };
 
-    window.addEventListener('scroll', updateScrollProgress);
+    window.addEventListener('scroll', handleScroll);
 
     // Interactive Dot Background
     const canvas = dotCanvasRef.current;
@@ -49,7 +49,7 @@ export default function HomePage() {
     }
 
     const dots: DotType[] = [];
-    const dotCount = 80; // Reduced for performance
+    const dotCount = 80;
     const maxDistance = 150;
     const mouseRadius = 150;
     let mouse = { x: null as number | null, y: null as number | null };
@@ -164,39 +164,22 @@ export default function HomePage() {
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseleave', handleMouseLeave);
 
-    // Navbar scroll effect
-    const navbar = navbarRef.current;
-    const handleScroll = () => {
-      if (!navbar) return;
-      if (window.scrollY > 20) {
-        navbar.classList.add('scrolled');
-      } else {
-        navbar.classList.remove('scrolled');
-      }
-    };
-    window.addEventListener('scroll', handleScroll);
-
     // Intersection Observer for fade-in effects
-    const observerOptions = {
-      threshold: 0.1,
-      rootMargin: '0px 0px -50px 0px',
-    };
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
             entry.target.classList.add('visible');
         }
       });
-    }, observerOptions);
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
     
     document.querySelectorAll('.card, .section-header, .special-card').forEach((el) => {
       observer.observe(el);
     });
 
     return () => {
-      window.removeEventListener('scroll', updateScrollProgress);
-      window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseleave', handleMouseLeave);
       cancelAnimationFrame(animationFrameId);
@@ -206,7 +189,7 @@ export default function HomePage() {
 
   return (
     <div className="home-root relative">
-      <div className="scroll-progress" ref={scrollProgressRef}></div>
+      <div className="scroll-progress fixed top-0 left-0 h-[3px] z-[100] w-full scale-x-0 origin-left bg-gradient-to-r from-primary via-accent-custom to-accent-cyan transition-transform duration-100"></div>
       <div className="gradient-orbs">
         <div className="orb orb-1"></div>
         <div className="orb orb-2"></div>
@@ -215,7 +198,7 @@ export default function HomePage() {
       <canvas id="dotCanvas" ref={dotCanvasRef} className="pointer-events-none fixed inset-0 z-0"></canvas>
 
       <div className="content-wrapper relative z-10">
-        <nav id="navbar" ref={navbarRef} className="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? 'bg-background/95 backdrop-blur-md border-b border-primary/20 shadow-lg' : ''}`}>
           <div className="nav-container max-w-7xl mx-auto px-4">
             <div className="nav-content flex items-center justify-between h-20">
               <Link href="/" className="logo flex items-center gap-3 font-headline font-bold text-xl">

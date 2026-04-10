@@ -1,4 +1,3 @@
-
 'use client';
 
 import { usePathname } from 'next/navigation';
@@ -9,17 +8,15 @@ import { useEffect, useState } from 'react';
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const [isMounted, setIsMounted] = useState(false);
-    const isHomePage = pathname === '/';
-
-    // Handle hydration safely
+    
+    // Handle hydration safely to prevent mismatch
     useEffect(() => {
         setIsMounted(true);
     }, []);
 
-    if (!isMounted) {
-        return <div className="min-h-screen bg-background">{children}</div>;
-    }
+    const isHomePage = pathname === '/';
 
+    // We render a consistent structure even before mount to help React reconcile
     return (
         <div className="flex flex-col min-h-screen">
             {/* 
@@ -27,7 +24,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 This prevents React from re-mounting the entire layout branch during navigation,
                 which fixes hydration issues and interactive "lock-ups".
             */}
-            <div className={cn("no-print", isHomePage ? "hidden" : "block")}>
+            <div className={cn("no-print", (!isMounted || isHomePage) ? "hidden" : "block")}>
                 <AppHeader />
             </div>
             

@@ -1,4 +1,3 @@
-
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -37,8 +36,7 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  // allowedDevOrigins is now recognized as a top-level or specific experimental flag depending on version
-  // If the server logs complained about it being in experimental, we move it to the top level
+  // In Next.js 15, certain development flags must be at the top level in some environments
   allowedDevOrigins: [
     '6000-firebase-studio-1765990701685.cluster-yylgzpipxrar4v4a72liastuqy.cloudworkstations.dev'
   ]
