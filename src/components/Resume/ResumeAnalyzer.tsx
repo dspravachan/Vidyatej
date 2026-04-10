@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { resumeImprovementSuggestionsAction } from '@/lib/actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +29,7 @@ export default function ResumeAnalyzer() {
   const [error, setError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+  const isSubmitting = useRef(false);
 
   useEffect(() => {
     if (cooldown > 0) {
@@ -63,13 +64,13 @@ export default function ResumeAnalyzer() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedFile) {
-        setError('Please select a file to analyze.');
+    if (!selectedFile || isSubmitting.current || cooldown > 0) {
         return;
     }
 
     setIsLoading(true);
     setAnalysisResult(null);
+    isSubmitting.current = true;
 
     const reader = new FileReader();
     reader.readAsDataURL(selectedFile);
@@ -79,6 +80,7 @@ export default function ResumeAnalyzer() {
       const { data, error } = await resumeImprovementSuggestionsAction({ fileDataUri });
 
       setIsLoading(false);
+      isSubmitting.current = false;
 
       if (error || !data) {
         let description = "Something went wrong while analyzing your resume. Please try again.";
@@ -99,6 +101,7 @@ export default function ResumeAnalyzer() {
     };
     reader.onerror = () => {
         setIsLoading(false);
+        isSubmitting.current = false;
         toast({
             title: "File Read Error",
             description: "Could not read the selected file. Please try again.",

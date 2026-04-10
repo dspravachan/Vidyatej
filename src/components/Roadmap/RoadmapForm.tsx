@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,6 +70,7 @@ export default function RoadmapForm() {
   const [currentSkillIndex, setCurrentSkillIndex] = useState(0);
   const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+  const isSubmitting = useRef(false);
 
   useEffect(() => {
     if (cooldown > 0) {
@@ -117,9 +118,12 @@ export default function RoadmapForm() {
   };
 
   const handleSubmit = async () => {
+    if (isSubmitting.current || cooldown > 0) return;
+
     setIsLoading(true);
     setError(null);
     setFormData(localFormData);
+    isSubmitting.current = true;
 
     try {
       const { data: analysisResult, error } = await analyzeSkillGapsAction({
@@ -129,10 +133,10 @@ export default function RoadmapForm() {
 
       if (error || !analysisResult) {
         let description = "Something went wrong while analyzing your skills. Please try again.";
-        if (error.includes("429") || error.toLowerCase().includes("rate limit") || error.toLowerCase().includes("too many requests")) {
+        if (error?.includes("429") || error?.toLowerCase().includes("rate limit") || error?.toLowerCase().includes("too many requests")) {
           description = "You've made too many requests. Please wait a minute before trying again.";
           setCooldown(60);
-        } else if (error.includes("503") || error.toLowerCase().includes("overloaded")) {
+        } else if (error?.includes("503") || error?.toLowerCase().includes("overloaded")) {
             description = "The AI model is currently overloaded. Please wait a moment and try again.";
         }
         
@@ -157,6 +161,7 @@ export default function RoadmapForm() {
         setError("An unexpected error occurred.");
     } finally {
         setIsLoading(false);
+        isSubmitting.current = false;
     }
   };
 

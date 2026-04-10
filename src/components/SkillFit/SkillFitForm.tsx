@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from 'next/link';
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Sparkles } from "lucide-react";
@@ -60,6 +60,7 @@ export default function SkillFitForm({
   const [formData, setFormData] = useState<SkillFitFormData>({});
   const [cooldown, setCooldown] = useState(0);
   const { toast } = useToast();
+  const isSubmitting = useRef(false);
 
    useEffect(() => {
     if (cooldown > 0) {
@@ -125,7 +126,10 @@ export default function SkillFitForm({
         toast({ title: "Please complete all previous steps.", variant: "destructive" });
         return;
     }
+    if (isSubmitting.current || cooldown > 0) return;
+
     onLoading();
+    isSubmitting.current = true;
 
     const input: GenerateSkillTestInput = {
       skills: formData.skills,
@@ -136,6 +140,8 @@ export default function SkillFitForm({
 
     const { data, error } = await generateSkillTestAction(input);
     
+    isSubmitting.current = false;
+
     if (error || !data) {
         let description = "Something went wrong while generating your test. Please try again.";
         if (error?.includes("429") || error?.toLowerCase().includes("rate limit") || error?.toLowerCase().includes("too many requests")) {

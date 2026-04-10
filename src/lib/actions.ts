@@ -29,19 +29,22 @@ import type {
 /**
  * A helper function to retry AI flow calls in case of transient service errors (503, 429).
  */
-async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 3000): Promise<T> {
+async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 5000): Promise<T> {
   try {
     return await fn();
   } catch (error: any) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error(`AI Flow Attempt Failed: ${errorMessage}`);
     
-    const isTransient = errorMessage.includes('503') || errorMessage.includes('429') || errorMessage.toLowerCase().includes('overloaded');
+    const isRateLimit = errorMessage.includes('429') || errorMessage.toLowerCase().includes('too many requests');
+    const isOverloaded = errorMessage.includes('503') || errorMessage.toLowerCase().includes('overloaded');
+    
+    const isTransient = isRateLimit || isOverloaded;
 
     if (isTransient && retries > 0) {
-      // If it's a rate limit error, wait longer (exponential backoff)
-      const actualDelay = errorMessage.includes('429') ? delay * 2 : delay;
-      console.log(`Retrying AI flow due to transient error... (${retries} retries left). Waiting ${actualDelay}ms`);
+      // If it's a rate limit error, wait much longer (exponential backoff)
+      const actualDelay = isRateLimit ? delay * 2.5 : delay;
+      console.log(`Retrying AI flow due to ${isRateLimit ? 'Rate Limit' : 'Overload'}... (${retries} retries left). Waiting ${actualDelay}ms`);
       await new Promise((resolve) => setTimeout(resolve, actualDelay));
       return withRetry(fn, retries - 1, actualDelay);
     }
@@ -78,11 +81,13 @@ export async function resumeImprovementSuggestionsAction(
   input: ExtractTextFromResumeInput
 ): Promise<ServerActionResponse<ResumeImprovementSuggestionsOutput>> {
   try {
+    // Step 1: Extract Text
     const textExtractionOutput = await withRetry(() => extractTextFromResume(input));
     if (!textExtractionOutput.resumeText) {
         throw new Error('Failed to extract text from resume.');
     }
     
+    // Step 2: Analyze Text
     const analysisInput: ResumeImprovementSuggestionsInput = {
         resumeText: textExtractionOutput.resumeText
     };
