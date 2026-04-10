@@ -5,26 +5,29 @@ import AppHeader from './AppHeader';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
 
+/**
+ * AppLayout provides the base structure for the application.
+ * It ensures the header is visible on all pages except the homepage.
+ */
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
-    const [isMounted, setIsMounted] = useState(false);
+    const [mounted, setMounted] = useState(false);
     
-    // Handle hydration safely to prevent mismatch
+    // Safety check for hydration
     useEffect(() => {
-        setIsMounted(true);
+        setMounted(true);
     }, []);
 
     const isHomePage = pathname === '/';
 
-    // We render a consistent structure even before mount to help React reconcile
     return (
         <div className="flex flex-col min-h-screen">
             {/* 
-                Always render AppHeader in the React tree but control visibility with CSS.
-                This prevents React from re-mounting the entire layout branch during navigation,
-                which fixes hydration issues and interactive "lock-ups".
+                We use pathname directly to determine if the header should be visible.
+                We avoid conditional mounting (&&) which can break hydration when navigating from / to /subpage.
+                Instead, we always mount the header container but hide it via CSS on the homepage.
             */}
-            <div className={cn("no-print", (!isMounted || isHomePage) ? "hidden" : "block")}>
+            <div className={cn("no-print", (isHomePage || !mounted) ? "hidden" : "block")}>
                 <AppHeader />
             </div>
             

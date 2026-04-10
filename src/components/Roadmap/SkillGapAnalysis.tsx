@@ -18,6 +18,29 @@ const getBarColor = (gap: number) => {
   return "hsl(0, 84%, 60%)";
 };
 
+/**
+ * Renders the recommended actions string as a list of React elements.
+ * This avoids dangerouslySetInnerHTML and hydration mismatches.
+ */
+function ActionList({ text }: { text: string }) {
+  // Split by newlines and handle both "- " and simple lines
+  const items = text
+    .split('\n')
+    .map(line => line.trim())
+    .filter(line => line.length > 0)
+    .map(line => line.startsWith('- ') ? line.substring(2) : line);
+
+  if (items.length === 0) return null;
+
+  return (
+    <ul className="list-disc pl-4 space-y-1">
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
 export default function SkillGapAnalysis() {
   const { skillGapAnalysis, setCurrentStep, isLoading } = useRoadmap();
 
@@ -97,7 +120,9 @@ export default function SkillGapAnalysis() {
                                           
                     <div className="bg-primary/5 border border-primary/10 p-4 rounded-lg">
                       <h4 className="font-semibold mb-2 text-primary">Recommended Actions</h4>
-                      <div className="text-sm prose prose-sm max-w-none text-muted-foreground" dangerouslySetInnerHTML={{ __html: skill.recommendedActions.replace(/^- /gm, '<li>').replace(/\n/g, '</li>')}} />
+                      <div className="text-sm text-muted-foreground">
+                        <ActionList text={skill.recommendedActions} />
+                      </div>
                     </div>
                   </div>
                 </CardContent>

@@ -9,13 +9,13 @@ export default function HomePage() {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
+    // Safely set the year after mount to avoid hydration mismatch
     setCurrentYear(new Date().getFullYear().toString());
 
-    // Scroll Logic using React State
+    // Scroll Logic
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
       
-      // Update progress bar scale directly if it exists
       const scrollProgress = document.querySelector('.scroll-progress') as HTMLDivElement;
       if (scrollProgress) {
         const scrollTop = window.pageYOffset || document.documentElement.scrollTop;

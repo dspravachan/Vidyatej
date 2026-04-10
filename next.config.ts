@@ -36,7 +36,7 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  // In Next.js 15, certain development flags must be at the top level in some environments
+  // Stability configuration for the development environment
   allowedDevOrigins: [
     '6000-firebase-studio-1765990701685.cluster-yylgzpipxrar4v4a72liastuqy.cloudworkstations.dev'
   ]
