@@ -5,7 +5,7 @@ import './home.css';
 
 export default function HomePage() {
   const dotCanvasRef = useRef<HTMLCanvasElement>(null);
-  const [currentYear, setCurrentYear] = useState<string>('2025');
+  const [currentYear, setCurrentYear] = useState<string>('');
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -306,17 +306,19 @@ export default function HomePage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                  {[
-                    { title: "Personalized Skill Roadmap", desc: "VidyaTej analyzes your stream, year of study, and career goal to create a custom learning roadmap just for you.", num: "01", icon: "polygon points='3 11 22 2 13 21 11 13 3 11'" },
-                    { title: "Identify and Fill Skill Gaps", desc: "Our AI engine compares your current skills with market expectations for your dream role and highlights what's missing.", num: "02", icon: "path d='M9 11l3 3L22 4' /><path d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'" },
-                    { title: "Project-Based Learning", desc: "VidyaTej helps you build real-world projects. Each roadmap includes project ideas to build a strong portfolio.", num: "03", icon: "path d='M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2'" },
-                    { title: "Skill Verification", desc: "Take quizzes, submit projects, or upload proof of work to verify your skills and build credibility.", num: "04", icon: "path d='M22 11.08V12a10 10 0 1 1-5.93-9.14' /><polyline points='22 4 12 14.01 9 11.01'" },
-                    { title: "Find My Job", desc: "Connect to real job and internship opportunities that match your verified skills and salary goals.", num: "05", icon: "rect x='2' y='7' width='20' height='14' rx='2' ry='2' /><path d='M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'" },
-                    { title: "Continuous Guidance", desc: "Receive motivational nudges, weekly learning goals, and personalized feedback throughout your journey.", num: "06", icon: "path d='M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2'" },
+                    { title: "Personalized Skill Roadmap", desc: "VidyaTej analyzes your stream, year of study, and career goal to create a custom learning roadmap just for you.", num: "01", icon: <polygon points="3 11 22 2 13 21 11 13 3 11" /> },
+                    { title: "Identify and Fill Skill Gaps", desc: "Our AI engine compares your current skills with market expectations for your dream role and highlights what's missing.", num: "02", icon: <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></> },
+                    { title: "Project-Based Learning", desc: "VidyaTej helps you build real-world projects. Each roadmap includes project ideas to build a strong portfolio.", num: "03", icon: <path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2" /> },
+                    { title: "Skill Verification", desc: "Take quizzes, submit projects, or upload proof of work to verify your skills and build credibility.", num: "04", icon: <><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></> },
+                    { title: "Find My Job", desc: "Connect to real job and internship opportunities that match your verified skills and salary goals.", num: "05", icon: <><rect x="2" y="7" width="20" height="14" rx="2" ry="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></> },
+                    { title: "Continuous Guidance", desc: "Receive motivational nudges, weekly learning goals, and personalized feedback throughout your journey.", num: "06", icon: <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2" /> },
                  ].map((help, i) => (
                     <div key={i} className="card help-card p-6 border rounded-xl bg-card relative overflow-hidden group hover:border-primary transition-all duration-300">
                         <div className="flex justify-between items-start mb-4">
                             <div className="help-icon w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: help.icon }} />
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    {help.icon}
+                                </svg>
                             </div>
                             <span className="help-number text-4xl font-headline font-bold opacity-10">{help.num}</span>
                         </div>
@@ -383,7 +385,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="pt-8 border-t text-center text-sm text-muted-foreground">
-              <p>&copy; {currentYear} VidyaTej. All rights reserved.</p>
+              <p>&copy; {currentYear || '2025'} VidyaTej. All rights reserved.</p>
             </div>
           </div>
         </footer>
