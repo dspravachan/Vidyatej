@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -113,10 +112,10 @@ export default function SkillFitQuiz({ testData, onTestComplete, onLoading, onAn
 
     if (error || !data) {
         let description = "Something went wrong while analyzing your test. Please try again.";
-        if (error?.includes("429")) {
+        if (error?.includes("429") || error?.toLowerCase().includes("rate limit") || error?.toLowerCase().includes("too many requests")) {
             description = "You've made too many requests. Please wait a minute before trying again.";
             setCooldown(60);
-        } else if (error?.includes("503")) {
+        } else if (error?.includes("503") || error?.toLowerCase().includes("overloaded")) {
             description = "The AI model is currently overloaded. Please wait a moment and try again.";
         }
 

@@ -39,11 +39,11 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 3000): Pr
     const isTransient = errorMessage.includes('503') || errorMessage.includes('429') || errorMessage.toLowerCase().includes('overloaded');
 
     if (isTransient && retries > 0) {
-      // If it's a rate limit error, wait longer
+      // If it's a rate limit error, wait longer (exponential backoff)
       const actualDelay = errorMessage.includes('429') ? delay * 2 : delay;
       console.log(`Retrying AI flow due to transient error... (${retries} retries left). Waiting ${actualDelay}ms`);
       await new Promise((resolve) => setTimeout(resolve, actualDelay));
-      return withRetry(fn, retries - 1, delay * 2);
+      return withRetry(fn, retries - 1, actualDelay);
     }
     throw error;
   }

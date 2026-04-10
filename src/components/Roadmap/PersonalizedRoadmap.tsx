@@ -106,7 +106,7 @@ export default function PersonalizedRoadmap() {
         return;
       };
 
-      if (hasStartedFetch.current) return;
+      if (hasStartedFetch.current || personalizedRoadmap) return;
       hasStartedFetch.current = true;
 
       setIsLoading(true);
@@ -132,7 +132,7 @@ export default function PersonalizedRoadmap() {
             let description = "An error occurred while generating your personalized roadmap. Please try again.";
             if (error.includes("503") || error.toLowerCase().includes("overloaded")) {
                 description = "The AI model is currently overloaded. Please wait a moment and try again.";
-            } else if (error.includes("429")) {
+            } else if (error.includes("429") || error.toLowerCase().includes("rate limit") || error.toLowerCase().includes("too many requests")) {
                 description = "You've made too many requests. Please wait a minute before trying again.";
                 setCooldown(60);
             }
