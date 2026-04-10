@@ -1,4 +1,3 @@
-
 'use server';
 
 import { analyzeSkillGaps } from '@/ai/flows/skill-gap-analysis';
@@ -35,9 +34,12 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delay = 2000): Pr
     return await fn();
   } catch (error: any) {
     const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error(`AI Flow Attempt Failed: ${errorMessage}`);
+    
     const isTransient = errorMessage.includes('503') || errorMessage.includes('429') || errorMessage.toLowerCase().includes('overloaded');
 
     if (isTransient && retries > 0) {
+      console.log(`Retrying AI flow... (${retries} retries left)`);
       await new Promise((resolve) => setTimeout(resolve, delay));
       return withRetry(fn, retries - 1, delay * 2);
     }
@@ -52,6 +54,7 @@ export async function analyzeSkillGapsAction(
     const data = await withRetry(() => analyzeSkillGaps(input));
     return { data };
   } catch (error) {
+    console.error('analyzeSkillGapsAction Error:', error);
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
   }
 }
@@ -64,6 +67,7 @@ export async function generateCareerRoadmapAction(
         const data = await withRetry(() => generateCareerRoadmap(input));
         return { data };
     } catch (error) {
+        console.error('generateCareerRoadmapAction Error:', error);
         return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
     }
 }
@@ -72,13 +76,11 @@ export async function resumeImprovementSuggestionsAction(
   input: ExtractTextFromResumeInput
 ): Promise<ServerActionResponse<ResumeImprovementSuggestionsOutput>> {
   try {
-    // Step 1: Extract text from the resume file
     const textExtractionOutput = await withRetry(() => extractTextFromResume(input));
     if (!textExtractionOutput.resumeText) {
         throw new Error('Failed to extract text from resume.');
     }
     
-    // Step 2: Get improvement suggestions based on the extracted text
     const analysisInput: ResumeImprovementSuggestionsInput = {
         resumeText: textExtractionOutput.resumeText
     };
@@ -86,6 +88,7 @@ export async function resumeImprovementSuggestionsAction(
     
     return { data };
   } catch (error) {
+    console.error('resumeImprovementSuggestionsAction Error:', error);
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
   }
 }
@@ -97,6 +100,7 @@ export async function getDynamicJobRecommendationsAction(
     const data = await withRetry(() => getDynamicJobRecommendations(input));
     return { data };
   } catch (error) {
+    console.error('getDynamicJobRecommendationsAction Error:', error);
     return { error: error instanceof Error ? error.message : 'An unknown error occurred.' };
   }
 }
@@ -108,6 +112,7 @@ export async function generateSkillTestAction(
         const data = await withRetry(() => generateSkillTest(input));
         return { data };
     } catch (error) {
+        console.error('generateSkillTestAction Error:', error);
         return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
     }
 }
@@ -119,6 +124,7 @@ export async function analyzeSkillTestResultsAction(
         const data = await withRetry(() => analyzeSkillTestResults(input));
         return { data };
     } catch (error) {
+        console.error('analyzeSkillTestResultsAction Error:', error);
         return { error: error instanceof Error ? error.message: 'An unknown error occurred.' };
     }
 }

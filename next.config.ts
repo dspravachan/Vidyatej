@@ -36,10 +36,14 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  // Stability configuration for the development environment
-  allowedDevOrigins: [
-    '6000-firebase-studio-1765990701685.cluster-yylgzpipxrar4v4a72liastuqy.cloudworkstations.dev'
-  ]
+  experimental: {
+    serverActions: {
+      timeout: 120, // Increase timeout for long-running AI flows
+    },
+    allowedDevOrigins: [
+      '6000-firebase-studio-1765990701685.cluster-yylgzpipxrar4v4a72liastuqy.cloudworkstations.dev'
+    ]
+  }
 };
 
 export default nextConfig;
