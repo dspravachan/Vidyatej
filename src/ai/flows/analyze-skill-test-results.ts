@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -39,10 +38,10 @@ const prompt = ai.definePrompt({
   **Your Task (Generate Qualitative Feedback):**
 
   1.  **Calculate Weighted Overall Score:**
-      *   Calculate a final weighted \`score\` (out of 100). The weights are: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).
+      *   Calculate a final weighted 'score' (out of 100). The weights are: Programming (40%), Debugging (25%), MCQ (20%), Logical Reasoning (15%).
 
   2.  **Estimate Percentile Rank:**
-      *   Estimate a \`percentileRank\` (0-100) based on the overall score you just calculated.
+      *   Estimate a 'percentileRank' (0-100) based on the overall score you just calculated.
         *   Score > 90: 90-99th percentile
         *   Score 75-89: 70-89th percentile
         *   Score 50-74: 40-69th percentile
@@ -53,7 +52,7 @@ const prompt = ai.definePrompt({
       *   **Strengths:** Identify the category with the highest score. Be specific and positive (e.g., "Strong performance in logical reasoning puzzles."). If all scores are high, praise the overall solid performance.
       *   **Areas to Improve:** Identify the category with the lowest score. Be specific and constructive (e.g., "Needs practice with array manipulation in programming questions."). If all scores are low, focus on the most foundational area.
       *   **Improvement Suggestions:** Provide a few actionable, high-level tips for the user to improve their weak areas.
-      *   **Answered Questions Analysis:** For each incorrect answer provided in the input, create an object for the \`answeredQuestions\` array. Set \`isCorrect\` to false and write a brief, helpful \`explanation\` of why the answer was incorrect and what the correct concept is. If no incorrect answers were provided, this array should be empty.
+      *   **Answered Questions Analysis:** For each incorrect answer provided in the input, create an object for the 'answeredQuestions' array. Set 'isCorrect' to false and write a brief, helpful 'explanation' of why the answer was incorrect and what the correct concept is. If no incorrect answers were provided, this array should be empty.
 
   **Output Format:**
   *   You MUST return ONLY the specified JSON object defined in the output schema.

@@ -48,8 +48,8 @@ const resumeAnalysisPrompt = ai.definePrompt({
 
   **Instructions:**
   - Infer the **Detected Role** with high precision.
-  - Return a JSON object with `detectedRole` and `analysisMarkdown`.
-  - The `analysisMarkdown` must follow the structure below exactly.
+  - Return a JSON object with 'detectedRole' and 'analysisMarkdown'.
+  - The 'analysisMarkdown' must follow the structure below exactly.
 
   **Markdown Output Structure:**
 
