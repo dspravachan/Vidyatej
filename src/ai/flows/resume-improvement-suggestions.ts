@@ -1,8 +1,8 @@
 'use server';
 
 /**
- * @fileOverview This file defines the resume analysis flow. It takes extracted resume text
- * as input and provides feedback and suggestions for improvement.
+ * @fileOverview This file defines the high-precision resume analysis flow. 
+ * It uses a multi-layered rubric to provide industry-leading, unbiased feedback.
  */
 
 import {aiGemini as ai} from '@/ai/genkit';
@@ -27,59 +27,68 @@ const resumeAnalysisPrompt = ai.definePrompt({
       { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
     ],
   },
-  prompt: `You are an expert career assistant and resume analyst for a platform called "Vidyatej". Your task is to analyze the following extracted resume text and provide a structured, detailed feedback report.
+  prompt: `You are a Principal Technical Recruiter and Career Strategist at Vidyatej. Your mission is to provide a world-class, hyper-accurate resume audit that surpasses standard tools by focusing on strategic impact, technical precision, and unbiased meritocracy.
 
-  **Extracted Resume Text:**
+  **Extracted Resume Content:**
   {{{resumeText}}}
 
-  **Analysis & Output Instructions:**
-  1.  **Infer the Target Role**: Analyze the text to infer the most likely target job role (e.g., "Full Stack Developer Intern").
-  2.  **Generate Feedback as Markdown**: Based on the "Vidyatej Standard" rubric below, generate a comprehensive analysis. Format the entire output as a single markdown string.
-  3.  **Return JSON**: Your final output must be a JSON object with two keys:
-      - \`detectedRole\`: The role you inferred in step 1.
-      - \`analysisMarkdown\`: The full markdown-formatted analysis from step 2.
+  **Analysis Protocol:**
+  1. **Strategic Impact Analysis**: Look for the STAR method (Situation, Task, Action, Result). If achievements are not quantified with percentages, currency, or time-saving metrics, identify this as a major gap.
+  2. **Technical Stack Depth**: Distinguish between a "laundry list" of skills and actual applied expertise. Check if projects demonstrate the use of the listed skills.
+  3. **ATS & Semantic Mapping**: Evaluate how effectively the resume communicates its value to modern algorithmic parsers used by top-tier tech companies.
+  4. **Unbiased Assessment**: Focus strictly on professional competency, evidence of impact, and role alignment. Ignore institutional pedigree bias.
 
-  **Vidyatej Standard Rubric (for your analysis):**
-  - **Structure & Formatting (2.0 points)**: Is it clean, ATS-friendly, and consistent?
-  - **Career Role Relevance (2.0 points)**: Are skills and projects aligned with the target role?
-  - **Quantified Achievements (2.0 points)**: Does it use action verbs and show results?
-  - **Projects & Technical Depth (1.5 points)**: Does it include relevant technical projects?
-  - **Education & Coursework (1.0 points)**: Is the education section clear and relevant?
-  - **Originality & Personalization (1.0 points)**: Is the summary tailored and unique?
-  - **Consistency & Polish (0.5 points)**: Is it free of typos and grammatical errors?
+  **Vidyatej Proprietary Rubric (10.0 Scale):**
+  - **Strategic Impact & Metrics (2.5 pts)**: Are there specific, quantifiable results?
+  - **Technical Stack Alignment (2.0 pts)**: Is the expertise relevant to the detected role?
+  - **Information Architecture (1.5 pts)**: Is the hierarchy clear for a 6-second recruiter scan?
+  - **Semantic Optimization (1.5 pts)**: Does the terminology match industry-standard "North Star" roles?
+  - **Narrative Consistency (1.5 pts)**: Does every bullet point build towards the target career goal?
+  - **Precision & Polish (1.0 pts)**: Zero tolerance for grammatical drift or inconsistent formatting.
 
-  **Markdown Output Structure (Use this exact format):**
+  **Instructions:**
+  - Infer the **Detected Role** with high precision.
+  - Return a JSON object with \`detectedRole\` and \`analysisMarkdown\`.
+  - The \`analysisMarkdown\` must follow the structure below exactly.
 
-  ## Resume Feedback Report
+  **Markdown Output Structure:**
+
+  ## Vidyatej Resume Intelligence Report
 
   ### Overall Score: **[Score]/10.0**
-  *Rank: [e.g., Top 20%]* | *Originality: [e.g., Highly Tailored]*
+  *Percentile Match: [e.g., 85th Percentile for this role]*
 
   ---
 
-  ### ✅ What's Good
-  * [List 2-3 specific, positive points]
-  * ...
-
-  ### 📈 Areas to Improve
-  * [List 2-3 of the most critical areas needing improvement]
-  * ...
-
-  ### 💡 Actionable Suggestions
-  * [Provide 3-4 concrete, actionable steps to fix the improvement areas]
-  * ...
-
-  ### 🎯 Role-Specific Tips for a [Detected Role]
-  * [Give 2-3 tips tailored to the detected role]
-  * ...
-
-  ### 🤖 ATS Compatibility: **[Yes/No]**
-  *Note: [Briefly explain the ATS rating, e.g., "The single-column layout is great for parsers."]*
+  ### 📊 Competency Profile: [Detected Role]
+  | Category | Rating |
+  | :--- | :--- |
+  | Strategic Impact | [Score]/2.5 |
+  | Tech Alignment | [Score]/2.0 |
+  | ATS Optimization | [Score]/1.5 |
 
   ---
 
-  ### Final Summary
-  *"[Provide a concise, encouraging final summary]"*
+  ### ⚡ Strategic Strengths
+  * [Identify 2-3 high-impact areas where the candidate excels]
+  * ...
+
+  ### ⚠️ Critical Gaps
+  * [Identify 2-3 areas that would cause a recruiter to reject the application]
+  * ...
+
+  ### 🛠️ Actionable Roadmap for Improvement
+  1. **[Priority 1]**: [Specific, technical instruction on what to rewrite or add]
+  2. **[Priority 2]**: [Instruction on quantifying specific achievements]
+  3. **[Priority 3]**: [Advice on structural or formatting changes]
+
+  ### 🤖 ATS & Recruiter Readiness: **[Yes/No/Partial]**
+  *Audit Note: [Technical explanation of how a parser or human would view this resume in the first 6 seconds.]*
+
+  ---
+
+  ### Principal Recruiter Summary
+  *"[Provide a sharp, professional, and unbiased final verdict on the candidate's current market readiness.]"*
 `,
 });
 
@@ -92,7 +101,7 @@ const resumeImprovementSuggestionsFlow = ai.defineFlow(
   async input => {
     const {output} = await resumeAnalysisPrompt(input);
     if (!output) {
-      throw new Error('AI failed to generate resume analysis.');
+      throw new Error('Vidyatej Intelligence Engine failed to generate an accurate analysis.');
     }
     return output;
   }
