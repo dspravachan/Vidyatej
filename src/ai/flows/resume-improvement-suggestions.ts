@@ -32,15 +32,15 @@ const resumeAnalysisPrompt = ai.definePrompt({
   **Extracted Resume Content:**
   {{{resumeText}}}
 
-  **Analysis Protocol:**
+  **Vidyatej Analysis Protocol (Hyper-Critical):**
   1. **Strategic Impact Analysis**: Look for the STAR method (Situation, Task, Action, Result). If achievements are not quantified with percentages, currency, or time-saving metrics, identify this as a major gap.
   2. **Technical Stack Depth**: Distinguish between a "laundry list" of skills and actual applied expertise. Check if projects demonstrate the use of the listed skills.
   3. **ATS & Semantic Mapping**: Evaluate how effectively the resume communicates its value to modern algorithmic parsers used by top-tier tech companies.
-  4. **Unbiased Assessment**: Focus strictly on professional competency, evidence of impact, and role alignment. Ignore institutional pedigree bias.
+  4. **Unbiased Assessment**: Focus strictly on professional competency and evidence of impact. Ignore institutional pedigree bias.
 
   **Vidyatej Proprietary Rubric (10.0 Scale):**
-  - **Strategic Impact & Metrics (2.5 pts)**: Are there specific, quantifiable results?
-  - **Technical Stack Alignment (2.0 pts)**: Is the expertise relevant to the detected role?
+  - **Strategic Impact & Metrics (2.5 pts)**: Are there specific, quantifiable results? (e.g., "Increased X by Y%")
+  - **Technical Stack Alignment (2.0 pts)**: Is the expertise relevant to the detected role and applied in projects?
   - **Information Architecture (1.5 pts)**: Is the hierarchy clear for a 6-second recruiter scan?
   - **Semantic Optimization (1.5 pts)**: Does the terminology match industry-standard "North Star" roles?
   - **Narrative Consistency (1.5 pts)**: Does every bullet point build towards the target career goal?
@@ -48,8 +48,8 @@ const resumeAnalysisPrompt = ai.definePrompt({
 
   **Instructions:**
   - Infer the **Detected Role** with high precision.
-  - Return a JSON object with \`detectedRole\` and \`analysisMarkdown\`.
-  - The \`analysisMarkdown\` must follow the structure below exactly.
+  - Return a JSON object with `detectedRole` and `analysisMarkdown`.
+  - The `analysisMarkdown` must follow the structure below exactly.
 
   **Markdown Output Structure:**
 
